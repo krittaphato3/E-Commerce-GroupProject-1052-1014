@@ -1,0 +1,441 @@
+POST-DEPLOYMENT CHECK  sprint-3-rc2  CR-01 stock-aware per-line quantity cap (Lab 7)  -- evidence only
+Date (UTC): 2026-11-29
+SHA: 73dd8fecb6e9225ab06d9a583484ea313cb4aa81 (main, release PR #83, annotated tag sprint-3-rc2)
+Service: toktickit, asia-southeast1, project cpe334-1014-1052, https://toktickit-lchsspl3sa-as.a.run.app
+Accounts: customer1@campusbites.test, customer2@campusbites.test, operator2@campusbites.test (operator1 not used: DEF-01).
+Credentials came from CHECK_* env vars, set in the runner's process from hidden terminal prompts; never printed or saved.
+Login bodies were not logged. Requests are curl calls made by a script; the temporary cookie jar directory was deleted.
+A team member ran the check script in a local terminal. Its logs are included unchanged below.
+Before the live run the script was exercised against a local in-memory mock; that run is not evidence and is not included.
+Synthetic data only: two new dedicated menu items (ids 8 and 9) and two new orders (ids 20 and 21).
+
+RESULT SUMMARY
+ Identity (EV-CR01-PD-14) ................................ PASS
+ C1 menu maxOrderQuantity (EV-CR01-PD-04) ................ PASS (9 of 9 items match the formula)
+ C2 stock 10, qty 5 (EV-CR01-PD-05) ...................... PASS (201, stock 5)
+ C3 stock 4, qty 3 then 2 (EV-CR01-PD-06) ................ PASS (409 QUANTITY_LIMIT_EXCEEDED {itemId 9, allowedMax 2}, stock 4; 201, stock 2)
+ C4 qty 6 (EV-CR01-PD-07) ................................ PASS (400 VALIDATION_ERROR; no order, stock unchanged)
+ C5 multi-line, one line over cap (EV-CR01-PD-08) ........ PASS (409 for item 9; no order; stocks 10 and 4 unchanged)
+ P1 ownership BR-07 (EV-CR01-PD-09) ...................... PASS (customer2 403; owner 200)
+ P2 role and auth guards R-01 (EV-CR01-PD-10) ............ PASS (operator 403, anonymous 401)
+ P3 qty > stock (EV-CR01-PD-11) .......................... PASS (409 ITEM_UNAVAILABLE, stock unchanged)
+ P4 operator accepts a PENDING order F-04 (EV-CR01-PD-12)  PASS (order 20 ACCEPTED)
+ Existing data (EV-CR01-PD-13) ........................... unchanged: the 9 orders with id <= 19 in the operator list (list-view fields) and menu items 1-7
+ Sign-in attempts before the full run .................... 2 stopped at SETUP: customer2 login HTTP 401 (EV-CR01-PD-15, PD-16). No data was changed.
+ The third run used the same script and signed in to all three accounts. The cause of the two 401 responses was not established.
+ Revision before: toktickit-00013-dtl; after: toktickit-00014-vlm (100%)
+ NOT RUN: browser/UI check of the deployed menu page; persistence across a further new revision; concurrency (TEST-154) on production;
+          login in the deploy smoke test (skipped: smoke credentials not configured).
+
+C1 sample (id, stockQty, isAvailable -> maxOrderQuantity): item 1 (30, true -> 5); item 5 (1, true -> 1);
+ item 6 (0, true -> 0); item 7 (20, false -> 0); item 9 (4, true -> 2).
+
+DATA LEFT BEHIND (nothing deleted)
+ - menu item 8 "CR01 PostDeploy Item A 083226": new; final stockQty 10, isAvailable true (visible and orderable on the public menu)
+ - menu item 9 "CR01 PostDeploy Item B 083226": new; final stockQty 3, isAvailable true (visible and orderable on the public menu)
+ - order 20 (CB-000020), customer1, item 8 x5: ACCEPTED, UNPAID
+ - order 21 (CB-000021), customer1, item 9 x2: PENDING, UNPAID
+ - stock was set by operator2 with PATCH on items 8 and 9 only (item 8 to 10; item 9 to 4, then 3), so the final stocks
+   are the set values and do not equal initial stock minus ordered quantity
+ - login sessions created by the three runs were not logged out; they expire by the application's session lifetime
+
+== [EV-CR01-PD-14] deployment identity (infrastructure) ==
+CI run (73dd8fe, push):          success  https://github.com/krittaphato3/E-Commerce-GroupProject-1052-1014/actions/runs/46242082794
+  (job "Unit, integration and E2E" success)
+Deploy demo run (73dd8fe, push): success  https://github.com/krittaphato3/E-Commerce-GroupProject-1052-1014/actions/runs/46242082917
+  (jobs: "Test and Docker Build Check / test-and-docker" success 08:19:56Z-08:21:43Z; "Deploy demo" success 08:21:47Z-08:24:22Z; attempt 1)
+Deploy demo log:
+  "exporting manifest sha256:95d08c928de4fa8f1555fb76d7584de6ba14b492cb708f646253b78a854f2677"
+  "exporting manifest list sha256:3c46406861f1b9e6421d0396c828d15f1d19fbfe8709fb03b5fd9e0906f26bc9"
+  "73dd8fecb6e9225ab06d9a583484ea313cb4aa81: digest: sha256:3c46406861f1b9e6421d0396c828d15f1d19fbfe8709fb03b5fd9e0906f26bc9 size: 856"
+  "Execution [toktickit-migrate-tb8xd] has successfully completed."
+  "Service [toktickit] revision [toktickit-00014-vlm] has been deployed and is serving 100 percent of traffic."
+  smoke test: PASS /api/health, PASS /api/ready, PASS /, PASS /api/menu, SKIP login (optional smoke credentials not configured)
+Revision before: toktickit-00013-dtl (final serving revision in POSTDEPLOY-d85f1be.txt; the next older entry in the revision list below).
+  Live traffic was not captured before this deployment, which started automatically on the merge at 08:19:54Z.
+The commands below were captured when this file was assembled, after the checks.
+captured: 2026-11-29T08:33:57Z
+$ gcloud run services describe toktickit --region asia-southeast1 --project cpe334-1014-1052 --format='yaml(status.latestReadyRevisionName,status.traffic)'
+  status:
+    latestReadyRevisionName: toktickit-00014-vlm
+    traffic:
+    - latestRevision: true
+      percent: 100
+      revisionName: toktickit-00014-vlm
+$ gcloud run revisions list --service toktickit --region asia-southeast1 --project cpe334-1014-1052 --limit 2 --format='table(metadata.name,metadata.creationTimestamp,spec.containers[0].image)'
+  NAME                 CREATION_TIMESTAMP           IMAGE
+  toktickit-00014-vlm  2026-11-29T08:23:59.980076Z  asia-southeast1-docker.pkg.dev/cpe334-1014-1052/toktickit/toktickit@sha256:95d08c928de4fa8f1555fb76d7584de6ba14b492cb708f646253b78a854f2677
+  toktickit-00013-dtl  2026-11-28T11:50:20.820374Z  asia-southeast1-docker.pkg.dev/cpe334-1014-1052/toktickit/toktickit@sha256:14d7b09eb5977318496825a2c414bb46e27b50309a080bedb5374a7d4c769185
+$ gcloud artifacts docker images describe asia-southeast1-docker.pkg.dev/cpe334-1014-1052/toktickit/toktickit:73dd8fecb6e9225ab06d9a583484ea313cb4aa81 --format='value(image_summary.digest)'
+  sha256:3c46406861f1b9e6421d0396c828d15f1d19fbfe8709fb03b5fd9e0906f26bc9
+$ gcloud run revisions describe toktickit-00014-vlm --region asia-southeast1 --project cpe334-1014-1052 --format='value(status.imageDigest)'
+  asia-southeast1-docker.pkg.dev/cpe334-1014-1052/toktickit/toktickit@sha256:95d08c928de4fa8f1555fb76d7584de6ba14b492cb708f646253b78a854f2677
+$ gcloud run revisions describe toktickit-00013-dtl --region asia-southeast1 --project cpe334-1014-1052 --format='value(status.imageDigest)'
+  asia-southeast1-docker.pkg.dev/cpe334-1014-1052/toktickit/toktickit@sha256:14d7b09eb5977318496825a2c414bb46e27b50309a080bedb5374a7d4c769185
+$ gcloud sql instances describe toktickit-pg --project cpe334-1014-1052 --format='value(state)'
+  RUNNABLE
+Registry GET manifests/sha256:3c46406861f1b9e6421d0396c828d15f1d19fbfe8709fb03b5fd9e0906f26bc9 (Authorization header from gcloud, not logged):
+  mediaType application/vnd.oci.image.index.v1+json
+   sha256:95d08c928de4fa8f1555fb76d7584de6ba14b492cb708f646253b78a854f2677 linux/amd64 
+   sha256:23b971c5924ce926a542452a3423ba94c853b11d64308fbed317563823bf16ec unknown/unknown attestation-manifest
+$ curl -s -w ' [HTTP %{http_code}]' https://toktickit-lchsspl3sa-as.a.run.app/api/health
+  {"status":"ok","version":"73dd8fe"} [HTTP 200]
+=> tag 73dd8fecb6e9225ab06d9a583484ea313cb4aa81 -> index 3c464068...; the index references linux/amd64 manifest 95d08c92..., which toktickit-00014-vlm serves.
+   Relationship CONFIRMED; health version equals the short SHA. Identity PASS.
+
+== Command/response log of the full run (generated by script; login bodies not logged) ==
+
+== [EV-CR01-PD-01] ID identity and sessions ==
+action: health
+expected: version 73dd8fe
+time: 2026-11-29T08:32:23Z UTC | 2026-11-29 15:32:23+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/health [as none]
+  -> HTTP 200 {"status": "ok", "version": "73dd8fe"}
+action: ready
+expected: database ok
+time: 2026-11-29T08:32:23Z UTC | 2026-11-29 15:32:23+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/ready [as none]
+  -> HTTP 200 {"database": "ok", "status": "ready"}
+$ curl -X POST /api/auth/login [as cust1; credentials from env vars CHECK_CUSTOMER_EMAIL/CHECK_CUSTOMER_PASSWORD, body not logged] -> HTTP 200  (2026-11-29T08:32:24Z UTC | 2026-11-29 15:32:24+07:00 Asia/Bangkok | revision toktickit-00014-vlm)
+action: session of cust1
+expected: customer1@campusbites.test CUSTOMER
+time: 2026-11-29T08:32:24Z UTC | 2026-11-29 15:32:24+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/auth/me [as cust1]
+  -> HTTP 200 {"user": {"displayName": "Alice Customer", "email": "customer1@campusbites.test", "id": 2, "role": "CUSTOMER"}}
+$ curl -X POST /api/auth/login [as cust2; credentials from env vars CHECK_CUSTOMER2_EMAIL/CHECK_CUSTOMER2_PASSWORD, body not logged] -> HTTP 200  (2026-11-29T08:32:24Z UTC | 2026-11-29 15:32:24+07:00 Asia/Bangkok | revision toktickit-00014-vlm)
+action: session of cust2
+expected: customer2@campusbites.test CUSTOMER
+time: 2026-11-29T08:32:24Z UTC | 2026-11-29 15:32:24+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/auth/me [as cust2]
+  -> HTTP 200 {"user": {"displayName": "Bob Customer", "email": "customer2@campusbites.test", "id": 3, "role": "CUSTOMER"}}
+$ curl -X POST /api/auth/login [as op; credentials from env vars CHECK_OPERATOR_EMAIL/CHECK_OPERATOR_PASSWORD, body not logged] -> HTTP 200  (2026-11-29T08:32:25Z UTC | 2026-11-29 15:32:25+07:00 Asia/Bangkok | revision toktickit-00014-vlm)
+action: session of op
+expected: operator2@campusbites.test OPERATOR
+time: 2026-11-29T08:32:25Z UTC | 2026-11-29 15:32:25+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/auth/me [as op]
+  -> HTTP 200 {"user": {"displayName": "Staff Operator 2", "email": "operator2@campusbites.test", "id": 4, "role": "OPERATOR"}}
+
+== [EV-CR01-PD-02] PRE baseline of existing orders and menu (read only) ==
+action: orders before checks
+expected: HTTP 200 order list
+time: 2026-11-29T08:32:25Z UTC | 2026-11-29 15:32:25+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/orders [as op]
+  -> HTTP 200 {"count": 9, "orders": [[1, "PENDING", "UNPAID"], [2, "PENDING", "UNPAID"], [3, "ACCEPTED", "UNPAID"], [14, "PENDING", "UNPAID"], [15, "PENDING", "UNPAID"], [16, "PENDING", "UNPAID"], [17, "COMPLETED", "PAID"], [18, "REJECTED", "UNPAID"], [19, "REJECTED", "UNPAID"]]}
+action: menu before checks
+expected: HTTP 200
+time: 2026-11-29T08:32:25Z UTC | 2026-11-29 15:32:25+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/menu [as none]
+  -> HTTP 200 {"items": [{"available": true, "description": "Spicy stir-fried minced pork with holy basil and jasmine rice", "id": 1, "isAvailable": true, "maxOrderQuantity": 5, "name": "Basil Pork Rice", "priceSatang": 6000, "stockQty": 30}, {"available": true, "description": "Aromatic green curry with chicken and Thai eggplant", "id": 2, "isAvailable": true, "maxOrderQuantity": 5, "name": "Green Curry with Rice", "priceSatang": 6500, "stockQty": 25}, {"available": true, "description": "Classic Thai wok-fried rice with eggs and vegetables", "id": 3, "isAvailable": true, "maxOrderQuantity": 5, "name": "Fried Rice with Egg", "priceSatang": 5500, "stockQty": 29}, {"available": true, "description": "Traditional sweet Thai tea with milk", "id": 4, "isAvailable": true, "maxOrderQuantity": 5, "name": "Thai Iced Tea", "priceSatang": 3000, "stockQty": 47}, {"available": true, "description": "Sweet ripe mango with coconut sticky rice", "id": 5, "isAvailable": true, "maxOrderQuantity": 1, "name": "Mango Sticky Rice", "priceSatang": 8000, "stockQty": 1}, {"available": false, "description": "Grilled chicken sandwich", "id": 6, "isAvailable": true, "maxOrderQuantity": 0, "name": "Chicken Sandwich", "priceSatang": 7000, "stockQty": 0}, {"available": false, "description": "Stir-fried rice noodles with tamarind sauce", "id": 7, "isAvailable": false, "maxOrderQuantity": 0, "name": "Pad Thai", "priceSatang": 6000, "stockQty": 20}]}
+
+== [EV-CR01-PD-03] SETUP create two dedicated synthetic items with known stock ==
+action: operator creates synthetic item A
+expected: HTTP 201, stockQty 10
+time: 2026-11-29T08:32:26Z UTC | 2026-11-29 15:32:26+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X POST /api/menu-items [as op] -d '{"name":"CR01 PostDeploy Item A 083226","description":"Synthetic item for CR-01 post-deployment check","priceSatang":1000,"stockQty":10}'
+  -> HTTP 201 {"item": {"available": true, "description": "Synthetic item for CR-01 post-deployment check", "id": 8, "isAvailable": true, "maxOrderQuantity": 5, "name": "CR01 PostDeploy Item A 083226", "priceSatang": 1000, "stockQty": 10}}
+action: operator creates synthetic item B
+expected: HTTP 201, stockQty 4
+time: 2026-11-29T08:32:26Z UTC | 2026-11-29 15:32:26+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X POST /api/menu-items [as op] -d '{"name":"CR01 PostDeploy Item B 083226","description":"Synthetic item for CR-01 post-deployment check","priceSatang":1000,"stockQty":4}'
+  -> HTTP 201 {"item": {"available": true, "description": "Synthetic item for CR-01 post-deployment check", "id": 9, "isAvailable": true, "maxOrderQuantity": 2, "name": "CR01 PostDeploy Item B 083226", "priceSatang": 1000, "stockQty": 4}}
+
+== [EV-CR01-PD-04] C1 GET /api/menu exposes maxOrderQuantity ==
+action: public menu
+expected: every item has maxOrderQuantity = available ? min(5,max(1,floor(stock/2))) : 0
+time: 2026-11-29T08:32:26Z UTC | 2026-11-29 15:32:26+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/menu [as none]
+  -> HTTP 200 {"items": [{"available": true, "description": "Spicy stir-fried minced pork with holy basil and jasmine rice", "id": 1, "isAvailable": true, "maxOrderQuantity": 5, "name": "Basil Pork Rice", "priceSatang": 6000, "stockQty": 30}, {"available": true, "description": "Aromatic green curry with chicken and Thai eggplant", "id": 2, "isAvailable": true, "maxOrderQuantity": 5, "name": "Green Curry with Rice", "priceSatang": 6500, "stockQty": 25}, {"available": true, "description": "Classic Thai wok-fried rice with eggs and vegetables", "id": 3, "isAvailable": true, "maxOrderQuantity": 5, "name": "Fried Rice with Egg", "priceSatang": 5500, "stockQty": 29}, {"available": true, "description": "Traditional sweet Thai tea with milk", "id": 4, "isAvailable": true, "maxOrderQuantity": 5, "name": "Thai Iced Tea", "priceSatang": 3000, "stockQty": 47}, {"available": true, "description": "Sweet ripe mango with coconut sticky rice", "id": 5, "isAvailable": true, "maxOrderQuantity": 1, "name": "Mango Sticky Rice", "priceSatang": 8000, "stockQty": 1}, {"available": false, "description": "Grilled chicken sandwich", "id": 6, "isAvailable": true, "maxOrderQuantity": 0, "name": "Chicken Sandwich", "priceSatang": 7000, "stockQty": 0}, {"available": false, "description": "Stir-fried rice noodles with tamarind sauce", "id": 7, "isAvailable": false, "maxOrderQuantity": 0, "name": "Pad Thai", "priceSatang": 6000, "stockQty": 20}, {"available": true, "description": "Synthetic item for CR-01 post-deployment check", "id": 8, "isAvailable": true, "maxOrderQuantity": 5, "name": "CR01 PostDeploy Item A 083226", "priceSatang": 1000, "stockQty": 10}, {"available": true, "description": "Synthetic item for CR-01 post-deployment check", "id": 9, "isAvailable": true, "maxOrderQuantity": 2, "name": "CR01 PostDeploy Item B 083226", "priceSatang": 1000, "stockQty": 4}]}
+checked 9 of 9 items against the formula: all match
+table (id, stockQty, isAvailable, maxOrderQuantity): [[1, 30, True, 5], [2, 25, True, 5], [3, 29, True, 5], [4, 47, True, 5], [5, 1, True, 1], [6, 0, True, 0], [7, 20, False, 0], [8, 10, True, 5], [9, 4, True, 2]]
+result: C1 PASS
+
+== [EV-CR01-PD-05] C2 stock 10, quantity 5 ==
+action: stock before
+expected: stockQty item 8=10
+time: 2026-11-29T08:32:26Z UTC | 2026-11-29 15:32:26+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/menu [as none]
+  -> HTTP 200 {"items": [{"available": true, "description": "Synthetic item for CR-01 post-deployment check", "id": 8, "isAvailable": true, "maxOrderQuantity": 5, "name": "CR01 PostDeploy Item A 083226", "priceSatang": 1000, "stockQty": 10}]}
+action: order 5 of item A
+expected: HTTP 201
+time: 2026-11-29T08:32:27Z UTC | 2026-11-29 15:32:27+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X POST /api/orders [as cust1] -d '{"items":[{"menuItemId":8,"quantity":5}]}'
+  -> HTTP 201 {"order": {"createdAt": "2026-11-29T08:32:27.470Z", "history": [{"actorRole": "CUSTOMER", "createdAt": "2026-11-29T08:32:27.470Z", "fromStatus": null, "note": null, "toStatus": "PENDING"}], "id": 20, "items": [{"itemName": "CR01 PostDeploy Item A 083226", "lineTotalSatang": 5000, "menuItemId": 8, "quantity": 5, "unitPriceSatang": 1000}], "orderNumber": "CB-000020", "paymentStatus": "UNPAID", "pickupNote": null, "status": "PENDING", "totalSatang": 5000, "updatedAt": "2026-11-29T08:32:27.470Z"}}
+action: stock after
+expected: stockQty item 8=5
+time: 2026-11-29T08:32:27Z UTC | 2026-11-29 15:32:27+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/menu [as none]
+  -> HTTP 200 {"items": [{"available": true, "description": "Synthetic item for CR-01 post-deployment check", "id": 8, "isAvailable": true, "maxOrderQuantity": 2, "name": "CR01 PostDeploy Item A 083226", "priceSatang": 1000, "stockQty": 5}]}
+result: C2 PASS
+
+== [EV-CR01-PD-06] C3 stock 4, quantity 3 refused, quantity 2 accepted ==
+action: stock before
+expected: stockQty item 9=4
+time: 2026-11-29T08:32:27Z UTC | 2026-11-29 15:32:27+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/menu [as none]
+  -> HTTP 200 {"items": [{"available": true, "description": "Synthetic item for CR-01 post-deployment check", "id": 9, "isAvailable": true, "maxOrderQuantity": 2, "name": "CR01 PostDeploy Item B 083226", "priceSatang": 1000, "stockQty": 4}]}
+action: order 3 of item B
+expected: HTTP 409 QUANTITY_LIMIT_EXCEEDED details {itemId 9, allowedMax 2}
+time: 2026-11-29T08:32:27Z UTC | 2026-11-29 15:32:27+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X POST /api/orders [as cust1] -d '{"items":[{"menuItemId":9,"quantity":3}]}'
+  -> HTTP 409 {"error": {"code": "QUANTITY_LIMIT_EXCEEDED", "details": {"allowedMax": 2, "itemId": 9}, "message": "You can order at most 2 of CR01 PostDeploy Item B 083226 in one order."}}
+action: stock unchanged
+expected: stockQty item 9=4
+time: 2026-11-29T08:32:28Z UTC | 2026-11-29 15:32:28+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/menu [as none]
+  -> HTTP 200 {"items": [{"available": true, "description": "Synthetic item for CR-01 post-deployment check", "id": 9, "isAvailable": true, "maxOrderQuantity": 2, "name": "CR01 PostDeploy Item B 083226", "priceSatang": 1000, "stockQty": 4}]}
+action: order 2 of item B
+expected: HTTP 201
+time: 2026-11-29T08:32:28Z UTC | 2026-11-29 15:32:28+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X POST /api/orders [as cust1] -d '{"items":[{"menuItemId":9,"quantity":2}]}'
+  -> HTTP 201 {"order": {"createdAt": "2026-11-29T08:32:28.807Z", "history": [{"actorRole": "CUSTOMER", "createdAt": "2026-11-29T08:32:28.807Z", "fromStatus": null, "note": null, "toStatus": "PENDING"}], "id": 21, "items": [{"itemName": "CR01 PostDeploy Item B 083226", "lineTotalSatang": 2000, "menuItemId": 9, "quantity": 2, "unitPriceSatang": 1000}], "orderNumber": "CB-000021", "paymentStatus": "UNPAID", "pickupNote": null, "status": "PENDING", "totalSatang": 2000, "updatedAt": "2026-11-29T08:32:28.807Z"}}
+action: stock after
+expected: stockQty item 9=2
+time: 2026-11-29T08:32:28Z UTC | 2026-11-29 15:32:28+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/menu [as none]
+  -> HTTP 200 {"items": [{"available": true, "description": "Synthetic item for CR-01 post-deployment check", "id": 9, "isAvailable": true, "maxOrderQuantity": 1, "name": "CR01 PostDeploy Item B 083226", "priceSatang": 1000, "stockQty": 2}]}
+result: C3 PASS
+
+== [EV-CR01-PD-07] C4 quantity 6 is invalid ==
+action: orders before
+expected: HTTP 200 order list
+time: 2026-11-29T08:32:28Z UTC | 2026-11-29 15:32:28+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/orders [as op]
+  -> HTTP 200 {"count": 11, "orders": [[1, "PENDING", "UNPAID"], [2, "PENDING", "UNPAID"], [3, "ACCEPTED", "UNPAID"], [14, "PENDING", "UNPAID"], [15, "PENDING", "UNPAID"], [16, "PENDING", "UNPAID"], [17, "COMPLETED", "PAID"], [18, "REJECTED", "UNPAID"], [19, "REJECTED", "UNPAID"], [20, "PENDING", "UNPAID"], [21, "PENDING", "UNPAID"]]}
+action: order 6 of item A
+expected: HTTP 400 VALIDATION_ERROR
+time: 2026-11-29T08:32:29Z UTC | 2026-11-29 15:32:29+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X POST /api/orders [as cust1] -d '{"items":[{"menuItemId":8,"quantity":6}]}'
+  -> HTTP 400 {"error": {"code": "VALIDATION_ERROR", "details": [{"field": "items.0.quantity", "message": "Number must be less than or equal to 5"}], "message": "Invalid request body"}}
+action: stock unchanged
+expected: stockQty item 8=5, item 9=2
+time: 2026-11-29T08:32:29Z UTC | 2026-11-29 15:32:29+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/menu [as none]
+  -> HTTP 200 {"items": [{"available": true, "description": "Synthetic item for CR-01 post-deployment check", "id": 8, "isAvailable": true, "maxOrderQuantity": 2, "name": "CR01 PostDeploy Item A 083226", "priceSatang": 1000, "stockQty": 5}, {"available": true, "description": "Synthetic item for CR-01 post-deployment check", "id": 9, "isAvailable": true, "maxOrderQuantity": 1, "name": "CR01 PostDeploy Item B 083226", "priceSatang": 1000, "stockQty": 2}]}
+action: orders after: no new order
+expected: HTTP 200 order list
+time: 2026-11-29T08:32:29Z UTC | 2026-11-29 15:32:29+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/orders [as op]
+  -> HTTP 200 {"count": 11, "orders": [[1, "PENDING", "UNPAID"], [2, "PENDING", "UNPAID"], [3, "ACCEPTED", "UNPAID"], [14, "PENDING", "UNPAID"], [15, "PENDING", "UNPAID"], [16, "PENDING", "UNPAID"], [17, "COMPLETED", "PAID"], [18, "REJECTED", "UNPAID"], [19, "REJECTED", "UNPAID"], [20, "PENDING", "UNPAID"], [21, "PENDING", "UNPAID"]]}
+result: C4 PASS
+
+== [EV-CR01-PD-08] C5 multi-line order with one line over its cap is rejected as a whole ==
+action: operator sets known stock of synthetic item 8 to 10
+expected: HTTP 200, stockQty 10
+time: 2026-11-29T08:32:30Z UTC | 2026-11-29 15:32:30+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X PATCH /api/menu-items/8 [as op] -d '{"stockQty":10}'
+  -> HTTP 200 {"item": {"available": true, "description": "Synthetic item for CR-01 post-deployment check", "id": 8, "isAvailable": true, "maxOrderQuantity": 5, "name": "CR01 PostDeploy Item A 083226", "priceSatang": 1000, "stockQty": 10}}
+action: operator sets known stock of synthetic item 9 to 4
+expected: HTTP 200, stockQty 4
+time: 2026-11-29T08:32:30Z UTC | 2026-11-29 15:32:30+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X PATCH /api/menu-items/9 [as op] -d '{"stockQty":4}'
+  -> HTTP 200 {"item": {"available": true, "description": "Synthetic item for CR-01 post-deployment check", "id": 9, "isAvailable": true, "maxOrderQuantity": 2, "name": "CR01 PostDeploy Item B 083226", "priceSatang": 1000, "stockQty": 4}}
+action: stock before
+expected: stockQty item 8=10, item 9=4
+time: 2026-11-29T08:32:30Z UTC | 2026-11-29 15:32:30+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/menu [as none]
+  -> HTTP 200 {"items": [{"available": true, "description": "Synthetic item for CR-01 post-deployment check", "id": 8, "isAvailable": true, "maxOrderQuantity": 5, "name": "CR01 PostDeploy Item A 083226", "priceSatang": 1000, "stockQty": 10}, {"available": true, "description": "Synthetic item for CR-01 post-deployment check", "id": 9, "isAvailable": true, "maxOrderQuantity": 2, "name": "CR01 PostDeploy Item B 083226", "priceSatang": 1000, "stockQty": 4}]}
+action: orders before
+expected: HTTP 200 order list
+time: 2026-11-29T08:32:31Z UTC | 2026-11-29 15:32:31+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/orders [as op]
+  -> HTTP 200 {"count": 11, "orders": [[1, "PENDING", "UNPAID"], [2, "PENDING", "UNPAID"], [3, "ACCEPTED", "UNPAID"], [14, "PENDING", "UNPAID"], [15, "PENDING", "UNPAID"], [16, "PENDING", "UNPAID"], [17, "COMPLETED", "PAID"], [18, "REJECTED", "UNPAID"], [19, "REJECTED", "UNPAID"], [20, "PENDING", "UNPAID"], [21, "PENDING", "UNPAID"]]}
+action: A x2 (valid, reserved first: lower id) + B x3 (over cap 2)
+expected: HTTP 409 QUANTITY_LIMIT_EXCEEDED for item 9
+time: 2026-11-29T08:32:31Z UTC | 2026-11-29 15:32:31+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X POST /api/orders [as cust1] -d '{"items":[{"menuItemId":8,"quantity":2},{"menuItemId":9,"quantity":3}]}'
+  -> HTTP 409 {"error": {"code": "QUANTITY_LIMIT_EXCEEDED", "details": {"allowedMax": 2, "itemId": 9}, "message": "You can order at most 2 of CR01 PostDeploy Item B 083226 in one order."}}
+action: both stocks unchanged
+expected: stockQty item 8=10, item 9=4
+time: 2026-11-29T08:32:31Z UTC | 2026-11-29 15:32:31+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/menu [as none]
+  -> HTTP 200 {"items": [{"available": true, "description": "Synthetic item for CR-01 post-deployment check", "id": 8, "isAvailable": true, "maxOrderQuantity": 5, "name": "CR01 PostDeploy Item A 083226", "priceSatang": 1000, "stockQty": 10}, {"available": true, "description": "Synthetic item for CR-01 post-deployment check", "id": 9, "isAvailable": true, "maxOrderQuantity": 2, "name": "CR01 PostDeploy Item B 083226", "priceSatang": 1000, "stockQty": 4}]}
+action: orders after: no new order
+expected: HTTP 200 order list
+time: 2026-11-29T08:32:31Z UTC | 2026-11-29 15:32:31+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/orders [as op]
+  -> HTTP 200 {"count": 11, "orders": [[1, "PENDING", "UNPAID"], [2, "PENDING", "UNPAID"], [3, "ACCEPTED", "UNPAID"], [14, "PENDING", "UNPAID"], [15, "PENDING", "UNPAID"], [16, "PENDING", "UNPAID"], [17, "COMPLETED", "PAID"], [18, "REJECTED", "UNPAID"], [19, "REJECTED", "UNPAID"], [20, "PENDING", "UNPAID"], [21, "PENDING", "UNPAID"]]}
+result: C5 PASS
+
+== [EV-CR01-PD-09] P1 ownership isolation (BR-07) ==
+action: customer2 reads customer1's order 20
+expected: HTTP 403 FORBIDDEN
+time: 2026-11-29T08:32:31Z UTC | 2026-11-29 15:32:31+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/orders/20 [as cust2]
+  -> HTTP 403 {"error": {"code": "FORBIDDEN", "message": "You do not have permission to view this order"}}
+action: control: owner reads the same order
+expected: HTTP 200
+time: 2026-11-29T08:32:32Z UTC | 2026-11-29 15:32:32+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/orders/20 [as cust1]
+  -> HTTP 200 {"order": {"createdAt": "2026-11-29T08:32:27.470Z", "history": [{"actorRole": "CUSTOMER", "createdAt": "2026-11-29T08:32:27.470Z", "fromStatus": null, "note": null, "toStatus": "PENDING"}], "id": 20, "items": [{"itemName": "CR01 PostDeploy Item A 083226", "lineTotalSatang": 5000, "menuItemId": 8, "quantity": 5, "unitPriceSatang": 1000}], "orderNumber": "CB-000020", "paymentStatus": "UNPAID", "pickupNote": null, "status": "PENDING", "totalSatang": 5000, "updatedAt": "2026-11-29T08:32:27.470Z"}}
+result: P1 PASS
+
+== [EV-CR01-PD-10] P2 role and authentication guards (R-01) ==
+action: orders before
+expected: HTTP 200 order list
+time: 2026-11-29T08:32:32Z UTC | 2026-11-29 15:32:32+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/orders [as op]
+  -> HTTP 200 {"count": 11, "orders": [[1, "PENDING", "UNPAID"], [2, "PENDING", "UNPAID"], [3, "ACCEPTED", "UNPAID"], [14, "PENDING", "UNPAID"], [15, "PENDING", "UNPAID"], [16, "PENDING", "UNPAID"], [17, "COMPLETED", "PAID"], [18, "REJECTED", "UNPAID"], [19, "REJECTED", "UNPAID"], [20, "PENDING", "UNPAID"], [21, "PENDING", "UNPAID"]]}
+action: operator creates an order
+expected: HTTP 403 FORBIDDEN
+time: 2026-11-29T08:32:32Z UTC | 2026-11-29 15:32:32+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X POST /api/orders [as op] -d '{"items":[{"menuItemId":8,"quantity":1}]}'
+  -> HTTP 403 {"error": {"code": "FORBIDDEN", "message": "You do not have permission to perform this action"}}
+action: unauthenticated creates an order
+expected: HTTP 401 UNAUTHENTICATED
+time: 2026-11-29T08:32:32Z UTC | 2026-11-29 15:32:32+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X POST /api/orders [as none] -d '{"items":[{"menuItemId":8,"quantity":1}]}'
+  -> HTTP 401 {"error": {"code": "UNAUTHENTICATED", "message": "Authentication required"}}
+action: stock unchanged
+expected: stockQty item 8=10
+time: 2026-11-29T08:32:33Z UTC | 2026-11-29 15:32:33+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/menu [as none]
+  -> HTTP 200 {"items": [{"available": true, "description": "Synthetic item for CR-01 post-deployment check", "id": 8, "isAvailable": true, "maxOrderQuantity": 5, "name": "CR01 PostDeploy Item A 083226", "priceSatang": 1000, "stockQty": 10}]}
+action: orders after: no new order
+expected: HTTP 200 order list
+time: 2026-11-29T08:32:33Z UTC | 2026-11-29 15:32:33+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/orders [as op]
+  -> HTTP 200 {"count": 11, "orders": [[1, "PENDING", "UNPAID"], [2, "PENDING", "UNPAID"], [3, "ACCEPTED", "UNPAID"], [14, "PENDING", "UNPAID"], [15, "PENDING", "UNPAID"], [16, "PENDING", "UNPAID"], [17, "COMPLETED", "PAID"], [18, "REJECTED", "UNPAID"], [19, "REJECTED", "UNPAID"], [20, "PENDING", "UNPAID"], [21, "PENDING", "UNPAID"]]}
+result: P2 PASS
+
+== [EV-CR01-PD-11] P3 quantity above stock gives ITEM_UNAVAILABLE first (TEST-22 precedence) ==
+action: operator sets known stock of synthetic item 9 to 3
+expected: HTTP 200, stockQty 3
+time: 2026-11-29T08:32:33Z UTC | 2026-11-29 15:32:33+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X PATCH /api/menu-items/9 [as op] -d '{"stockQty":3}'
+  -> HTTP 200 {"item": {"available": true, "description": "Synthetic item for CR-01 post-deployment check", "id": 9, "isAvailable": true, "maxOrderQuantity": 1, "name": "CR01 PostDeploy Item B 083226", "priceSatang": 1000, "stockQty": 3}}
+action: order 4 of item B (stock 3; also above cap 1)
+expected: HTTP 409 ITEM_UNAVAILABLE
+time: 2026-11-29T08:32:34Z UTC | 2026-11-29 15:32:34+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X POST /api/orders [as cust1] -d '{"items":[{"menuItemId":9,"quantity":4}]}'
+  -> HTTP 409 {"error": {"code": "ITEM_UNAVAILABLE", "details": {"available": 3, "menuItemId": 9, "requested": 4}, "message": "CR01 PostDeploy Item B 083226 has only 3 left."}}
+action: stock unchanged
+expected: stockQty item 9=3
+time: 2026-11-29T08:32:34Z UTC | 2026-11-29 15:32:34+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/menu [as none]
+  -> HTTP 200 {"items": [{"available": true, "description": "Synthetic item for CR-01 post-deployment check", "id": 9, "isAvailable": true, "maxOrderQuantity": 1, "name": "CR01 PostDeploy Item B 083226", "priceSatang": 1000, "stockQty": 3}]}
+result: P3 PASS
+
+== [EV-CR01-PD-12] P4 operator accepts a PENDING CR-01 test order (F-04) ==
+action: accept order 20
+expected: HTTP 200 status ACCEPTED
+time: 2026-11-29T08:32:34Z UTC | 2026-11-29 15:32:34+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X POST /api/orders/20/accept [as op]
+  -> HTTP 200 {"order": {"createdAt": "2026-11-29T08:32:27.470Z", "customer": {"displayName": "Alice Customer", "id": 2}, "history": [{"actorRole": "CUSTOMER", "createdAt": "2026-11-29T08:32:27.470Z", "fromStatus": null, "note": null, "toStatus": "PENDING"}, {"actorRole": "OPERATOR", "createdAt": "2026-11-29T08:32:34.976Z", "fromStatus": "PENDING", "note": null, "toStatus": "ACCEPTED"}], "id": 20, "items": [{"itemName": "CR01 PostDeploy Item A 083226", "lineTotalSatang": 5000, "menuItemId": 8, "quantity": 5, "unitPriceSatang": 1000}], "orderNumber": "CB-000020", "paymentStatus": "UNPAID", "pickupNote": null, "status": "ACCEPTED", "totalSatang": 5000, "updatedAt": "2026-11-29T08:32:34.966Z"}}
+action: customer1 reads accepted order
+expected: status ACCEPTED with history
+time: 2026-11-29T08:32:35Z UTC | 2026-11-29 15:32:35+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/orders/20 [as cust1]
+  -> HTTP 200 {"order": {"createdAt": "2026-11-29T08:32:27.470Z", "history": [{"actorRole": "CUSTOMER", "createdAt": "2026-11-29T08:32:27.470Z", "fromStatus": null, "note": null, "toStatus": "PENDING"}, {"actorRole": "OPERATOR", "createdAt": "2026-11-29T08:32:34.976Z", "fromStatus": "PENDING", "note": null, "toStatus": "ACCEPTED"}], "id": 20, "items": [{"itemName": "CR01 PostDeploy Item A 083226", "lineTotalSatang": 5000, "menuItemId": 8, "quantity": 5, "unitPriceSatang": 1000}], "orderNumber": "CB-000020", "paymentStatus": "UNPAID", "pickupNote": null, "status": "ACCEPTED", "totalSatang": 5000, "updatedAt": "2026-11-29T08:32:34.966Z"}}
+result: P4 PASS
+
+== [EV-CR01-PD-13] POST existing data unchanged ==
+action: orders after checks
+expected: HTTP 200 order list
+time: 2026-11-29T08:32:35Z UTC | 2026-11-29 15:32:35+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/orders [as op]
+  -> HTTP 200 {"count": 11, "orders": [[1, "PENDING", "UNPAID"], [2, "PENDING", "UNPAID"], [3, "ACCEPTED", "UNPAID"], [14, "PENDING", "UNPAID"], [15, "PENDING", "UNPAID"], [16, "PENDING", "UNPAID"], [17, "COMPLETED", "PAID"], [18, "REJECTED", "UNPAID"], [19, "REJECTED", "UNPAID"], [20, "ACCEPTED", "UNPAID"], [21, "PENDING", "UNPAID"]]}
+action: menu after checks
+expected: pre-existing items unchanged
+time: 2026-11-29T08:32:35Z UTC | 2026-11-29 15:32:35+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/menu [as none]
+  -> HTTP 200 {"items": [{"available": true, "description": "Spicy stir-fried minced pork with holy basil and jasmine rice", "id": 1, "isAvailable": true, "maxOrderQuantity": 5, "name": "Basil Pork Rice", "priceSatang": 6000, "stockQty": 30}, {"available": true, "description": "Aromatic green curry with chicken and Thai eggplant", "id": 2, "isAvailable": true, "maxOrderQuantity": 5, "name": "Green Curry with Rice", "priceSatang": 6500, "stockQty": 25}, {"available": true, "description": "Classic Thai wok-fried rice with eggs and vegetables", "id": 3, "isAvailable": true, "maxOrderQuantity": 5, "name": "Fried Rice with Egg", "priceSatang": 5500, "stockQty": 29}, {"available": true, "description": "Traditional sweet Thai tea with milk", "id": 4, "isAvailable": true, "maxOrderQuantity": 5, "name": "Thai Iced Tea", "priceSatang": 3000, "stockQty": 47}, {"available": true, "description": "Sweet ripe mango with coconut sticky rice", "id": 5, "isAvailable": true, "maxOrderQuantity": 1, "name": "Mango Sticky Rice", "priceSatang": 8000, "stockQty": 1}, {"available": false, "description": "Grilled chicken sandwich", "id": 6, "isAvailable": true, "maxOrderQuantity": 0, "name": "Chicken Sandwich", "priceSatang": 7000, "stockQty": 0}, {"available": false, "description": "Stir-fried rice noodles with tamarind sauce", "id": 7, "isAvailable": false, "maxOrderQuantity": 0, "name": "Pad Thai", "priceSatang": 6000, "stockQty": 20}, {"available": true, "description": "Synthetic item for CR-01 post-deployment check", "id": 8, "isAvailable": true, "maxOrderQuantity": 5, "name": "CR01 PostDeploy Item A 083226", "priceSatang": 1000, "stockQty": 10}, {"available": true, "description": "Synthetic item for CR-01 post-deployment check", "id": 9, "isAvailable": true, "maxOrderQuantity": 1, "name": "CR01 PostDeploy Item B 083226", "priceSatang": 1000, "stockQty": 3}]}
+all 9 pre-existing orders (list view) and 7 pre-existing menu items are identical before and after
+final synthetic items: [{"available": true, "description": "Synthetic item for CR-01 post-deployment check", "id": 8, "isAvailable": true, "maxOrderQuantity": 5, "name": "CR01 PostDeploy Item A 083226", "priceSatang": 1000, "stockQty": 10}, {"available": true, "description": "Synthetic item for CR-01 post-deployment check", "id": 9, "isAvailable": true, "maxOrderQuantity": 1, "name": "CR01 PostDeploy Item B 083226", "priceSatang": 1000, "stockQty": 3}]
+
+== SUMMARY ==
+C1 PASS
+C2 PASS
+C3 PASS
+C4 PASS
+C5 PASS
+P1 PASS
+P2 PASS
+P3 PASS
+P4 PASS
+data left behind (nothing deleted):
+  - menu item 8 'CR01 PostDeploy Item A 083226' created with stockQty 10
+  - menu item 9 'CR01 PostDeploy Item B 083226' created with stockQty 4
+  - order 20 (CB-000020) created by customer1, status PENDING, lines [(8, 5)]
+  - order 21 (CB-000021) created by customer1, status PENDING, lines [(9, 2)]
+  - item 8 stockQty set to 10 by operator2 (PATCH)
+  - item 9 stockQty set to 4 by operator2 (PATCH)
+  - item 9 stockQty set to 3 by operator2 (PATCH)
+  - order 20 PENDING -> ACCEPTED by operator2
+temporary cookie jar directory deleted: True
+EXIT 0
+
+== [EV-CR01-PD-15] sign-in attempt 1 (log verbatim; its inner section numbers belong to that run) ==
+
+== [EV-CR01-PD-01] ID identity and sessions ==
+action: health
+expected: version 73dd8fe
+time: 2026-11-29T08:29:05Z UTC | 2026-11-29 15:29:05+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/health [as none]
+  -> HTTP 200 {"status": "ok", "version": "73dd8fe"}
+action: ready
+expected: database ok
+time: 2026-11-29T08:29:05Z UTC | 2026-11-29 15:29:05+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/ready [as none]
+  -> HTTP 200 {"database": "ok", "status": "ready"}
+$ curl -X POST /api/auth/login [as cust1; credentials from env vars CHECK_CUSTOMER_EMAIL/CHECK_CUSTOMER_PASSWORD, body not logged] -> HTTP 200  (2026-11-29T08:29:06Z UTC | 2026-11-29 15:29:06+07:00 Asia/Bangkok | revision toktickit-00014-vlm)
+action: session of cust1
+expected: customer1@campusbites.test CUSTOMER
+time: 2026-11-29T08:29:06Z UTC | 2026-11-29 15:29:06+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/auth/me [as cust1]
+  -> HTTP 200 {"user": {"displayName": "Alice Customer", "email": "customer1@campusbites.test", "id": 2, "role": "CUSTOMER"}}
+$ curl -X POST /api/auth/login [as cust2; credentials from env vars CHECK_CUSTOMER2_EMAIL/CHECK_CUSTOMER2_PASSWORD, body not logged] -> HTTP 401  (2026-11-29T08:29:07Z UTC | 2026-11-29 15:29:07+07:00 Asia/Bangkok | revision toktickit-00014-vlm)
+result: SETUP FAIL - Fail: login failed for cust2
+STOPPED at first failure.
+
+== SUMMARY ==
+C1 NOT RUN
+C2 NOT RUN
+C3 NOT RUN
+C4 NOT RUN
+C5 NOT RUN
+P1 NOT RUN
+P2 NOT RUN
+P3 NOT RUN
+P4 NOT RUN
+SETUP FAIL
+data left behind (nothing deleted):
+temporary cookie jar directory deleted: True
+EXIT 1
+
+== [EV-CR01-PD-16] sign-in attempt 2 (log verbatim; its inner section numbers belong to that run) ==
+
+== [EV-CR01-PD-01] ID identity and sessions ==
+action: health
+expected: version 73dd8fe
+time: 2026-11-29T08:29:50Z UTC | 2026-11-29 15:29:50+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/health [as none]
+  -> HTTP 200 {"status": "ok", "version": "73dd8fe"}
+action: ready
+expected: database ok
+time: 2026-11-29T08:29:51Z UTC | 2026-11-29 15:29:51+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/ready [as none]
+  -> HTTP 200 {"database": "ok", "status": "ready"}
+$ curl -X POST /api/auth/login [as cust1; credentials from env vars CHECK_CUSTOMER_EMAIL/CHECK_CUSTOMER_PASSWORD, body not logged] -> HTTP 200  (2026-11-29T08:29:52Z UTC | 2026-11-29 15:29:52+07:00 Asia/Bangkok | revision toktickit-00014-vlm)
+action: session of cust1
+expected: customer1@campusbites.test CUSTOMER
+time: 2026-11-29T08:29:52Z UTC | 2026-11-29 15:29:52+07:00 Asia/Bangkok | revision: toktickit-00014-vlm
+$ curl -X GET /api/auth/me [as cust1]
+  -> HTTP 200 {"user": {"displayName": "Alice Customer", "email": "customer1@campusbites.test", "id": 2, "role": "CUSTOMER"}}
+$ curl -X POST /api/auth/login [as cust2; credentials from env vars CHECK_CUSTOMER2_EMAIL/CHECK_CUSTOMER2_PASSWORD, body not logged] -> HTTP 401  (2026-11-29T08:29:52Z UTC | 2026-11-29 15:29:52+07:00 Asia/Bangkok | revision toktickit-00014-vlm)
+result: SETUP FAIL - Fail: login failed for cust2
+STOPPED at first failure.
+
+== SUMMARY ==
+C1 NOT RUN
+C2 NOT RUN
+C3 NOT RUN
+C4 NOT RUN
+C5 NOT RUN
+P1 NOT RUN
+P2 NOT RUN
+P3 NOT RUN
+P4 NOT RUN
+SETUP FAIL
+data left behind (nothing deleted):
+temporary cookie jar directory deleted: True
+EXIT 1
