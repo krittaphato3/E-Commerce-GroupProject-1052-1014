@@ -1,17 +1,21 @@
 import { Prisma } from "@prisma/client";
 import { AppError } from "../middleware/error.js";
 import type { MenuItemCreateBody, MenuItemUpdateBody } from "../middleware/validate.js";
-import { isOrderable } from "./menuRules.js";
+import { isOrderable, maxLineQuantity } from "./menuRules.js";
 import { menuRepository, type StoredMenuItem } from "../repositories/menuRepository.js";
 
 export interface MenuViewItem extends StoredMenuItem {
   available: boolean;
+  /** BR-01 (CR-01): largest quantity one order line may have now; 0 when not orderable. */
+  maxOrderQuantity: number;
 }
 
 function toMenuViewItem(item: StoredMenuItem): MenuViewItem {
+  const available = isOrderable(item, 1);
   return {
     ...item,
-    available: isOrderable(item, 1),
+    available,
+    maxOrderQuantity: available ? maxLineQuantity(item.stockQty) : 0,
   };
 }
 

@@ -3,7 +3,7 @@ import { prisma } from "../db/prisma.js";
 import { AppError } from "../middleware/error.js";
 import type { OrderCreateBody } from "../middleware/validate.js";
 import { orderRepository } from "../repositories/orderRepository.js";
-import { isOrderable } from "./menuRules.js";
+import { isOrderable, maxLineQuantity } from "./menuRules.js";
 import { calculateOrderTotal, formatOrderNumber } from "./orderRules.js";
 import { assertTransition } from "./orderStateMachine.js";
 import { assertPaymentAllowed, paymentTransitionError } from "./paymentRules.js";
@@ -230,8 +230,10 @@ async function restoreStock(
 }
 
 /**
- * BR-02/BR-05: one atomic statement reserves stock. Zero rows means the item is
- * disabled or the stock is short, which aborts the whole transaction with 409.
+ * BR-01/BR-02/BR-05: one atomic statement reserves stock and enforces the
+ * per-line maximum (DEC-59). Zero rows means the item is disabled, the stock is
+ * short or the quantity is above the maximum, which aborts the whole transaction
+ * with 409.
  */
 async function reserveStock(
   tx: Prisma.TransactionClient,
@@ -245,6 +247,8 @@ async function reserveStock(
      WHERE "id" = ${menuItemId}::int
        AND "isAvailable" = true
        AND "stockQty" >= ${quantity}::int
+       -- Same formula as maxLineQuantity; integer division on the stock before the decrement.
+       AND ${quantity}::int <= LEAST(5, GREATEST(1, "stockQty" / 2))
     RETURNING "name", "priceSatang"
   `;
 
@@ -255,6 +259,21 @@ async function reserveStock(
     });
 
     const stockQty = item?.stockQty ?? 0;
+
+    // DEC-60: ITEM_UNAVAILABLE takes precedence, so the limit error is only for an
+    // item that could cover the quantity. allowedMax is advice, not a reservation.
+    if (item && isOrderable({ isAvailable: item.isAvailable, stockQty }, quantity)) {
+      const allowedMax = maxLineQuantity(stockQty);
+      if (quantity > allowedMax) {
+        throw new AppError(
+          409,
+          "QUANTITY_LIMIT_EXCEEDED",
+          `You can order at most ${allowedMax} of ${item.name} in one order.`,
+          { itemId: menuItemId, allowedMax }
+        );
+      }
+    }
+
     const available = item && isOrderable({ isAvailable: item.isAvailable, stockQty }, 1)
       ? stockQty
       : 0;

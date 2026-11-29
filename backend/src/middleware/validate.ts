@@ -20,8 +20,9 @@ export type LoginBody = z.infer<typeof loginSchema>;
 export const orderItemSchema = z
   .object({
     menuItemId: z.number().int().positive(),
-    // BR-01: integer quantity from 1 to 10, never a string or a decimal.
-    quantity: z.number().int().min(1).max(10),
+    // BR-01: integer quantity from 1 to 5, never a string or a decimal. The
+    // stock-aware maximum needs the stock, so orderService enforces it.
+    quantity: z.number().int().min(1).max(5),
   })
   .strict();
 

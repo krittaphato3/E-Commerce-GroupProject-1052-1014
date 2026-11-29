@@ -1,0 +1,467 @@
+# CR-01 REGRESSION evidence — tested at commit f88014f
+# Selected-suite run: 2026-11-29 13:44:43 +0700 (Asia/Bangkok); full run: 2026-11-29 13:44:01 +0700
+Tested commit: f88014fe524384972c94ffe87005c247c13d4690
+
+Tools: node v24.14.0, npm 11.9.0, vitest 3.2.7, Playwright 1.65.0 (chromium), Docker 29.4.2
+Database: PostgreSQL 16.16 (image postgres:16-alpine, the tag used by docker-compose.yml and CI),
+  default_transaction_isolation = read committed. A disposable container was used because
+  localhost:5432 on this machine reaches a different server (Postgres.app 18.1):
+    docker run -d --name cr01-pg16-test -p 127.0.0.1:5433:5432 -e POSTGRES_USER=postgres \
+      -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=campusbites_test postgres:16-alpine
+  Shell only (backend/.env unchanged, not committed):
+    export TEST_DATABASE_URL='postgresql://postgres:postgres@127.0.0.1:5433/campusbites_test?schema=public'
+    export DATABASE_URL="$TEST_DATABASE_URL"
+  (throw-away local credentials, the same literals as ci.yml; synthetic seed data only)
+Dependencies: npm ci before the baseline run. Suites run one after another (DEC-26).
+
+## Commands for the selected suites (both exit 0)
+(in backend/)  npx vitest run tests/orders.create.test.ts tests/orders.quantityCap.test.ts tests/orders.operator.test.ts tests/orders.access.test.ts tests/orders.cancel.test.ts tests/orders.reject.test.ts tests/orders.pay.test.ts tests/orders.fulfilment.test.ts tests/orders.journey.test.ts tests/routes.access.test.ts tests/routes.registry.test.ts tests/menu.test.ts tests/menuItems.test.ts tests/constraints.test.ts src/services/orderRules.test.ts src/services/menuRules.test.ts --reporter=verbose
+(in frontend/) npx vitest run src/pages/Menu.test.tsx src/pages/OperatorMenu.test.tsx src/pages/OperatorOrders.test.tsx src/pages/MyOrders.test.tsx src/pages/OrderDetail.test.tsx --reporter=verbose
+(repo root)    npm run e2e
+The selected backend run uses the database migrated by the full run just before it.
+
+## Selected backend suites: 16 files, passed 159, failed 0, skipped 0
+(Each file is listed once; some also serve other rows, as named in "Why".)
+
+### F-03 order submission: passed 44, failed 0, skipped 0
+Why: The changed transaction, validation and error choice are F-03 (AC-14 to AC-25, AC-148 to AC-157, AC-160).
+  tests/orders.create.test.ts                passed  12  failed 0  skipped 0
+  tests/orders.quantityCap.test.ts           passed  32  failed 0  skipped 0
+### F-04 operator flow: passed 9, failed 0, skipped 0
+Why: Operators list and accept the orders that the changed transaction creates (AC-31 to AC-40, incl. TEST-39 ownership).
+  tests/orders.operator.test.ts              passed   9  failed 0  skipped 0
+### R-01 route table and access sweep: passed 5, failed 0, skipped 0
+Why: No route or guard may change: TEST-43, TEST-90 to TEST-92 (401/403 sweep, registry equals mounted routes).
+  tests/routes.access.test.ts                passed   3  failed 0  skipped 0
+  tests/routes.registry.test.ts              passed   2  failed 0  skipped 0
+### BR-05 concurrency and stock restore: passed 14, failed 0, skipped 0
+Why: The reserving UPDATE changed: TEST-23, TEST-24 (create file above), TEST-154, and restore-once on cancel and reject (TEST-59, TEST-63, TEST-94, TEST-98, TEST-99).
+  tests/orders.cancel.test.ts                passed   7  failed 0  skipped 0
+  tests/orders.reject.test.ts                passed   7  failed 0  skipped 0
+### BR-03 server-side totals: passed 14, failed 0, skipped 0
+Why: Totals come from the prices the changed UPDATE returns: TEST-15 to TEST-17 (create file above); TEST-18/19 schema rules and TEST-149 unit.
+  src/services/orderRules.test.ts            passed  14  failed 0  skipped 0
+### BR-07 ownership 403: passed 10, failed 0, skipped 0
+Why: Another customer's order stays 403: TEST-27, TEST-28 (this file), TEST-39 (operator file), TEST-65 (cancel file), TEST-74 (pay file).
+  tests/orders.access.test.ts                passed   3  failed 0  skipped 0
+  tests/orders.pay.test.ts                   passed   7  failed 0  skipped 0
+### Later order lifecycle: passed 8, failed 0, skipped 0
+Why: Orders created by the changed transaction move through fulfilment and the full journey (multi-unit lines).
+  tests/orders.fulfilment.test.ts            passed   7  failed 0  skipped 0
+  tests/orders.journey.test.ts               passed   1  failed 0  skipped 0
+### Menu API and catalog writes: passed 48, failed 0, skipped 0
+Why: The menu response gained a field through the shared mapper (AC-10, AC-11, AC-158; TEST-47/48 Operator responses); the rule file also holds TEST-11 and TEST-160.
+  tests/menu.test.ts                         passed   5  failed 0  skipped 0
+  tests/menuItems.test.ts                    passed   9  failed 0  skipped 0
+  src/services/menuRules.test.ts             passed  34  failed 0  skipped 0
+### Database constraint: passed 7, failed 0, skipped 0
+Why: DEC-64 keeps OrderItem_quantity_check (1 to 10).
+  tests/constraints.test.ts                  passed   7  failed 0  skipped 0
+
+## Selected frontend suites: 5 files, passed 86, failed 0, skipped 0
+Why: Menu is the changed screen (AC-13, AC-30, FND-02, AC-155, AC-159); OperatorMenu shares the MenuItem
+type and receives the new field (TEST-56); the three order screens display the orders it creates.
+  src/pages/Menu.test.tsx                    passed  20  failed 0  skipped 0
+  src/pages/MyOrders.test.tsx                passed   4  failed 0  skipped 0
+  src/pages/OperatorMenu.test.tsx            passed   1  failed 0  skipped 0
+  src/pages/OperatorOrders.test.tsx          passed  34  failed 0  skipped 0
+  src/pages/OrderDetail.test.tsx             passed  27  failed 0  skipped 0
+
+## E2E: 11 passed, 0 failed, 0 skipped (npm run e2e, part of the full run)
+Why: real browser, API and database for F-01 to F-09, incl. TEST-29 (order submission), TEST-41/42
+(operator flow, 403) and the revised AC-21 / AC-30 buy-out from stock 30.
+✓   1 [chromium] › e2e/auth.spec.ts:16:1 › TEST-09: customer and operator login, logout and invalid credentials (986ms)
+✓   2 [chromium] › e2e/cancel.spec.ts:34:1 › TEST-67: a customer cancels a pending order and the menu stock comes back (810ms)
+✓   3 [chromium] › e2e/catalog.spec.ts:12:1 › TEST-57: operator creates an item, edits its price, and disables it; public menu shows each change (904ms)
+✓   4 [chromium] › e2e/fulfilment.spec.ts:47:1 › TEST-87: an operator fulfils a paid order and the customer sees it Completed (2.0s)
+✓   5 [chromium] › e2e/menu.spec.ts:12:1 › TEST-12: anonymous menu shows formatted prices and sold-out items (162ms)
+✓   6 [chromium] › e2e/operator.spec.ts:16:1 › TEST-41: an operator accepts a pending order and the customer sees Accepted and history (2.0s)
+✓   7 [chromium] › e2e/operator.spec.ts:116:1 › TEST-42: a customer navigating to /operator/orders sees in-place 403 Forbidden (336ms)
+✓   8 [chromium] › e2e/order.spec.ts:27:1 › TEST-29: a customer places an order and sees the saved total (579ms)
+✓   9 [chromium] › e2e/order.spec.ts:85:1 › AC-21 / AC-30: a stale cart gets 409 ITEM_UNAVAILABLE and keeps both lines (622ms)
+✓  10 [chromium] › e2e/payment.spec.ts:32:1 › TEST-76: a customer pays an accepted order and still sees Paid after a reload (1.2s)
+✓  11 [chromium] › e2e/reject.spec.ts:48:1 › TEST-104: an operator rejects an order with a reason, the customer sees it and the stock comes back (1.5s)
+
+## Full suites at the same commit (all files)
+backend:  29 files, 308 passed, 0 failed, 0 skipped; service line coverage 97.85% (gate 85%)
+frontend:  9 files,  99 passed, 0 failed, 0 skipped
+Baseline at ed33ac0 before any change: backend 242 passed, frontend 89 passed, e2e 11 passed, 0 failed, 0 skipped.
+Difference: backend +66 and frontend +10 test cases.
+Backend per file:
+  src/middleware/menuItemSchema.test.ts      passed   2  failed 0  skipped 0
+  src/middleware/orderRejectSchema.test.ts   passed  14  failed 0  skipped 0
+  src/middleware/paymentSchema.test.ts       passed   8  failed 0  skipped 0
+  src/services/menuRules.test.ts             passed  34  failed 0  skipped 0
+  src/services/orderRules.test.ts            passed  14  failed 0  skipped 0
+  src/services/orderStateMachine.test.ts     passed  67  failed 0  skipped 0
+  src/services/password.test.ts              passed   3  failed 0  skipped 0
+  src/services/paymentRules.test.ts          passed   8  failed 0  skipped 0
+  tests/auth.test.ts                         passed  14  failed 0  skipped 0
+  tests/constraints.test.ts                  passed   7  failed 0  skipped 0
+  tests/env.test.ts                          passed   7  failed 0  skipped 0
+  tests/error.test.ts                        passed   7  failed 0  skipped 0
+  tests/health.test.ts                       passed   7  failed 0  skipped 0
+  tests/menu.test.ts                         passed   5  failed 0  skipped 0
+  tests/menuItems.test.ts                    passed   9  failed 0  skipped 0
+  tests/orders.access.test.ts                passed   3  failed 0  skipped 0
+  tests/orders.cancel.test.ts                passed   7  failed 0  skipped 0
+  tests/orders.create.test.ts                passed  12  failed 0  skipped 0
+  tests/orders.fulfilment.test.ts            passed   7  failed 0  skipped 0
+  tests/orders.journey.test.ts               passed   1  failed 0  skipped 0
+  tests/orders.operator.test.ts              passed   9  failed 0  skipped 0
+  tests/orders.pay.test.ts                   passed   7  failed 0  skipped 0
+  tests/orders.quantityCap.test.ts           passed  32  failed 0  skipped 0
+  tests/orders.reject.test.ts                passed   7  failed 0  skipped 0
+  tests/routes.access.test.ts                passed   3  failed 0  skipped 0
+  tests/routes.registry.test.ts              passed   2  failed 0  skipped 0
+  tests/seed.test.ts                         passed   9  failed 0  skipped 0
+  tests/static.test.ts                       passed   2  failed 0  skipped 0
+  tests/testDbGuardSync.test.ts              passed   1  failed 0  skipped 0
+Frontend per file:
+  src/App.test.tsx                           passed   2  failed 0  skipped 0
+  src/auth/AuthContext.test.ts               passed   3  failed 0  skipped 0
+  src/auth/roles.test.ts                     passed   2  failed 0  skipped 0
+  src/components/ProtectedRoute.test.tsx     passed   6  failed 0  skipped 0
+  src/pages/Menu.test.tsx                    passed  20  failed 0  skipped 0
+  src/pages/MyOrders.test.tsx                passed   4  failed 0  skipped 0
+  src/pages/OperatorMenu.test.tsx            passed   1  failed 0  skipped 0
+  src/pages/OperatorOrders.test.tsx          passed  34  failed 0  skipped 0
+  src/pages/OrderDetail.test.tsx             passed  27  failed 0  skipped 0
+
+## No old test was deleted, skipped or weakened
+Statement: no old test file or test was deleted, none was skipped or disabled, and no assertion was
+loosened. One test without a TEST ID was retitled because its expected maximum changed. Every other
+change to an old expectation is one that the contract lists:
+  TEST-10 key set          7 keys -> the same 7 plus maxOrderQuantity            (AC-10 revised, DEC-62)
+  TEST-18 unit and API     0, -1, 1.5, "2", 11 -> 0, -1, 1.5, "2", 6, 11         (AC-18 revised)
+  Menu.test.tsx stock-2    card reaches 2 -> stays 1; cart gets 1 (was 2)        (AC-155)
+  Menu / OperatorMenu fixtures  + maxOrderQuantity (30->5, 50->5, 15->5, 10->5, 2->1, 1->1, 0->0) (DEC-62)
+  E2E AC-21 / AC-30        chunk min(10, remaining) -> min(5, max(1, floor(remaining/2))) (DEC-66);
+                           starting stock: seed value -> 30, set by the operator (PR #80 resolution 6);
+                           added assertion: chunks are 5,5,5,5,5,2,1,1,1
+All other differences are added tests, one added import, and in order.spec.ts comments and the operator setup.
+TEST-19, TEST-22 and TEST-24 are unchanged.
+
+Mechanical check (static comparison of test titles between origin/sprint-3-staging and HEAD):
+old test files: 46 | literal test titles at base: 221
+deleted old files: []
+base titles not found unchanged at HEAD: [('frontend/src/pages/Menu.test.tsx', 'Follow-up 5: caps the card stepper, Add button, and cart quantity at item.stockQty when stockQty is below 10')]
+added .skip/.only/.todo/xit lines: []
+
+git diff --numstat origin/sprint-3-staging HEAD -- '*test*' '*spec*' ':(exclude)docs'   (added, removed, file)
+13	1	backend/src/services/menuRules.test.ts
+9	1	backend/src/services/orderRules.test.ts
+96	1	backend/tests/menu.test.ts
+1	1	backend/tests/orders.create.test.ts
+494	0	backend/tests/orders.quantityCap.test.ts
+27	6	frontend/e2e/order.spec.ts
+221	5	frontend/src/pages/Menu.test.tsx
+3	0	frontend/src/pages/OperatorMenu.test.tsx
+
+Every removed line in those files (git diff -U0, "-" lines):
++++ b/backend/src/services/menuRules.test.ts
+-import { isOrderable } from "./menuRules.js";
++++ b/backend/src/services/orderRules.test.ts
+-  it.each([0, -1, 1.5, "2", 11])("rejects the invalid quantity %s", (quantity) => {
++++ b/backend/tests/menu.test.ts
+-        ["available", "description", "id", "isAvailable", "name", "priceSatang", "stockQty"].sort()
++++ b/backend/tests/orders.create.test.ts
+-    for (const quantity of [0, -1, 1.5, "2", 11]) {
++++ b/backend/tests/orders.quantityCap.test.ts
++++ b/frontend/e2e/order.spec.ts
+- * (smallest stock first, so the buy-out needs few calls) plus a second item that
+- * stays available, then has `customer2` buy every remaining unit through the
+- * API. It therefore does not depend on which spec file Playwright runs before
+-    // BR-01 caps one line at 10 units, so buy out in chunks.
+-    let remaining = lastUnit!.stockQty;
+-      const quantity = Math.min(10, remaining);
++++ b/frontend/src/pages/Menu.test.tsx
+-  it("Follow-up 5: caps the card stepper, Add button, and cart quantity at item.stockQty when stockQty is below 10", async () => {
+-    // Step 1: 1 -> 2
+-    expect(within(card).getByText("2")).toBeTruthy();
+-    // At stockQty 2, + button on card should be disabled
+-    // Add 2 to cart
++++ b/frontend/src/pages/OperatorMenu.test.tsx
+
+================ FULL OUTPUT: selected backend suites ================
+ RUN  v3.2.7 ./backend
+
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-148: quantity 5 is accepted at stock 10 and 12, with the server total 118ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-149: quantity 6 at stock 10 returns 400 VALIDATION_ERROR and saves nothing 53ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-149: quantity 6 at stock 12 returns 400 VALIDATION_ERROR and saves nothing 50ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-149: a sold-out item (Chicken Sandwich) with quantity 6 returns 400 before stock is looked at 43ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-149: a sold-out item (Chicken Sandwich) with quantity 10 returns 400 before stock is looked at 49ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-149: a disabled item (Pad Thai) with quantity 6 returns 400 before stock is looked at 96ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-149: a disabled item (Pad Thai) with quantity 10 returns 400 before stock is looked at 56ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-150: at stock 4 quantity 2 is accepted 54ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-150: at stock 8 quantity 4 is accepted 52ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-150: at stock 4 quantity 3 returns 409 QUANTITY_LIMIT_EXCEEDED with allowedMax 2 46ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-150: at stock 8 quantity 5 returns 409 QUANTITY_LIMIT_EXCEEDED with allowedMax 4 47ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-151: at stock 3 quantity 2 returns 409 QUANTITY_LIMIT_EXCEEDED with allowedMax 1 58ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-151: at stock 2 quantity 2 returns 409 QUANTITY_LIMIT_EXCEEDED with allowedMax 1 70ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-151: at stock 3 quantity 1 is accepted 60ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-151: at stock 2 quantity 1 is accepted 55ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-152: the last unit can be bought; at stock 0 the answer is 409 ITEM_UNAVAILABLE 113ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-153 (a): a two-line order with a line over its maximum is refused as a whole 61ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-153 (b): a two-line order with a line over its maximum is refused as a whole 62ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-153 (c): a two-line order with a line over its maximum is refused as a whole 64ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-153 (d): a two-line order with a line over its maximum is refused as a whole 69ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-154: at stock 4 two overlapping orders of 2 give one 201 and one 409, 10 times 385ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-154: at stock 10 two overlapping orders of 5 give one 201 and one 409, 10 times 295ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-154: at stock 2 two overlapping orders of 1 both succeed and stock ends at 0, 10 times 366ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-156: invalid quantities return 400 and a ten-line order of 5 each is accepted 130ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-157: at stock 4 quantity 5 stays 409 ITEM_UNAVAILABLE with its existing details 45ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-157: at stock 3 quantity 4 stays 409 ITEM_UNAVAILABLE with its existing details 44ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-157: at stock 2 quantity 3 stays 409 ITEM_UNAVAILABLE with its existing details 43ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-157: at stock 1 quantity 2 stays 409 ITEM_UNAVAILABLE with its existing details 43ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-157: at stock 0 quantity 2 stays 409 ITEM_UNAVAILABLE with its existing details 46ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-157: a disabled item with stock 10 and quantity 1 stays 409 ITEM_UNAVAILABLE 42ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-157: a disabled item with stock 10 and quantity 5 stays 409 ITEM_UNAVAILABLE 41ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-160: the real reservation agrees with maxLineQuantity for stock 0 to 30 and quantity 1 to 5 462ms
+ ✓ tests/orders.fulfilment.test.ts > F-08 Fulfilment Workflow (AC-77 to AC-84) > TEST-77: starting a paid ACCEPTED order gives PREPARING with one OPERATOR history row 196ms
+ ✓ tests/orders.fulfilment.test.ts > F-08 Fulfilment Workflow (AC-77 to AC-84) > TEST-78: marking a PREPARING order ready gives READY with one new history row 87ms
+ ✓ tests/orders.fulfilment.test.ts > F-08 Fulfilment Workflow (AC-77 to AC-84) > TEST-79: completing a READY order gives COMPLETED with one new history row 97ms
+ ✓ tests/orders.fulfilment.test.ts > F-08 Fulfilment Workflow (AC-77 to AC-84) > TEST-80: starting an ACCEPTED, UNPAID order is 409 and nothing changes 60ms
+ ✓ tests/orders.fulfilment.test.ts > F-08 Fulfilment Workflow (AC-77 to AC-84) > TEST-82: every endpoint rejects a paid order in each wrong status (18 cases) 163ms
+ ✓ tests/orders.fulfilment.test.ts > F-08 Fulfilment Workflow (AC-77 to AC-84) > TEST-83: two operators making the same step behind a barrier give one 200, one 409 and one history row, 10 times per endpoint 351ms
+ ✓ tests/orders.fulfilment.test.ts > F-08 Fulfilment Workflow (AC-77 to AC-84) > TEST-84: owner and other customer 403, anonymous 401, missing 404, bad id 400; nothing changes 84ms
+ ✓ tests/orders.cancel.test.ts > F-06 Customer Order Cancellation (AC-58 to AC-65) > TEST-58: the owner cancels a PENDING order: 200, CANCELLED and UNPAID in the database, one new CUSTOMER history row 108ms
+ ✓ tests/orders.cancel.test.ts > F-06 Customer Order Cancellation (AC-58 to AC-65) > TEST-59: cancelling restores each ordered item's stock exactly, including a disabled item that stays disabled 59ms
+ ✓ tests/orders.cancel.test.ts > F-06 Customer Order Cancellation (AC-58 to AC-65) > TEST-61: cancelling an order that is not PENDING returns 409 and changes nothing 106ms
+ ✓ tests/orders.cancel.test.ts > F-06 Customer Order Cancellation (AC-58 to AC-65) > TEST-62: two simultaneous cancels give one 200 and one 409 and restore stock once, 10 times 168ms
+ ✓ tests/orders.cancel.test.ts > F-06 Customer Order Cancellation (AC-58 to AC-65) > TEST-63: cancel against operator accept behind a barrier has exactly one winner, 10 times 145ms
+ ✓ tests/orders.cancel.test.ts > F-06 Customer Order Cancellation (AC-58 to AC-65) > TEST-64: if writing the history row fails, the response is 500 and nothing changes 62ms
+ ✓ tests/orders.cancel.test.ts > F-06 Customer Order Cancellation (AC-58 to AC-65) > TEST-65: non-owner 403, operator 403, anonymous 401, missing 404, non-numeric id 400; nothing changes 52ms
+ ✓ tests/orders.reject.test.ts > F-09 Order Rejection with Reason (AC-93, AC-94, AC-97 to AC-101) > TEST-93: an operator rejects a PENDING order and the trimmed reason is read back from the database and the API 104ms
+ ✓ tests/orders.reject.test.ts > F-09 Order Rejection with Reason (AC-93, AC-94, AC-97 to AC-101) > TEST-94: rejecting restores each ordered item's stock exactly, including a disabled item that stays disabled 59ms
+ ✓ tests/orders.reject.test.ts > F-09 Order Rejection with Reason (AC-93, AC-94, AC-97 to AC-101) > TEST-97: rejecting an order that is not PENDING returns 409 and changes nothing 100ms
+ ✓ tests/orders.reject.test.ts > F-09 Order Rejection with Reason (AC-93, AC-94, AC-97 to AC-101) > TEST-98: reject against customer cancel behind a barrier has exactly one winner, 10 times 165ms
+ ✓ tests/orders.reject.test.ts > F-09 Order Rejection with Reason (AC-93, AC-94, AC-97 to AC-101) > TEST-99: reject against accept behind a barrier has exactly one winner, 10 times 142ms
+ ✓ tests/orders.reject.test.ts > F-09 Order Rejection with Reason (AC-93, AC-94, AC-97 to AC-101) > TEST-100: customers 403, anonymous 401, missing 404, bad id and invalid body 400; nothing changes 56ms
+ ✓ tests/orders.reject.test.ts > F-09 Order Rejection with Reason (AC-93, AC-94, AC-97 to AC-101) > TEST-101: if writing the history row fails, the response is 500 and nothing changes 59ms
+ ✓ tests/orders.pay.test.ts > F-07 Simulated Payment (AC-68 to AC-74) > TEST-68: the owner pays the exact total of an ACCEPTED order: 200, PAID and still ACCEPTED 115ms
+ ✓ tests/orders.pay.test.ts > F-07 Simulated Payment (AC-68 to AC-74) > TEST-69: total - 1 and total + 1 are 400 and leave the order UNPAID; the exact total is accepted 60ms
+ ✓ tests/orders.pay.test.ts > F-07 Simulated Payment (AC-68 to AC-74) > TEST-70: a missing or invalid body is 400 and the order stays UNPAID 65ms
+ ✓ tests/orders.pay.test.ts > F-07 Simulated Payment (AC-68 to AC-74) > TEST-71: paying an unpaid order that is not ACCEPTED is 409 and payment status is unchanged 98ms
+ ✓ tests/orders.pay.test.ts > F-07 Simulated Payment (AC-68 to AC-74) > TEST-72: paying a PAID order again is 409, in a later status too, and nothing changes 56ms
+ ✓ tests/orders.pay.test.ts > F-07 Simulated Payment (AC-68 to AC-74) > TEST-73: two payments behind a barrier give exactly one 200 and one 409, 10 times 196ms
+ ✓ tests/orders.pay.test.ts > F-07 Simulated Payment (AC-68 to AC-74) > TEST-74: non-owner 403, operator 403, anonymous 401, missing 404, non-numeric id 400; order stays UNPAID 61ms
+ ✓ tests/orders.create.test.ts > F-03 Order submission (AC-14 to AC-25) > TEST-14: a valid order returns 201 PENDING/UNPAID and can be retrieved afterwards 99ms
+ ✓ tests/orders.create.test.ts > F-03 Order submission (AC-14 to AC-25) > TEST-15: the total uses the current database price, not a client value 49ms
+ ✓ tests/orders.create.test.ts > F-03 Order submission (AC-14 to AC-25) > TEST-16: client-supplied totalSatang, unitPriceSatang or status returns 400 and saves nothing 44ms
+ ✓ tests/orders.create.test.ts > F-03 Order submission (AC-14 to AC-25) > TEST-17: existing orders keep their snapshot price after the menu price changes 44ms
+ ✓ tests/orders.create.test.ts > F-03 Order submission (AC-14 to AC-25) > TEST-18: invalid quantities return 400 and save nothing 47ms
+ ✓ tests/orders.create.test.ts > F-03 Order submission (AC-14 to AC-25) > TEST-19: an empty list, more than ten lines or a duplicated item returns 400 43ms
+ ✓ tests/orders.create.test.ts > F-03 Order submission (AC-14 to AC-25) > TEST-20: a 201-character pickup note is rejected and a 200-character note is stored 44ms
+ ✓ tests/orders.create.test.ts > F-03 Order submission (AC-14 to AC-25) > TEST-21: ordering a sold-out or disabled item returns 409 ITEM_UNAVAILABLE with details 44ms
+ ✓ tests/orders.create.test.ts > F-03 Order submission (AC-14 to AC-25) > TEST-22: a failing line rolls the whole order back and leaves other stock unchanged 50ms
+ ✓ tests/orders.create.test.ts > F-03 Order submission (AC-14 to AC-25) > TEST-23: a successful order reduces stock by exactly the ordered quantity 42ms
+ ✓ tests/orders.create.test.ts > F-03 Order submission (AC-14 to AC-25) > TEST-24: two customers ordering the last unit produce exactly one 201 and one 409 130ms
+ ✓ tests/orders.create.test.ts > F-03 Order submission (AC-14 to AC-25) > TEST-25: creating an order writes exactly one history entry with a timestamp 52ms
+ ✓ tests/orders.operator.test.ts > F-04 Operator Order Management (AC-32 to AC-40) > TEST-32: GET /api/orders as an operator returns all orders oldest first with customer displayName and no email 105ms
+ ✓ tests/orders.operator.test.ts > F-04 Operator Order Management (AC-32 to AC-40) > TEST-33: GET /api/orders filters by status and returns 400 VALIDATION_ERROR for an unknown status 53ms
+ ✓ tests/orders.operator.test.ts > F-04 Operator Order Management (AC-32 to AC-40) > TEST-34: POST /api/orders/:id/accept transitions a PENDING order to ACCEPTED and records an OPERATOR history row with createdAt 52ms
+ ✓ tests/orders.operator.test.ts > F-04 Operator Order Management (AC-32 to AC-40) > TEST-35: POST /api/orders/:id/accept on an already ACCEPTED order returns 409 INVALID_TRANSITION and leaves status and history unchanged 58ms
+ ✓ tests/orders.operator.test.ts > F-04 Operator Order Management (AC-32 to AC-40) > TEST-36: POST /api/orders/:id/accept returns 404 NOT_FOUND for a missing order and 400 VALIDATION_ERROR for a non-numeric id 39ms
+ ✓ tests/orders.operator.test.ts > F-04 Operator Order Management (AC-32 to AC-40) > TEST-37: a customer gets 403 FORBIDDEN and an anonymous caller gets 401 UNAUTHENTICATED when calling POST /api/orders/:id/accept 42ms
+ ✓ tests/orders.operator.test.ts > F-04 Operator Order Management (AC-32 to AC-40) > TEST-38: a customer gets 403 FORBIDDEN and an anonymous caller gets 401 UNAUTHENTICATED when calling GET /api/orders, with no order data 43ms
+ ✓ tests/orders.operator.test.ts > F-04 Operator Order Management (AC-32 to AC-40) > TEST-39: an operator can GET /api/orders/:id for any customer's order and receives customer.displayName without email or passwordHash 44ms
+ ✓ tests/orders.operator.test.ts > F-04 Operator Order Management (AC-32 to AC-40) > TEST-40: two operators accepting the same PENDING order concurrently produce one 200, one 409, and one accept history row across 10 runs with synchronization barrier 153ms
+ ✓ tests/menuItems.test.ts > F-05 Catalog Management (AC-47 to AC-55) > TEST-47: POST /api/menu-items creates item with default isAvailable=true and appears in GET /api/menu 99ms
+ ✓ tests/menuItems.test.ts > F-05 Catalog Management (AC-47 to AC-55) > TEST-48: PATCH /api/menu-items/:id updates only sent fields and persists to DB and GET /api/menu 50ms
+ ✓ tests/menuItems.test.ts > F-05 Catalog Management (AC-47 to AC-55) > TEST-49: disabling stops new orders with 409 ITEM_UNAVAILABLE, price patch preserves disabled, re-enabling allows orders 58ms
+ ✓ tests/menuItems.test.ts > F-05 Catalog Management (AC-47 to AC-55) > TEST-50: editing item price and name does not change existing order snapshots (BR-04) 54ms
+ ✓ tests/menuItems.test.ts > F-05 Catalog Management (AC-47 to AC-55) > TEST-51: API priceSatang boundaries 1 and 1,000,000 accepted; invalid values return 400 without DB change 56ms
+ ✓ tests/menuItems.test.ts > F-05 Catalog Management (AC-47 to AC-55) > TEST-52: API stockQty boundaries 0 and 10,000 accepted; invalid values return 400 without DB change 48ms
+ ✓ tests/menuItems.test.ts > F-05 Catalog Management (AC-47 to AC-55) > TEST-53: rejects missing/blank/over-length/unknown/empty/duplicate fields with 400 and allows saving own name 67ms
+ ✓ tests/menuItems.test.ts > F-05 Catalog Management (AC-47 to AC-55) > TEST-54: PATCH /api/menu-items/:id returns 404 for missing id and 400 for non-numeric id 38ms
+ ✓ tests/menuItems.test.ts > F-05 Catalog Management (AC-47 to AC-55) > TEST-55: Customer gets 403 and anonymous gets 401 on POST and PATCH without changing catalog 41ms
+ ✓ tests/routes.access.test.ts > R-01 route access control and registry completeness (AC-43) > TEST-43: every protected route answers 401 anonymously and 403 for each non-allowed role without private data 143ms
+ ✓ tests/routes.access.test.ts > R-01 route access control and registry completeness (AC-43) > TEST-43: the registry and the mounted Express routes are in exact agreement 49ms
+ ✓ tests/routes.access.test.ts > R-01 route access control and registry completeness (AC-43) > TEST-92: sweeps all 14 protected routes, pins the 7 Sprint 2 guards and changes no data 80ms
+ ✓ tests/menu.test.ts > F-02 Menu API (AC-10, AC-11, AC-12) > TEST-10: an anonymous GET /api/menu returns every seeded item in id order with the public fields 72ms
+ ✓ tests/menu.test.ts > F-02 Menu API (AC-10, AC-11, AC-12) > TEST-10: the menu works with a session cookie and still returns no private data 43ms
+ ✓ tests/menu.test.ts > F-02 Menu API (AC-10, AC-11, AC-12) > TEST-10 (AC-11): available is false exactly when the item is disabled or has no stock 33ms
+ ✓ tests/menu.test.ts > F-02 Menu API (AC-10, AC-11, AC-12) > TEST-158: maxOrderQuantity follows stock and availability in the menu and Operator responses 51ms
+ ✓ tests/menu.test.ts > F-02 Menu API (AC-10, AC-11, AC-12) > TEST-10 (500 path): GET /api/menu returns 500 INTERNAL_ERROR with a generic message when the repository fails 30ms
+ ✓ tests/orders.access.test.ts > F-03 Order access control (AC-26 to AC-28) > TEST-26: an operator gets 403 and an anonymous caller 401 when submitting an order 87ms
+ ✓ tests/orders.access.test.ts > F-03 Order access control (AC-26 to AC-28) > TEST-27: another customer gets 403, the owner 200, a missing id 404 and a non-numeric id 400 83ms
+ ✓ tests/orders.access.test.ts > F-03 Order access control (AC-26 to AC-28) > TEST-28: GET /api/orders/mine returns only the caller's orders, newest first 92ms
+ ✓ tests/constraints.test.ts > TEST-46: Database constraints (AC-46, BR-13) > 1. Rejects a menu price of 0 or below (CHECK priceSatang > 0) 51ms
+ ✓ tests/constraints.test.ts > TEST-46: Database constraints (AC-46, BR-13) > 2. Rejects negative stock insertion (CHECK stockQty >= 0) 31ms
+ ✓ tests/constraints.test.ts > TEST-46: Database constraints (AC-46, BR-13) > 3. Rejects updating stock below 0 (CHECK stockQty >= 0) 29ms
+ ✓ tests/constraints.test.ts > TEST-46: Database constraints (AC-46, BR-13) > 4. Rejects order line quantity of 0 (CHECK quantity 1..10) 31ms
+ ✓ tests/constraints.test.ts > TEST-46: Database constraints (AC-46, BR-13) > 5. Rejects order line quantity of 11 (CHECK quantity 1..10) 32ms
+ ✓ tests/constraints.test.ts > TEST-46: Database constraints (AC-46, BR-13) > 6. Rejects duplicate item in one order (UNIQUE orderId, menuItemId) 23ms
+ ✓ tests/constraints.test.ts > TEST-46: Database constraints (AC-46, BR-13) > 7. Rejects duplicate user email (UNIQUE email) 21ms
+ ✓ tests/orders.journey.test.ts > Cross-feature order journey (F-03, F-04, F-07, F-08) > TEST-85: create, accept, pay, start, ready and complete through the API only 75ms
+ ✓ tests/routes.registry.test.ts > R-05 route registry extraction (AC-90, AC-91) > TEST-90: reports nested routes with full paths and flags unregistered and raw nested mounts 13ms
+ ✓ tests/routes.registry.test.ts > R-05 route registry extraction (AC-90, AC-91) > TEST-91: reports every recorded prefix once and flags an extra raw mount 0ms
+ ✓ src/services/orderRules.test.ts > TEST-15 (unit): calculateOrderTotal (AC-15, BR-03) > sums unit price times quantity for every line 0ms
+ ✓ src/services/orderRules.test.ts > TEST-15 (unit): calculateOrderTotal (AC-15, BR-03) > returns 0 for an empty line list 0ms
+ ✓ src/services/orderRules.test.ts > TEST-15 (unit): calculateOrderTotal (AC-15, BR-03) > formats the order number as CB- plus the id padded to six digits 0ms
+ ✓ src/services/orderRules.test.ts > TEST-18 (unit): the strict order schema (AC-16, AC-18, BR-01) > accepts a valid order body 1ms
+ ✓ src/services/orderRules.test.ts > TEST-18 (unit): the strict order schema (AC-16, AC-18, BR-01) > rejects the invalid quantity 0 0ms
+ ✓ src/services/orderRules.test.ts > TEST-18 (unit): the strict order schema (AC-16, AC-18, BR-01) > rejects the invalid quantity -1 0ms
+ ✓ src/services/orderRules.test.ts > TEST-18 (unit): the strict order schema (AC-16, AC-18, BR-01) > rejects the invalid quantity 1.5 0ms
+ ✓ src/services/orderRules.test.ts > TEST-18 (unit): the strict order schema (AC-16, AC-18, BR-01) > rejects the invalid quantity 2 0ms
+ ✓ src/services/orderRules.test.ts > TEST-18 (unit): the strict order schema (AC-16, AC-18, BR-01) > rejects the invalid quantity 6 0ms
+ ✓ src/services/orderRules.test.ts > TEST-18 (unit): the strict order schema (AC-16, AC-18, BR-01) > rejects the invalid quantity 11 0ms
+ ✓ src/services/orderRules.test.ts > TEST-18 (unit): the strict order schema (AC-16, AC-18, BR-01) > TEST-149 (unit): accepts a line quantity of 5 and rejects 6 (AC-149) 0ms
+ ✓ src/services/orderRules.test.ts > TEST-18 (unit): the strict order schema (AC-16, AC-18, BR-01) > rejects an empty item list, more than ten lines and a duplicated item 0ms
+ ✓ src/services/orderRules.test.ts > TEST-18 (unit): the strict order schema (AC-16, AC-18, BR-01) > rejects client-supplied prices, totals, status and unknown fields 0ms
+ ✓ src/services/orderRules.test.ts > TEST-18 (unit): the strict order schema (AC-16, AC-18, BR-01) > enforces the pickup note boundary of 200 characters 0ms
+ ✓ src/services/menuRules.test.ts > TEST-11: isOrderable availability rule (AC-11, BR-02) > returns true only when the item is enabled and its stock covers the quantity 0ms
+ ✓ src/services/menuRules.test.ts > TEST-11: isOrderable availability rule (AC-11, BR-02) > treats the exact stock quantity as orderable and one unit above as not orderable 0ms
+ ✓ src/services/menuRules.test.ts > TEST-11: isOrderable availability rule (AC-11, BR-02) > never reports a zero or negative quantity as an orderable line 0ms
+ ✓ src/services/menuRules.test.ts > TEST-160 (unit): maxLineQuantity = min(5, max(1, floor(stockQty / 2))) (AC-160, BR-01) > TEST-160 (unit): stock 0 gives 1 0ms
+ ✓ src/services/menuRules.test.ts > TEST-160 (unit): maxLineQuantity = min(5, max(1, floor(stockQty / 2))) (AC-160, BR-01) > TEST-160 (unit): stock 1 gives 1 0ms
+ ✓ src/services/menuRules.test.ts > TEST-160 (unit): maxLineQuantity = min(5, max(1, floor(stockQty / 2))) (AC-160, BR-01) > TEST-160 (unit): stock 2 gives 1 0ms
+ ✓ src/services/menuRules.test.ts > TEST-160 (unit): maxLineQuantity = min(5, max(1, floor(stockQty / 2))) (AC-160, BR-01) > TEST-160 (unit): stock 3 gives 1 0ms
+ ✓ src/services/menuRules.test.ts > TEST-160 (unit): maxLineQuantity = min(5, max(1, floor(stockQty / 2))) (AC-160, BR-01) > TEST-160 (unit): stock 4 gives 2 0ms
+ ✓ src/services/menuRules.test.ts > TEST-160 (unit): maxLineQuantity = min(5, max(1, floor(stockQty / 2))) (AC-160, BR-01) > TEST-160 (unit): stock 5 gives 2 0ms
+ ✓ src/services/menuRules.test.ts > TEST-160 (unit): maxLineQuantity = min(5, max(1, floor(stockQty / 2))) (AC-160, BR-01) > TEST-160 (unit): stock 6 gives 3 0ms
+ ✓ src/services/menuRules.test.ts > TEST-160 (unit): maxLineQuantity = min(5, max(1, floor(stockQty / 2))) (AC-160, BR-01) > TEST-160 (unit): stock 7 gives 3 0ms
+ ✓ src/services/menuRules.test.ts > TEST-160 (unit): maxLineQuantity = min(5, max(1, floor(stockQty / 2))) (AC-160, BR-01) > TEST-160 (unit): stock 8 gives 4 0ms
+ ✓ src/services/menuRules.test.ts > TEST-160 (unit): maxLineQuantity = min(5, max(1, floor(stockQty / 2))) (AC-160, BR-01) > TEST-160 (unit): stock 9 gives 4 0ms
+ ✓ src/services/menuRules.test.ts > TEST-160 (unit): maxLineQuantity = min(5, max(1, floor(stockQty / 2))) (AC-160, BR-01) > TEST-160 (unit): stock 10 gives 5 0ms
+ ✓ src/services/menuRules.test.ts > TEST-160 (unit): maxLineQuantity = min(5, max(1, floor(stockQty / 2))) (AC-160, BR-01) > TEST-160 (unit): stock 11 gives 5 0ms
+ ✓ src/services/menuRules.test.ts > TEST-160 (unit): maxLineQuantity = min(5, max(1, floor(stockQty / 2))) (AC-160, BR-01) > TEST-160 (unit): stock 12 gives 5 0ms
+ ✓ src/services/menuRules.test.ts > TEST-160 (unit): maxLineQuantity = min(5, max(1, floor(stockQty / 2))) (AC-160, BR-01) > TEST-160 (unit): stock 13 gives 5 0ms
+ ✓ src/services/menuRules.test.ts > TEST-160 (unit): maxLineQuantity = min(5, max(1, floor(stockQty / 2))) (AC-160, BR-01) > TEST-160 (unit): stock 14 gives 5 0ms
+ ✓ src/services/menuRules.test.ts > TEST-160 (unit): maxLineQuantity = min(5, max(1, floor(stockQty / 2))) (AC-160, BR-01) > TEST-160 (unit): stock 15 gives 5 0ms
+ ✓ src/services/menuRules.test.ts > TEST-160 (unit): maxLineQuantity = min(5, max(1, floor(stockQty / 2))) (AC-160, BR-01) > TEST-160 (unit): stock 16 gives 5 0ms
+ ✓ src/services/menuRules.test.ts > TEST-160 (unit): maxLineQuantity = min(5, max(1, floor(stockQty / 2))) (AC-160, BR-01) > TEST-160 (unit): stock 17 gives 5 0ms
+ ✓ src/services/menuRules.test.ts > TEST-160 (unit): maxLineQuantity = min(5, max(1, floor(stockQty / 2))) (AC-160, BR-01) > TEST-160 (unit): stock 18 gives 5 0ms
+ ✓ src/services/menuRules.test.ts > TEST-160 (unit): maxLineQuantity = min(5, max(1, floor(stockQty / 2))) (AC-160, BR-01) > TEST-160 (unit): stock 19 gives 5 0ms
+ ✓ src/services/menuRules.test.ts > TEST-160 (unit): maxLineQuantity = min(5, max(1, floor(stockQty / 2))) (AC-160, BR-01) > TEST-160 (unit): stock 20 gives 5 0ms
+ ✓ src/services/menuRules.test.ts > TEST-160 (unit): maxLineQuantity = min(5, max(1, floor(stockQty / 2))) (AC-160, BR-01) > TEST-160 (unit): stock 21 gives 5 0ms
+ ✓ src/services/menuRules.test.ts > TEST-160 (unit): maxLineQuantity = min(5, max(1, floor(stockQty / 2))) (AC-160, BR-01) > TEST-160 (unit): stock 22 gives 5 0ms
+ ✓ src/services/menuRules.test.ts > TEST-160 (unit): maxLineQuantity = min(5, max(1, floor(stockQty / 2))) (AC-160, BR-01) > TEST-160 (unit): stock 23 gives 5 0ms
+ ✓ src/services/menuRules.test.ts > TEST-160 (unit): maxLineQuantity = min(5, max(1, floor(stockQty / 2))) (AC-160, BR-01) > TEST-160 (unit): stock 24 gives 5 0ms
+ ✓ src/services/menuRules.test.ts > TEST-160 (unit): maxLineQuantity = min(5, max(1, floor(stockQty / 2))) (AC-160, BR-01) > TEST-160 (unit): stock 25 gives 5 0ms
+ ✓ src/services/menuRules.test.ts > TEST-160 (unit): maxLineQuantity = min(5, max(1, floor(stockQty / 2))) (AC-160, BR-01) > TEST-160 (unit): stock 26 gives 5 0ms
+ ✓ src/services/menuRules.test.ts > TEST-160 (unit): maxLineQuantity = min(5, max(1, floor(stockQty / 2))) (AC-160, BR-01) > TEST-160 (unit): stock 27 gives 5 0ms
+ ✓ src/services/menuRules.test.ts > TEST-160 (unit): maxLineQuantity = min(5, max(1, floor(stockQty / 2))) (AC-160, BR-01) > TEST-160 (unit): stock 28 gives 5 0ms
+ ✓ src/services/menuRules.test.ts > TEST-160 (unit): maxLineQuantity = min(5, max(1, floor(stockQty / 2))) (AC-160, BR-01) > TEST-160 (unit): stock 29 gives 5 0ms
+ ✓ src/services/menuRules.test.ts > TEST-160 (unit): maxLineQuantity = min(5, max(1, floor(stockQty / 2))) (AC-160, BR-01) > TEST-160 (unit): stock 30 gives 5 0ms
+
+ Test Files  16 passed (16)
+      Tests  159 passed (159)
+   Start at  13:44:43
+   Duration  11.84s (transform 134ms, setup 58ms, collect 1.16s, tests 9.23s, environment 1ms, prepare 346ms)
+
+================ FULL OUTPUT: selected frontend suites ================
+ RUN  v3.2.7 ./frontend
+
+stderr | src/pages/MyOrders.test.tsx > My orders screen (AC-31) > TEST-31: shows a loading state while the request is pending
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+stderr | src/pages/OperatorMenu.test.tsx > F-05 Operator Menu Management UI (AC-56) > TEST-56: renders loading, empty, error, list states, field errors, exact satang conversion, and minimal PATCH payload
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+stderr | src/pages/OperatorOrders.test.tsx > OperatorOrders screen (AC-32, AC-33, AC-34, AC-35, AC-41) > shows Loading orders… while the request is pending
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+stderr | src/pages/Menu.test.tsx > F-02 Menu screen (AC-12, AC-13) > TEST-13: shows the loading message while the menu request is pending
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+stderr | src/pages/OrderDetail.test.tsx > OrderDetail screen (Follow-ups 1 & 2, AC-27, AC-39) > displays the server-provided error message when fetchOrder rejects with 403 ApiRequestError
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ ✓ src/pages/MyOrders.test.tsx > My orders screen (AC-31) > TEST-31: shows a loading state while the request is pending 9ms
+ ✓ src/pages/MyOrders.test.tsx > My orders screen (AC-31) > TEST-31: shows the empty state 5ms
+ ✓ src/pages/MyOrders.test.tsx > My orders screen (AC-31) > TEST-31: shows an error alert when the request fails 19ms
+ ✓ src/pages/MyOrders.test.tsx > My orders screen (AC-31) > TEST-31: renders a table with one row per order 27ms
+ ✓ src/pages/OperatorMenu.test.tsx > F-05 Operator Menu Management UI (AC-56) > TEST-56: renders loading, empty, error, list states, field errors, exact satang conversion, and minimal PATCH payload 84ms
+ ✓ src/pages/OperatorOrders.test.tsx > OperatorOrders screen (AC-32, AC-33, AC-34, AC-35, AC-41) > shows Loading orders… while the request is pending 11ms
+ ✓ src/pages/OperatorOrders.test.tsx > OperatorOrders screen (AC-32, AC-33, AC-34, AC-35, AC-41) > shows No orders to show. when the list is empty 5ms
+ ✓ src/pages/OperatorOrders.test.tsx > OperatorOrders screen (AC-32, AC-33, AC-34, AC-35, AC-41) > shows an error alert and retries when Retry is clicked 44ms
+ ✓ src/pages/OperatorOrders.test.tsx > OperatorOrders screen (AC-32, AC-33, AC-34, AC-35, AC-41) > renders incoming orders table, filters by status with PENDING as default 12ms
+ ✓ src/pages/OperatorOrders.test.tsx > OperatorOrders screen (AC-32, AC-33, AC-34, AC-35, AC-41) > accepts a PENDING order, updates the row in place to Accepted without refetching 12ms
+ ✓ src/pages/OperatorOrders.test.tsx > OperatorOrders screen (AC-32, AC-33, AC-34, AC-35, AC-41) > on 409 INVALID_TRANSITION, shows error alert and reloads order list 10ms
+ ✓ src/pages/Menu.test.tsx > F-02 Menu screen (AC-12, AC-13) > TEST-13: shows the loading message while the menu request is pending 10ms
+ ✓ src/pages/Menu.test.tsx > F-02 Menu screen (AC-12, AC-13) > TEST-13: shows the empty state when the menu has no items 8ms
+ ✓ src/pages/Menu.test.tsx > F-02 Menu screen (AC-12, AC-13) > TEST-13: shows an error message with a Retry button that loads the menu again 31ms
+ ✓ src/pages/Menu.test.tsx > F-02 Menu screen (AC-12, AC-13) > TEST-12-ish (component): renders THB prices, stock hints and a disabled add button for sold-out items 9ms
+ ✓ src/pages/Menu.test.tsx > F-02 Menu screen (AC-12, AC-13) > TEST-30: a 409 ITEM_UNAVAILABLE keeps the cart contents and does not navigate away 25ms
+ ✓ src/pages/OrderDetail.test.tsx > OrderDetail screen (Follow-ups 1 & 2, AC-27, AC-39) > displays the server-provided error message when fetchOrder rejects with 403 ApiRequestError 33ms
+ ✓ src/pages/OrderDetail.test.tsx > OrderDetail screen (Follow-ups 1 & 2, AC-27, AC-39) > displays the generic fallback message when fetchOrder rejects with network error 4ms
+ ✓ src/pages/OrderDetail.test.tsx > OrderDetail screen (Follow-ups 1 & 2, AC-27, AC-39) > renders 'My orders' linking to /orders when viewed by a CUSTOMER 31ms
+ ✓ src/pages/OrderDetail.test.tsx > OrderDetail screen (Follow-ups 1 & 2, AC-27, AC-39) > renders role-aware link to /operator/orders and customer name when viewed by an OPERATOR 8ms
+ ✓ src/pages/OrderDetail.test.tsx > OrderDetail cancellation (AC-66) > TEST-66: shows Cancel order only to a Customer on a PENDING order 21ms
+ ✓ src/pages/OperatorOrders.test.tsx > OperatorOrders screen (AC-32, AC-33, AC-34, AC-35, AC-41) > reconciles and displays the accepted order when switching to Accepted tab while accept is in flight 14ms
+ ✓ src/pages/OperatorOrders.test.tsx > OperatorOrders fulfilment actions (AC-86) > TEST-86: every row shows its payment badge and only the valid action 66ms
+ ✓ src/pages/OperatorOrders.test.tsx > OperatorOrders fulfilment actions (AC-86) > TEST-86: 'Start preparing' shows Updating… while pending, then the row shows the new status 15ms
+ ✓ src/pages/Menu.test.tsx > F-02 Menu screen (AC-12, AC-13) > FND-02: refreshes menu availability in place on 409 ITEM_UNAVAILABLE without clearing cart or pickupNote 17ms
+ ✓ src/pages/Menu.test.tsx > F-02 Menu screen (AC-12, AC-13) > TEST-30 (supporting): an anonymous visitor sees a login link instead of the place-order button 8ms
+ ✓ src/pages/Menu.test.tsx > F-02 Menu screen (AC-12, AC-13) > Follow-up 5: caps the card stepper, Add button, and cart quantity at maxOrderQuantity when stock is low (CR-01, AC-155) 7ms
+ ✓ src/pages/Menu.test.tsx > F-02 Menu screen (AC-12, AC-13) > Follow-up 5 (stockQty 0 edge case): sold-out item disables card stepper, + button, and Add button 5ms
+ ✓ src/pages/Menu.test.tsx > F-02 Menu screen (AC-12, AC-13) > Follow-up 5 (stockQty 1 edge case): card stepper + is disabled at 1, cart line capped at 1, cart + disabled 9ms
+ ✓ src/pages/Menu.test.tsx > CR-01 Menu screen quantity cap (AC-155, AC-159) > TEST-155: at stock 12 with maxOrderQuantity 5 the card and cart never pass the maximum 13ms
+ ✓ src/pages/Menu.test.tsx > CR-01 Menu screen quantity cap (AC-155, AC-159) > TEST-155: at stock 8 with maxOrderQuantity 4 the card and cart never pass the maximum 8ms
+ ✓ src/pages/Menu.test.tsx > CR-01 Menu screen quantity cap (AC-155, AC-159) > TEST-155: at stock 4 with maxOrderQuantity 2 the card and cart never pass the maximum 7ms
+ ✓ src/pages/Menu.test.tsx > CR-01 Menu screen quantity cap (AC-155, AC-159) > TEST-155: at stock 3 with maxOrderQuantity 1 the card and cart never pass the maximum 6ms
+ ✓ src/pages/Menu.test.tsx > CR-01 Menu screen quantity cap (AC-155, AC-159) > TEST-155: at stock 30 with maxOrderQuantity 3 the card and cart never pass the maximum 14ms
+ ✓ src/pages/Menu.test.tsx > CR-01 Menu screen quantity cap (AC-155, AC-159) > TEST-155: an item with maxOrderQuantity 0 cannot be added 6ms
+ ✓ src/pages/OrderDetail.test.tsx > OrderDetail cancellation (AC-66) > TEST-66: Keep order closes the confirmation and sends nothing 12ms
+ ✓ src/pages/OrderDetail.test.tsx > OrderDetail cancellation (AC-66) > TEST-66: confirming shows Cancelling… with buttons disabled, then the returned order 18ms
+ ✓ src/pages/OrderDetail.test.tsx > OrderDetail cancellation (AC-66) > TEST-66: a 409 shows the alert and refetches the order 27ms
+ ✓ src/pages/OrderDetail.test.tsx > OrderDetail cancellation (AC-66) > TEST-66: other errors show an alert (API message) and keep the button 13ms
+ ✓ src/pages/OrderDetail.test.tsx > OrderDetail cancellation (AC-66) > TEST-66: other errors show an alert (generic message for 500) and keep the button 18ms
+ ✓ src/pages/OrderDetail.test.tsx > OrderDetail cancellation (AC-66) > TEST-66: other errors show an alert (generic message for a network error) and keep the button 7ms
+ ✓ src/pages/OrderDetail.test.tsx > OrderDetail simulated payment (AC-75) > TEST-75: shows Pay only to a Customer on an ACCEPTED, UNPAID order 21ms
+ ✓ src/pages/OrderDetail.test.tsx > OrderDetail simulated payment (AC-75) > TEST-75: the confirmation shows the total with no input, and Back sends nothing 5ms
+ ✓ src/pages/OrderDetail.test.tsx > OrderDetail simulated payment (AC-75) > TEST-75: confirming sends 15000, shows Paying… with buttons disabled, then Paid 6ms
+ ✓ src/pages/OrderDetail.test.tsx > OrderDetail simulated payment (AC-75) > TEST-75: a 409 shows the API message and refetches the order 8ms
+ ✓ src/pages/OrderDetail.test.tsx > OrderDetail simulated payment (AC-75) > TEST-75: a 400 shows the API message and refetches the order 5ms
+ ✓ src/pages/OrderDetail.test.tsx > OrderDetail simulated payment (AC-75) > TEST-75: a 403 shows a generic message and keeps the button 6ms
+ ✓ src/pages/OrderDetail.test.tsx > OrderDetail simulated payment (AC-75) > TEST-75: a 500 shows a generic message and keeps the button 6ms
+ ✓ src/pages/OrderDetail.test.tsx > OrderDetail simulated payment (AC-75) > TEST-75: a network error shows a generic message and keeps the button 5ms
+ ✓ src/pages/OrderDetail.test.tsx > OrderDetail fulfilment progress (AC-86) > TEST-86: a completed order shows Completed, the full timeline and no actions 4ms
+ ✓ src/pages/OrderDetail.test.tsx > OrderDetail fulfilment progress (AC-86) > TEST-86: after 2 steps a load shows Preparing and the timeline 4ms
+ ✓ src/pages/OrderDetail.test.tsx > OrderDetail fulfilment progress (AC-86) > TEST-86: after 3 steps a load shows Ready and the timeline 3ms
+ ✓ src/pages/OrderDetail.test.tsx > OrderDetail fulfilment progress (AC-86) > TEST-86: after 4 steps a load shows Completed and the timeline 6ms
+ ✓ src/pages/OrderDetail.test.tsx > OrderDetail fulfilment progress (AC-86) > TEST-86: the page does not poll for new status (DEC-38) 6ms
+ ✓ src/pages/OrderDetail.test.tsx > OrderDetail rejection reason (AC-103) > TEST-103: the Customer sees Rejected and the reason as wrapped plain text, with no actions 4ms
+ ✓ src/pages/OrderDetail.test.tsx > OrderDetail rejection reason (AC-103) > TEST-103: the Operator sees Rejected and the reason as wrapped plain text, with no actions 5ms
+ ✓ src/pages/OrderDetail.test.tsx > OrderDetail rejection reason (AC-103) > TEST-103: an order that is not rejected shows no reason line 4ms
+ ✓ src/pages/OperatorOrders.test.tsx > OperatorOrders fulfilment actions (AC-86) > TEST-86: 'Mark ready' shows Updating… while pending, then the row shows the new status 15ms
+ ✓ src/pages/OperatorOrders.test.tsx > OperatorOrders fulfilment actions (AC-86) > TEST-86: 'Complete' shows Updating… while pending, then the row shows the new status 11ms
+ ✓ src/pages/OperatorOrders.test.tsx > OperatorOrders fulfilment actions (AC-86) > TEST-86: 'Start preparing' reloads the list when the active filter no longer matches 10ms
+ ✓ src/pages/OperatorOrders.test.tsx > OperatorOrders fulfilment actions (AC-86) > TEST-86: 'Mark ready' reloads the list when the active filter no longer matches 8ms
+ ✓ src/pages/OperatorOrders.test.tsx > OperatorOrders fulfilment actions (AC-86) > TEST-86: 'Complete' reloads the list when the active filter no longer matches 9ms
+ ✓ src/pages/OperatorOrders.test.tsx > OperatorOrders fulfilment actions (AC-86) > TEST-86: a 409 from 'Start preparing' shows the API message and reloads the list 6ms
+ ✓ src/pages/OperatorOrders.test.tsx > OperatorOrders fulfilment actions (AC-86) > TEST-86: a 409 from 'Mark ready' shows the API message and reloads the list 6ms
+ ✓ src/pages/OperatorOrders.test.tsx > OperatorOrders fulfilment actions (AC-86) > TEST-86: a 409 from 'Complete' shows the API message and reloads the list 6ms
+ ✓ src/pages/OperatorOrders.test.tsx > OperatorOrders fulfilment actions (AC-86) > TEST-86: a 500 shows a generic alert and keeps the button 4ms
+ ✓ src/pages/OperatorOrders.test.tsx > OperatorOrders fulfilment actions (AC-86) > TEST-86: a network error shows a generic alert and keeps the button 8ms
+ ✓ src/pages/OperatorOrders.test.tsx > OperatorOrders rejection (AC-102) > TEST-102: Reject appears only on PENDING rows 22ms
+ ✓ src/pages/Menu.test.tsx > CR-01 Menu screen quantity cap (AC-155, AC-159) > TEST-155: a menu reload lowers the card's selected quantity to the new maximum 73ms
+ ✓ src/pages/Menu.test.tsx > CR-01 Menu screen quantity cap (AC-155, AC-159) > TEST-155: a cart line missing from the reloaded menu falls back to a maximum of 5 20ms
+ ✓ src/pages/Menu.test.tsx > CR-01 Menu screen quantity cap (AC-155, AC-159) > TEST-159: 409 QUANTITY_LIMIT_EXCEEDED lowers only the named cart line to allowedMax 29ms
+ ✓ src/pages/Menu.test.tsx > CR-01 Menu screen quantity cap (AC-155, AC-159) > TEST-159: the named cart line is lowered even when the menu reload fails 24ms
+ ✓ src/pages/OperatorOrders.test.tsx > OperatorOrders rejection (AC-102) > TEST-102: the dialog is named after the order, starts empty, and only one is open 18ms
+ ✓ src/pages/OperatorOrders.test.tsx > OperatorOrders rejection (AC-102) > TEST-102: the counter shows the trimmed length, turns into an error above 200 and does not cut text 7ms
+ ✓ src/pages/OperatorOrders.test.tsx > OperatorOrders rejection (AC-102) > TEST-102: 4 characters shows a validation message and sends nothing 7ms
+ ✓ src/pages/OperatorOrders.test.tsx > OperatorOrders rejection (AC-102) > TEST-102: 201 characters shows a validation message and sends nothing 10ms
+ ✓ src/pages/OperatorOrders.test.tsx > OperatorOrders rejection (AC-102) > TEST-102: whitespace only shows a validation message and sends nothing 10ms
+ ✓ src/pages/OperatorOrders.test.tsx > OperatorOrders rejection (AC-102) > TEST-102: Back closes the dialog, sends nothing and clears the reason 8ms
+ ✓ src/pages/OperatorOrders.test.tsx > OperatorOrders rejection (AC-102) > TEST-102: a valid submit sends the trimmed reason, shows Rejecting…, then the row shows Rejected 14ms
+ ✓ src/pages/OperatorOrders.test.tsx > OperatorOrders rejection (AC-102) > TEST-102: under the Pending filter a successful reject reloads the list 9ms
+ ✓ src/pages/OperatorOrders.test.tsx > OperatorOrders rejection (AC-102) > TEST-102: a 409 closes the dialog, shows an alert and reloads the list 11ms
+ ✓ src/pages/OperatorOrders.test.tsx > OperatorOrders rejection (AC-102) > TEST-102: a 400 with a reason detail keeps the dialog and the typed text 6ms
+ ✓ src/pages/OperatorOrders.test.tsx > OperatorOrders rejection (AC-102) > TEST-102: a 400 without details keeps the dialog and the typed text 7ms
+ ✓ src/pages/OperatorOrders.test.tsx > OperatorOrders rejection (AC-102) > TEST-102: a 403 keeps the dialog and the typed text 7ms
+ ✓ src/pages/OperatorOrders.test.tsx > OperatorOrders rejection (AC-102) > TEST-102: a 500 keeps the dialog and the typed text 7ms
+ ✓ src/pages/OperatorOrders.test.tsx > OperatorOrders rejection (AC-102) > TEST-102: a network error keeps the dialog and the typed text 9ms
+
+ Test Files  5 passed (5)
+      Tests  86 passed (86)
+   Start at  13:44:55
+   Duration  1.28s (transform 314ms, setup 0ms, collect 907ms, tests 1.19s, environment 2.07s, prepare 292ms)

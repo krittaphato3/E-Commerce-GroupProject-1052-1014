@@ -6,9 +6,9 @@
 | Course / Lab | CPE 334, Lab 7 |
 | Change request | CR-01, register ID CHG-07 |
 | Issue | [#76](https://github.com/krittaphato3/E-Commerce-GroupProject-1052-1014/issues/76) |
-| Version | 2.0 |
-| Date | 2026-11-28 |
-| Status | **PROPOSED, team approval pending** (§11) |
+| Version | 2.1 |
+| Date | 2026-11-29 |
+| Status | **APPROVED; implementation in progress (#78)** (§11) |
 | Evidence | EV-CR01-01, EV-CR01-02 (§2) |
 | Related | `docs/change-register.md`, `docs/srs.md`, `docs/features.md`, `docs/system-sds.md`, `docs/traceability.md`, `docs/sprints/sprint-1/features.md` |
 
@@ -18,6 +18,7 @@
 | 1.0 | 2026-11-28 | napatsun | Initial change request record with baseline evidence EV-CR01-01 (Issue #76) |
 | 1.1 | 2026-11-28 | napatsun | Synced with the revised body of Issue #76: SRS version citation; one affected AC and test statement; draft table reduced to D-1 to D-5 and the outdated numbering note removed; database constraint restated as "Known impact". Still PROPOSED |
 | 2.0 | 2026-11-28 | napatsun | **Supersedes 1.x.** Following the instructor announcement of 24 Nov 2026 (§11), the change must be complex enough and instructor/TA approval is not required. The earlier "10 → 5" per-line cap proposal was judged trivial and is replaced by a stock-aware per-line cap. New evidence EV-CR01-02. The 1.x text remains in Git history |
+| 2.1 | 2026-11-29 | napatsun | §11 and the header record the team approval (Issue #76) and the contract review and merge (PR #80, `ed33ac0`). The proposal text of the other sections is unchanged |
 
 This record proposes a change. It does not change any requirement, contract, test or source file.
 
@@ -276,8 +277,9 @@ Must **not** change: `validate.ts` line 31, AC-19, TEST-19 and the 11-line test 
 | Field | Value |
 |---|---|
 | Instructor/TA approval | Not required (announcement below) |
-| Team approval | ____ (teammate), ____ (date); recorded as a comment on Issue [#76](https://github.com/krittaphato3/E-Commerce-GroupProject-1052-1014/issues/76) |
-| Status | **PROPOSED, team approval pending** |
+| Team approval | `krittaphato3` (กฤตภาส), 2026-11-28 23:52 Asia/Bangkok; [comment on Issue #76](https://github.com/krittaphato3/E-Commerce-GroupProject-1052-1014/issues/76#issuecomment-7242584337) |
+| Contract review | PR [#80](https://github.com/krittaphato3/E-Commerce-GroupProject-1052-1014/pull/80): [review comment](https://github.com/krittaphato3/E-Commerce-GroupProject-1052-1014/pull/80#issuecomment-7242865513), [approving review](https://github.com/krittaphato3/E-Commerce-GroupProject-1052-1014/pull/80#pullrequestreview-6101743406) (2026-11-29), merged as `ed33ac0`; [review sheet](CR-01-contract-review.md) |
+| Status | **APPROVED; implementation in progress (#78)** |
 
 **Evidence of announcement:** Instructor announcement dated 24 Nov 2026: 'Lab 7 Spec Sheet Change. You need not get Instructor or TA Approval for your change request to Sprint 1. Think of a good change to Sprint 1 among yourselves, but do try to make it a complex enough added feature and not just a trivial change.'
 

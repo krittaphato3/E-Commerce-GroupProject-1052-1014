@@ -6,7 +6,9 @@ import { createOrder } from "../api/orders";
 import { useAuth } from "../auth/AuthContext";
 import { formatThb } from "../lib/format";
 
-const MAX_LINE_QUANTITY = 10;
+// The static BR-01 ceiling, used only for a cart item missing from the loaded menu.
+// Every other maximum comes from the server as maxOrderQuantity.
+const FALLBACK_MAX_QUANTITY = 5;
 const LOW_STOCK_THRESHOLD = 10;
 
 interface CartLine {
@@ -14,6 +16,17 @@ interface CartLine {
   name: string;
   unitPriceSatang: number;
   quantity: number;
+}
+
+/** Reads the details of a 409 QUANTITY_LIMIT_EXCEEDED; null for any other error. */
+function quantityLimitOf(error: unknown): { itemId: number; allowedMax: number } | null {
+  if (!(error instanceof ApiRequestError) || error.code !== "QUANTITY_LIMIT_EXCEEDED") {
+    return null;
+  }
+  const details = error.details as { itemId?: unknown; allowedMax?: unknown } | undefined;
+  return typeof details?.itemId === "number" && typeof details.allowedMax === "number"
+    ? { itemId: details.itemId, allowedMax: details.allowedMax }
+    : null;
 }
 
 export function Menu() {
@@ -31,6 +44,20 @@ export function Menu() {
   const [placing, setPlacing] = useState(false);
   const [orderError, setOrderError] = useState<string | null>(null);
 
+  /** Stores a freshly loaded menu and lowers card selections above their new maximum. */
+  const applyMenu = useCallback((loaded: MenuItem[]) => {
+    setItems(loaded);
+    setQuantities((current) => {
+      const next = { ...current };
+      for (const item of loaded) {
+        if (next[item.id] !== undefined) {
+          next[item.id] = Math.min(next[item.id], Math.max(1, item.maxOrderQuantity));
+        }
+      }
+      return next;
+    });
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
 
@@ -39,7 +66,7 @@ export function Menu() {
 
     fetchMenu()
       .then((result) => {
-        if (!cancelled) setItems(result.items);
+        if (!cancelled) applyMenu(result.items);
       })
       .catch(() => {
         if (!cancelled) setLoadError("Could not load the menu. Please try again.");
@@ -51,7 +78,7 @@ export function Menu() {
     return () => {
       cancelled = true;
     };
-  }, [reloadKey]);
+  }, [reloadKey, applyMenu]);
 
   const estimatedTotal = useMemo(
     () => cart.reduce((total, line) => total + line.unitPriceSatang * line.quantity, 0),
@@ -63,27 +90,15 @@ export function Menu() {
     [quantities]
   );
 
-  const maxOrderable = useCallback(
-    (stockQty: number) => Math.min(MAX_LINE_QUANTITY, Math.max(0, stockQty)),
-    []
-  );
-
-  const changeQuantity = useCallback(
-    (menuItemId: number, delta: number, stockQty: number) => {
-      setQuantities((current) => {
-        const max = maxOrderable(stockQty);
-        const next = Math.min(
-          max,
-          Math.max(1, (current[menuItemId] ?? 1) + delta)
-        );
-        return { ...current, [menuItemId]: next };
-      });
-    },
-    [maxOrderable]
-  );
+  const changeQuantity = useCallback((menuItemId: number, delta: number, max: number) => {
+    setQuantities((current) => {
+      const next = Math.min(max, Math.max(1, (current[menuItemId] ?? 1) + delta));
+      return { ...current, [menuItemId]: next };
+    });
+  }, []);
 
   function addToCart(item: MenuItem) {
-    const max = maxOrderable(item.stockQty);
+    const max = item.maxOrderQuantity;
     const quantity = Math.min(max, quantityFor(item.id));
 
     setCart((current) => {
@@ -111,7 +126,8 @@ export function Menu() {
 
   function changeCartQuantity(menuItemId: number, delta: number) {
     const item = items.find((i) => i.id === menuItemId);
-    const max = item ? maxOrderable(item.stockQty) : MAX_LINE_QUANTITY;
+    // At least 1: lowering a line of an item that is no longer orderable must not leave 0.
+    const max = item ? Math.max(1, item.maxOrderQuantity) : FALLBACK_MAX_QUANTITY;
 
     setCart((current) =>
       current
@@ -150,10 +166,21 @@ export function Menu() {
           ? error.message
           : "Something went wrong. Please try again."
       );
+      // CR-01 (AC-159): lower only the named line, whether or not the reload below succeeds.
+      const limit = quantityLimitOf(error);
+      if (limit) {
+        setCart((current) =>
+          current.map((line) =>
+            line.menuItemId === limit.itemId
+              ? { ...line, quantity: Math.min(line.quantity, limit.allowedMax) }
+              : line
+          )
+        );
+      }
       if (error instanceof ApiRequestError && error.status === 409) {
         try {
           const refreshed = await fetchMenu();
-          setItems(refreshed.items);
+          applyMenu(refreshed.items);
         } catch {
           // Preserve the 409 alert and cart state if the background menu refresh fails.
         }
@@ -234,7 +261,7 @@ export function Menu() {
                           type="button"
                           className="btn btn-outline-secondary btn-sm"
                           aria-label={`Decrease menu quantity for ${item.name}`}
-                          onClick={() => changeQuantity(item.id, -1, item.stockQty)}
+                          onClick={() => changeQuantity(item.id, -1, item.maxOrderQuantity)}
                           disabled={!item.available || quantity <= 1}
                         >
                           −
@@ -244,8 +271,8 @@ export function Menu() {
                           type="button"
                           className="btn btn-outline-secondary btn-sm"
                           aria-label={`Increase menu quantity for ${item.name}`}
-                          onClick={() => changeQuantity(item.id, 1, item.stockQty)}
-                          disabled={!item.available || quantity >= maxOrderable(item.stockQty)}
+                          onClick={() => changeQuantity(item.id, 1, item.maxOrderQuantity)}
+                          disabled={!item.available || quantity >= item.maxOrderQuantity}
                         >
                           +
                         </button>
@@ -278,7 +305,7 @@ export function Menu() {
                 <ul className="list-unstyled mb-3">
                   {cart.map((line) => {
                     const item = items.find((i) => i.id === line.menuItemId);
-                    const lineMax = item ? maxOrderable(item.stockQty) : MAX_LINE_QUANTITY;
+                    const lineMax = item ? item.maxOrderQuantity : FALLBACK_MAX_QUANTITY;
 
                     return (
                       <li key={line.menuItemId} className="border-bottom py-2">
