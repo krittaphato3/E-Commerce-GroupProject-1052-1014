@@ -165,7 +165,7 @@ describe("F-03 Order submission (AC-14 to AC-25)", () => {
     const cookie = await loginCookie(CUSTOMER1_EMAIL);
     const basilId = await menuItemId("Basil Pork Rice");
 
-    for (const quantity of [0, -1, 1.5, "2", 11]) {
+    for (const quantity of [0, -1, 1.5, "2", 6, 11]) {
       const response = await postOrder(cookie, {
         items: [{ menuItemId: basilId, quantity }],
       });
