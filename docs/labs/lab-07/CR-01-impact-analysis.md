@@ -36,7 +36,7 @@ Backend paths are under `backend/src/`; `pages/Menu.tsx` is `frontend/src/pages/
 | `isOrderable` | No change | Used by `menuService.ts` 14 and `orderService.ts` 258. The cap is a separate function, so TEST-11 is not affected |
 | API consumers of the menu | Checked | `Menu.tsx` uses the new field. `OperatorMenu.tsx` stores returned items (182, 196, 232) and TEST-56 expects a PATCH body with changed fields only (test lines 145-147); it must never send `maxOrderQuantity` (the strict schemas would reject it). `deploy/smoke_test.py` 55 checks only a non-empty `items` list. `benchmarks/nfr05-load.js` calls `GET /api/menu` (178) and orders quantity 1 (185): no change expected, not run. E2E: `order.spec.ts` (see §5) |
 | API validation | Yes | `validate.ts` 24: `.max(10)` → `.max(5)`. Zod cannot see stock, so the stock-aware part is in the service. Because validation runs first, a quantity of 6 to 10 returns 400 even for a sold-out or disabled item (today 409) |
-| UI validation | Yes | `Menu.tsx` 67 uses `min(10, stockQty)`. It will use `maxOrderQuantity`. Lines 74, 86, 248, 281 and 304 follow through `maxOrderable`. The fallback for a cart item missing from the menu (114, 281) becomes the static ceiling 5. The 409 handler (146-160) also clamps the named line. The UI remains a convenience; the server is authoritative |
+| UI validation | Yes | `Menu.tsx` 67 uses `min(10, stockQty)`. It will use `maxOrderQuantity`. Lines 74, 86, 248, 281 and 304 follow through `maxOrderable`. The fallback for a cart item missing from the menu (114, 281) becomes the static ceiling 5. The 409 handler (146-160) also clamps the named line. The UI remains a convenience; the server is authoritative. A menu reload also clamps the in-card selected quantity (item 5 below; #78) |
 | Roles and ownership | N/A | No route, role guard or ownership check changes. The new check runs after authentication, the `CUSTOMER` role guard and body validation |
 | Persistence | No schema change | No table, column or index changes. `maxOrderQuantity` is computed, not stored |
 | Database constraint | Kept | `OrderItem_quantity_check CHECK (quantity 1..10)`, `prisma/migrations/20261105161538_0001_init/migration.sql` 124. After CR-01 the database no longer enforces the new upper limit (5 or the stock-aware maximum) by itself (DEC-64) |
@@ -48,6 +48,10 @@ Backend paths are under `backend/src/`; `pages/Menu.tsx` is `frontend/src/pages/
 | Other documents | Partly | `docs/features.md` 29-30 (F-02, F-03 descriptions): N/A, they state no quantity limit. SRS FR-05 (81): N/A, "items, quantities and an optional pickup note" stays true. SRS BR-14, BR-15: N/A, not touched. Sprint 2 contract 222 (Operator item shape) is superseded by the F-02 revision and not rewritten; 847 (DEC-29, "10 lines × 10 × price") stays a valid upper bound because the database still allows 10. Sprint 3 contract: no per-line limit statement found by search |
 | Seed and fixtures | N/A for the seed | The seed stores no quantity above 1 (`prisma/seed.ts` 253) and no menu response field |
 | Known limitation | Recorded | The cap is per line of one order. A customer can place several orders, each capped against the remaining stock (DEC-65) |
+
+**UI validation: open-question resolution (PR [#80](https://github.com/krittaphato3/E-Commerce-GroupProject-1052-1014/pull/80) review).**
+
+5. **Selected quantity on menu reload.** When menu data reloads or is re-fetched, the frontend clamps the selected quantity in each item card down to the new `maxOrderQuantity`, with a minimum of 1 while the item is in stock. Reason: stale selections must not cause avoidable 409 errors. Implementation is tracked in [#78](https://github.com/krittaphato3/E-Commerce-GroupProject-1052-1014/issues/78). Not implemented.
 
 ## 3. Must remain unchanged
 
