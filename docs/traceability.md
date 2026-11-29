@@ -3,7 +3,7 @@
 | Item | Value |
 |---|---|
 | Document | `docs/traceability.md` |
-| Version | 1.33 |
+| Version | 1.34 |
 | Date | 2026-11-29 |
 | Related | `docs/srs.md`, `docs/features.md`, `docs/sprints/sprint-1/features.md`, `docs/sprints/sprint-2/features.md`, `docs/sprints/sprint-3/features.md`, `docs/change-register.md` |
 
@@ -44,6 +44,7 @@
 | 1.31 | 2026-11-28 | Pre-release regression at `dad286b` recorded (backend 242, frontend 89, Playwright 11 passed; 0 failed, 0 skipped). BR-05, BR-07, BR-08 and BR-15 rows now cite the later-sprint AC that the contracts already allocate to them (AC-55, 58, 59, 65, 94 `PASS`; AC-110, 121, 124, 126, 132 `NOT RUN`). NFR-10 and AC-88 change from `PASS (pre-release)` to `PASS` on the CI run for release `2f6cc46`. §5 rewritten to list every open verification; §6 adds CHG-03 to CHG-06; new §7 gives the status of AC-01 to AC-147. No AC, test or requirement wording changed | Deliverable 2 traceability update (Issue #60) |
 | 1.32 | 2026-11-28 | CR-01 contract revision (proposed, not implemented): BR-01 and BR-02 marked revision in progress; BR-05 names the planned AC-154; new §4.5 maps AC-148 to AC-160; §5.1 and §7 list them, all `NOT RUN`; AC-10 and AC-18 notes that their passes are for the earlier wording. No test was run | CR-01 contract revision (Issue #77) |
 | 1.33 | 2026-11-29 | CR-01 implemented and verified on `maint/CR-01-quantity-cap` (not merged or released): AC-148 to AC-160 and the revised AC-10 and AC-18 `PASS`; BR-01 and BR-02 `PASS` for the revised wording; BR-05 adds TEST-154; red at `e3da047`, implementation and full green run at `f88014f` (backend 308, frontend 99, Playwright 11 passed; 0 failed, 0 skipped); §4.5, §5 and §7 updated | CR-01 implementation (Issue #78) |
+| 1.34 | 2026-11-29 | CR-01 released in `sprint-3-rc2` at `73dd8fe` (PR #83) and deployed as `toktickit-00014-vlm`; post-deployment checks C1 to C5 and P1 to P4 `PASS`; footnote, §4.5, §5.2 and the §7 introduction updated. No AC, test or requirement wording changed, and no AC result changed | CR-01 release and post-deployment check (Issue #78) |
 
 ### How to use this file
 - Sprint 1 test IDs follow the rule **TEST-nn verifies AC-nn** (for example TEST-24 verifies AC-24).
@@ -95,7 +96,7 @@
 | BR-14 | F-03 | 1 | AC-14 (order number format) | TEST-14 | backend/tests/orders.create.test.ts::TEST-14; backend/src/services/orderRules.test.ts::TEST-15 | PASS | 140c030 (red), 0f3c649 (green) |
 | BR-15 | F-03, F-04, F-06, F-08, F-09, F-12 | 1; 2 (F-06, F-08); 3 (F-09, F-12) | AC-25, AC-34; S2 (F-08): AC-77, AC-78, AC-79, AC-85; S2 (F-06): AC-58; S3: AC-93 (F-09), AC-124 (F-12) | TEST-25, 34; TEST-77, 78, 79, 85 (S2 F-08); TEST-58 (S2 F-06); TEST-93 (S3 F-09); TEST-124 (S3 F-12): NOT RUN | backend/tests/orders.create.test.ts::TEST-25; backend/tests/orders.operator.test.ts::TEST-34; backend/tests/orders.fulfilment.test.ts::TEST-77, ::TEST-78, ::TEST-79; backend/tests/orders.journey.test.ts::TEST-85; backend/tests/orders.cancel.test.ts::TEST-58; backend/tests/orders.reject.test.ts::TEST-93 | PASS (S1, S2 and F-09) | 140c030 (red), 0f3c649 (F-03 green), 6d1d2f7 (F-04 green); fc72fd4 (F-08 red), 7571373 (F-08 green); ae84e79, 2998b71 (F-06); 70096cd, 15ea606 (F-09) |
 
-[^cr01]: CR-01 (CHG-07) revises BR-01 and BR-02 (`docs/srs.md` §11.1). The revised wording passed at `f88014f` on `maint/CR-01-quantity-cap`; it is not yet merged, released or deployed, so the released code still follows the earlier wording. Evidence: `docs/evidence/CR-01-RED-e3da047.txt`, `CR-01-GREEN-f88014f.txt`, `CR-01-REGRESSION-f88014f.txt` and `CR-01-TEST-154-mutation-f88014f.txt` (§4.5). The results for the earlier wording stay in the same rows.
+[^cr01]: CR-01 (CHG-07) revises BR-01 and BR-02 (`docs/srs.md` §11.1). The revised wording passed at `f88014f` on `maint/CR-01-quantity-cap`. It is released in `sprint-3-rc2` at `73dd8fe` and deployed as `toktickit-00014-vlm`; the post-deployment checks passed (§4.5.1, `docs/evidence/POSTDEPLOY-CR-01-73dd8fe.txt`). Evidence: `docs/evidence/CR-01-RED-e3da047.txt`, `CR-01-GREEN-f88014f.txt`, `CR-01-REGRESSION-f88014f.txt` and `CR-01-TEST-154-mutation-f88014f.txt` (§4.5). The results for the earlier wording stay in the same rows.
 
 ## 3. Non-functional requirements
 
@@ -255,7 +256,7 @@ Red is the tests-only commit `70096cd`. Green is the implementation commit `15ea
 | AC-103 | `frontend/src/pages/OrderDetail.test.tsx::TEST-103` | PASS | `70096cd` (the 2 rejected-order cases failed; the "no reason line" case already passed) | `15ea606` |
 | AC-104 | `frontend/e2e/reject.spec.ts::TEST-104` | PASS | `70096cd` | `15ea606` |
 
-### 4.5 CR-01 reverse view (implemented; not merged or released)
+### 4.5 CR-01 reverse view (implemented and released in `sprint-3-rc2`)
 Defined in `docs/sprints/sprint-1/features.md`, F-02 and F-03 "Revision 1.4 (CR-01)". TEST-nn verifies AC-nn.
 
 | AC / TEST | Draft ID | Feature | Requirements | Test file | Result | Red | Green |
@@ -275,6 +276,24 @@ Defined in `docs/sprints/sprint-1/features.md`, F-02 and F-03 "Revision 1.4 (CR-
 | 160 | — | F-03 | BR-01 | `backend/src/services/menuRules.test.ts`; `orders.quantityCap.test.ts` | PASS | `e3da047` | `f88014f` |
 
 Total CR-01 new AC and test IDs: 13 each (AC-148 to AC-160), all `PASS` at `f88014f`. TEST-148, 152, 156 and 157 describe behaviour the old code already had, so they are regression protection and not red evidence; some cases of TEST-150, 151, 154, 155 and 160 also passed on the old code (listed in `CR-01-RED-e3da047.txt`). TEST-154 also fails against a read-then-update variant (`CR-01-TEST-154-mutation-f88014f.txt`). Revised: AC-10 / TEST-10 and AC-18 / TEST-18, red at `e3da047` and `PASS` at `f88014f`. AC-19 / TEST-19 is unchanged. The revised `AC-21 / AC-30` E2E journey (DEC-66, starting at stock 30; no TEST ID) passed at `f88014f`; it also passed on the old code.
+
+#### 4.5.1 CR-01 post-deployment result
+
+Release `73dd8fe` (`sprint-3-rc2`), revision `toktickit-00014-vlm`, 2026-11-29 08:32Z. Source: `docs/evidence/POSTDEPLOY-CR-01-73dd8fe.txt`. These checks sample the behaviour on the deployed system; they are not a re-run of TEST-148 to TEST-160, and the AC results above stay tied to `f88014f`.
+
+| Check | Deployed behaviour checked | Requirements | Result |
+|---|---|---|---|
+| C1 | `maxOrderQuantity` on all 9 menu items matches the formula | BR-01, BR-02 | PASS |
+| C2 | Stock 10, quantity 5: 201, stock 5 | BR-01 | PASS |
+| C3 | Stock 4: quantity 3 gives 409 `QUANTITY_LIMIT_EXCEEDED` (`allowedMax` 2), stock unchanged; quantity 2 gives 201 | BR-01 | PASS |
+| C4 | Quantity 6: 400 `VALIDATION_ERROR`, nothing saved | BR-01 | PASS |
+| C5 | Two lines, one over its maximum: whole order rejected, stocks unchanged | BR-02, BR-05 | PASS |
+| P1 | Another customer reading the order: 403 | BR-07 | PASS |
+| P2 | Operator creating an order: 403; anonymous: 401 | BR-08 | PASS |
+| P3 | Quantity above stock: 409 `ITEM_UNAVAILABLE` | BR-02 (TEST-22 precedence) | PASS |
+| P4 | Operator accepts a `PENDING` order | FR-09 | PASS |
+
+Two earlier attempts stopped at sign-in (`customer2`, HTTP 401) before any data change; the cause was not established. Not run on the deployed system: the menu page in a browser and the concurrency case (TEST-154).
 
 ## 5. Coverage gaps
 
@@ -308,7 +327,7 @@ Every baseline requirement has a feature or responsibility and at least one acce
 | NFR-10 | Backend services only; frontend coverage is not measured or gated | Disclosed; no change planned |
 | F-05 (TEST-50, TEST-51) | Red evidence is retroactive (`56fe6f6`), produced after the implementation commit | Disclosed |
 | TEST-09, TEST-92 | TEST-09's red run is retroactive (§4.1); TEST-92 has no red run (§4.3) | Disclosed |
-| CR-01 | Verified on a local machine at `f88014f`; not merged, released or deployed. The no-migration conclusion (DEC-64) comes from reading the code: no test stores a quantity of 6 to 10 under the new rule, and deployed data was not queried. Several orders in a row are not limited (DEC-65) | Release, deploy and post-deployment checks (Issue #78) |
+| CR-01 | Released in `sprint-3-rc2` and deployed (`toktickit-00014-vlm`); post-deployment API checks passed (§4.5.1). The deployed menu page was not checked in a browser, and concurrency was verified only locally (TEST-154 at `f88014f`). The no-migration conclusion (DEC-64) comes from reading the code: no test stores a quantity of 6 to 10 under the new rule, and deployed data was not queried for it. Several orders in a row are not limited (DEC-65) | Disclosed |
 | CI on `sprint-3-staging` | PRs get `ci.yml` only; `ci-docker.yml` does not list the branch (DEC-57) | R-04 / DEF-01 work item in the readiness plan |
 | UAT | No partner UAT re-test of FND-01 or FND-02 is recorded | UAT re-tests in the remaining-work plan |
 | API error handling | No test covers an oversized body or an unknown `/api` path (System SDS §4) | Team decision |
@@ -328,7 +347,7 @@ Rationale, release and re-test status for each change are in `docs/change-regist
 
 ## 7. AC status
 
-Status of AC-01 to AC-160 on 2026-11-29. **Implemented** = the behaviour exists in the code. **Run** = the verification has been executed. **Passed** = its latest recorded execution passed. **Commit** = the commit where the pass was established, then the latest re-run. "re-run `dad286b`" means the named tests passed again on the staging head (every case whose title carries the TEST ID). AC-01 to AC-87 and AC-90 to AC-92 are in released code; AC-93 to AC-104 are on `sprint-3-staging` only. AC-148 to AC-160 and the revised AC-10 and AC-18 (CR-01) passed at `f88014f` on `maint/CR-01-quantity-cap`; they are not yet merged or released.
+Status of AC-01 to AC-160 on 2026-11-29. **Implemented** = the behaviour exists in the code. **Run** = the verification has been executed. **Passed** = its latest recorded execution passed. **Commit** = the commit where the pass was established, then the latest re-run. "re-run `dad286b`" means the named tests passed again on the staging head (every case whose title carries the TEST ID). AC-01 to AC-87 and AC-90 to AC-92 are in released code; AC-93 to AC-104 are on `sprint-3-staging` only. AC-148 to AC-160 and the revised AC-10 and AC-18 (CR-01) passed at `f88014f` on `maint/CR-01-quantity-cap`; they are released in `sprint-3-rc2` (`73dd8fe`) and deployed as `toktickit-00014-vlm` (§4.5.1).
 
 | AC | Feature | Implemented | Verification run | Passed | Actual test or record | Commit |
 |---|---|---|---|---|---|---|
