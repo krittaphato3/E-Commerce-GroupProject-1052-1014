@@ -37,9 +37,17 @@ describe("TEST-18 (unit): the strict order schema (AC-16, AC-18, BR-01)", () => 
     expect(result.success).toBe(true);
   });
 
-  it.each([0, -1, 1.5, "2", 11])("rejects the invalid quantity %s", (quantity) => {
+  it.each([0, -1, 1.5, "2", 6, 11])("rejects the invalid quantity %s", (quantity) => {
     const result = orderCreateSchema.safeParse({ items: [{ menuItemId: 1, quantity }] });
     expect(result.success).toBe(false);
+  });
+
+  it("TEST-149 (unit): accepts a line quantity of 5 and rejects 6 (AC-149)", () => {
+    const parse = (quantity: number) =>
+      orderCreateSchema.safeParse({ items: [{ menuItemId: 1, quantity }] }).success;
+
+    expect(parse(5)).toBe(true);
+    expect(parse(6)).toBe(false);
   });
 
   it("rejects an empty item list, more than ten lines and a duplicated item", () => {

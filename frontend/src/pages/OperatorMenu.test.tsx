@@ -21,6 +21,7 @@ const SAMPLE_ITEMS: menuApi.MenuItem[] = [
     stockQty: 15,
     isAvailable: true,
     available: true,
+    maxOrderQuantity: 5,
   },
   {
     id: 2,
@@ -30,6 +31,7 @@ const SAMPLE_ITEMS: menuApi.MenuItem[] = [
     stockQty: 0,
     isAvailable: false,
     available: false,
+    maxOrderQuantity: 0,
   },
 ];
 
@@ -106,6 +108,7 @@ describe("F-05 Operator Menu Management UI (AC-56)", () => {
       stockQty: 10,
       isAvailable: true,
       available: true,
+      maxOrderQuantity: 5,
     };
     vi.mocked(menuApi.createMenuItem).mockResolvedValueOnce({ item: createdItem });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));

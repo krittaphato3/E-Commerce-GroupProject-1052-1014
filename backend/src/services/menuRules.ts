@@ -10,3 +10,12 @@ export interface AvailabilityItem {
 export function isOrderable(item: AvailabilityItem, quantity: number): boolean {
   return item.isAvailable === true && quantity > 0 && item.stockQty >= quantity;
 }
+
+/**
+ * BR-01 (CR-01, DEC-58): the maximum quantity of one order line. This is the
+ * formula only (it gives 1 for stock 0); callers decide orderability first.
+ * The reserving UPDATE in orderService repeats it in SQL (TEST-160 compares them).
+ */
+export function maxLineQuantity(stockQty: number): number {
+  return Math.min(5, Math.max(1, Math.floor(stockQty / 2)));
+}

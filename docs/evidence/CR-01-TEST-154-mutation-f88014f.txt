@@ -1,0 +1,165 @@
+# CR-01 TEST-154 mutation check — read-then-update variant against the f88014f implementation
+# Run: 2026-11-29 (Asia/Bangkok), after commit f88014f; the variant was not committed
+Tools: node v24.14.0, npm 11.9.0, vitest 3.2.7, Playwright 1.65.0 (chromium), Docker 29.4.2
+Database: PostgreSQL 16.16 (image postgres:16-alpine, the tag used by docker-compose.yml and CI),
+  default_transaction_isolation = read committed. A disposable container was used because
+  localhost:5432 on this machine reaches a different server (Postgres.app 18.1):
+    docker run -d --name cr01-pg16-test -p 127.0.0.1:5433:5432 -e POSTGRES_USER=postgres \
+      -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=campusbites_test postgres:16-alpine
+  Shell only (backend/.env unchanged, not committed):
+    export TEST_DATABASE_URL='postgresql://postgres:postgres@127.0.0.1:5433/campusbites_test?schema=public'
+    export DATABASE_URL="$TEST_DATABASE_URL"
+  (throw-away local credentials, the same literals as ci.yml; synthetic seed data only)
+Dependencies: npm ci before the baseline run. Suites run one after another (DEC-26).
+
+Purpose (F-03 Revision 1.4, TEST-154): show that the two order transactions overlap and that the test
+fails when the cap is checked by a separate read instead of inside the reserving UPDATE.
+How the overlap is forced: the test holds the item row with SELECT ... FOR UPDATE, starts both
+requests, waits until pg_stat_activity shows two backends waiting on a lock, then commits.
+Command (in backend/): npx vitest run tests/orders.quantityCap.test.ts --reporter=verbose   (exit 1)
+Result: 2 failed, 30 passed. Only the two overlapping cases that must refuse one order fail; the
+sequential cap tests and TEST-160 pass with the variant, so they do not detect this defect.
+After "git checkout -- backend/src/services/orderService.ts" (no diff to f88014f):
+  npx vitest run tests/orders.quantityCap.test.ts -t TEST-154 -> 3 passed (29 filtered out by -t), exit 0
+
+================ APPLIED VARIANT (git diff) ================
+diff --git a/backend/src/services/orderService.ts b/backend/src/services/orderService.ts
+index fed5e5a..6688064 100644
+--- a/backend/src/services/orderService.ts
++++ b/backend/src/services/orderService.ts
+@@ -240,6 +240,17 @@ async function reserveStock(
+   menuItemId: number,
+   quantity: number
+ ): Promise<StockRow> {
++  // MUTATION (not committed): read, check the cap, then update without it.
++  const seen = await tx.menuItem.findUniqueOrThrow({
++    where: { id: menuItemId },
++    select: { name: true, stockQty: true },
++  });
++  if (quantity <= seen.stockQty && quantity > maxLineQuantity(seen.stockQty)) {
++    const allowedMax = maxLineQuantity(seen.stockQty);
++    throw new AppError(409, "QUANTITY_LIMIT_EXCEEDED",
++      `You can order at most ${allowedMax} of ${seen.name} in one order.`,
++      { itemId: menuItemId, allowedMax });
++  }
+   const rows = await tx.$queryRaw<StockRow[]>`
+     UPDATE "MenuItem"
+        SET "stockQty" = "stockQty" - ${quantity}::int,
+@@ -247,8 +258,6 @@ async function reserveStock(
+      WHERE "id" = ${menuItemId}::int
+        AND "isAvailable" = true
+        AND "stockQty" >= ${quantity}::int
+-       -- Same formula as maxLineQuantity; integer division on the stock before the decrement.
+-       AND ${quantity}::int <= LEAST(5, GREATEST(1, "stockQty" / 2))
+     RETURNING "name", "priceSatang"
+   `;
+
+================ OUTPUT WITH THE VARIANT ================
+ RUN  v3.2.7 ./backend
+
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-148: quantity 5 is accepted at stock 10 and 12, with the server total 124ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-149: quantity 6 at stock 10 returns 400 VALIDATION_ERROR and saves nothing 43ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-149: quantity 6 at stock 12 returns 400 VALIDATION_ERROR and saves nothing 40ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-149: a sold-out item (Chicken Sandwich) with quantity 6 returns 400 before stock is looked at 39ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-149: a sold-out item (Chicken Sandwich) with quantity 10 returns 400 before stock is looked at 47ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-149: a disabled item (Pad Thai) with quantity 6 returns 400 before stock is looked at 42ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-149: a disabled item (Pad Thai) with quantity 10 returns 400 before stock is looked at 39ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-150: at stock 4 quantity 2 is accepted 38ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-150: at stock 8 quantity 4 is accepted 40ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-150: at stock 4 quantity 3 returns 409 QUANTITY_LIMIT_EXCEEDED with allowedMax 2 40ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-150: at stock 8 quantity 5 returns 409 QUANTITY_LIMIT_EXCEEDED with allowedMax 4 37ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-151: at stock 3 quantity 2 returns 409 QUANTITY_LIMIT_EXCEEDED with allowedMax 1 40ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-151: at stock 2 quantity 2 returns 409 QUANTITY_LIMIT_EXCEEDED with allowedMax 1 47ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-151: at stock 3 quantity 1 is accepted 46ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-151: at stock 2 quantity 1 is accepted 49ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-152: the last unit can be bought; at stock 0 the answer is 409 ITEM_UNAVAILABLE 46ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-153 (a): a two-line order with a line over its maximum is refused as a whole 41ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-153 (b): a two-line order with a line over its maximum is refused as a whole 41ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-153 (c): a two-line order with a line over its maximum is refused as a whole 40ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-153 (d): a two-line order with a line over its maximum is refused as a whole 43ms
+ × tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-154: at stock 4 two overlapping orders of 2 give one 201 and one 409, 10 times 80ms
+   → attempt 1: expected [ 201, 201 ] to deeply equal [ 201, 409 ]
+ × tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-154: at stock 10 two overlapping orders of 5 give one 201 and one 409, 10 times 64ms
+   → attempt 1: expected [ 201, 201 ] to deeply equal [ 201, 409 ]
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-154: at stock 2 two overlapping orders of 1 both succeed and stock ends at 0, 10 times 249ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-156: invalid quantities return 400 and a ten-line order of 5 each is accepted 89ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-157: at stock 4 quantity 5 stays 409 ITEM_UNAVAILABLE with its existing details 38ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-157: at stock 3 quantity 4 stays 409 ITEM_UNAVAILABLE with its existing details 37ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-157: at stock 2 quantity 3 stays 409 ITEM_UNAVAILABLE with its existing details 39ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-157: at stock 1 quantity 2 stays 409 ITEM_UNAVAILABLE with its existing details 39ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-157: at stock 0 quantity 2 stays 409 ITEM_UNAVAILABLE with its existing details 37ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-157: a disabled item with stock 10 and quantity 1 stays 409 ITEM_UNAVAILABLE 72ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-157: a disabled item with stock 10 and quantity 5 stays 409 ITEM_UNAVAILABLE 48ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-160: the real reservation agrees with maxLineQuantity for stock 0 to 30 and quantity 1 to 5 538ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-154: at stock 4 two overlapping orders of 2 give one 201 and one 409, 10 times
+ FAIL  tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-154: at stock 10 two overlapping orders of 5 give one 201 and one 409, 10 times
+AssertionError: attempt 1: expected [ 201, 201 ] to deeply equal [ 201, 409 ]
+
+- Expected
++ Received
+
+  [
+    201,
+-   409,
++   201,
+  ]
+
+ ❯ tests/orders.quantityCap.test.ts:322:48
+    320|
+    321|         const statuses = responses.map((r) => r.status).sort((x, y) =>…
+    322|         expect(statuses, `attempt ${attempt}`).toEqual([201, 409]);
+       |                                                ^
+    323|         const refused = responses.find((r) => r.status === 409)!;
+    324|         expect(refused.body.error.code, `attempt ${attempt}`).toBe("QU…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 30 passed (32)
+   Start at  13:43:42
+   Duration  2.57s (transform 72ms, setup 12ms, collect 194ms, tests 2.26s, environment 0ms, prepare 31ms)
+
+================ OUTPUT AFTER RESTORING f88014f ================
+ RUN  v3.2.7 ./backend
+
+ ↓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-148: quantity 5 is accepted at stock 10 and 12, with the server total
+ ↓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-149: quantity 6 at stock 10 returns 400 VALIDATION_ERROR and saves nothing
+ ↓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-149: quantity 6 at stock 12 returns 400 VALIDATION_ERROR and saves nothing
+ ↓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-149: a sold-out item (Chicken Sandwich) with quantity 6 returns 400 before stock is looked at
+ ↓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-149: a sold-out item (Chicken Sandwich) with quantity 10 returns 400 before stock is looked at
+ ↓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-149: a disabled item (Pad Thai) with quantity 6 returns 400 before stock is looked at
+ ↓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-149: a disabled item (Pad Thai) with quantity 10 returns 400 before stock is looked at
+ ↓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-150: at stock 4 quantity 2 is accepted
+ ↓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-150: at stock 8 quantity 4 is accepted
+ ↓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-150: at stock 4 quantity 3 returns 409 QUANTITY_LIMIT_EXCEEDED with allowedMax 2
+ ↓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-150: at stock 8 quantity 5 returns 409 QUANTITY_LIMIT_EXCEEDED with allowedMax 4
+ ↓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-151: at stock 3 quantity 2 returns 409 QUANTITY_LIMIT_EXCEEDED with allowedMax 1
+ ↓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-151: at stock 2 quantity 2 returns 409 QUANTITY_LIMIT_EXCEEDED with allowedMax 1
+ ↓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-151: at stock 3 quantity 1 is accepted
+ ↓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-151: at stock 2 quantity 1 is accepted
+ ↓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-152: the last unit can be bought; at stock 0 the answer is 409 ITEM_UNAVAILABLE
+ ↓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-153 (a): a two-line order with a line over its maximum is refused as a whole
+ ↓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-153 (b): a two-line order with a line over its maximum is refused as a whole
+ ↓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-153 (c): a two-line order with a line over its maximum is refused as a whole
+ ↓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-153 (d): a two-line order with a line over its maximum is refused as a whole
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-154: at stock 4 two overlapping orders of 2 give one 201 and one 409, 10 times 327ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-154: at stock 10 two overlapping orders of 5 give one 201 and one 409, 10 times 242ms
+ ✓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-154: at stock 2 two overlapping orders of 1 both succeed and stock ends at 0, 10 times 257ms
+ ↓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-156: invalid quantities return 400 and a ten-line order of 5 each is accepted
+ ↓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-157: at stock 4 quantity 5 stays 409 ITEM_UNAVAILABLE with its existing details
+ ↓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-157: at stock 3 quantity 4 stays 409 ITEM_UNAVAILABLE with its existing details
+ ↓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-157: at stock 2 quantity 3 stays 409 ITEM_UNAVAILABLE with its existing details
+ ↓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-157: at stock 1 quantity 2 stays 409 ITEM_UNAVAILABLE with its existing details
+ ↓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-157: at stock 0 quantity 2 stays 409 ITEM_UNAVAILABLE with its existing details
+ ↓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-157: a disabled item with stock 10 and quantity 1 stays 409 ITEM_UNAVAILABLE
+ ↓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-157: a disabled item with stock 10 and quantity 5 stays 409 ITEM_UNAVAILABLE
+ ↓ tests/orders.quantityCap.test.ts > CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-160: the real reservation agrees with maxLineQuantity for stock 0 to 30 and quantity 1 to 5
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 29 skipped (32)
+   Start at  13:43:45
+   Duration  1.09s (transform 68ms, setup 10ms, collect 153ms, tests 827ms, environment 0ms, prepare 28ms)
