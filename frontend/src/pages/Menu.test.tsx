@@ -370,3 +370,209 @@ describe("F-02 Menu screen (AC-12, AC-13)", () => {
     expect(cartIncBtn.disabled).toBe(true);
   });
 });
+
+describe("CR-01 Menu screen quantity cap (AC-155, AC-159)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  function capItem(id: number, name: string, stockQty: number, maxOrderQuantity: number) {
+    return {
+      id,
+      name,
+      description: `${name} description`,
+      priceSatang: 5000,
+      stockQty,
+      isAvailable: true,
+      available: stockQty > 0,
+      maxOrderQuantity,
+    };
+  }
+
+  async function cardFor(name: string) {
+    const add = await screen.findByRole("button", { name: `Add ${name} to cart` });
+    const card = add.closest("article")!;
+    const button = (label: string) =>
+      within(card).getByRole("button", { name: label }) as HTMLButtonElement;
+    const plus = button(`Increase menu quantity for ${name}`);
+    return {
+      add: add as HTMLButtonElement,
+      plus,
+      minus: button(`Decrease menu quantity for ${name}`),
+      selected: () => plus.previousElementSibling?.textContent,
+    };
+  }
+
+  function cartLine(name: string) {
+    const cart = screen.getByRole("region", { name: "Cart" });
+    const plus = within(cart).getByRole("button", {
+      name: `Increase quantity in cart for ${name}`,
+    }) as HTMLButtonElement;
+    return { plus, quantity: () => plus.previousElementSibling?.textContent };
+  }
+
+  function press(button: HTMLElement, times: number) {
+    for (let count = 0; count < times; count += 1) fireEvent.click(button);
+  }
+
+  it.each([
+    [12, 5],
+    [8, 4],
+    [4, 2],
+    [3, 1],
+    // The last row proves that the value comes from the response, not from the stock.
+    [30, 3],
+  ])(
+    "TEST-155: at stock %i with maxOrderQuantity %i the card and cart never pass the maximum",
+    async (stockQty, max) => {
+      mockedFetchMenu.mockResolvedValue({ items: [capItem(1, "Capped Item", stockQty, max)] });
+      renderMenu();
+      const card = await cardFor("Capped Item");
+
+      press(card.plus, 11);
+      expect(card.selected()).toBe(String(max));
+      expect(card.plus.disabled).toBe(true);
+
+      press(card.add, 2);
+      const line = cartLine("Capped Item");
+      expect(line.quantity()).toBe(String(max));
+      expect(line.plus.disabled).toBe(true);
+
+      press(line.plus, 3);
+      expect(line.quantity()).toBe(String(max));
+    }
+  );
+
+  it("TEST-155: an item with maxOrderQuantity 0 cannot be added", async () => {
+    mockedFetchMenu.mockResolvedValue({ items: [capItem(1, "Empty Item", 0, 0)] });
+    renderMenu();
+    const card = await cardFor("Empty Item");
+
+    expect(card.plus.disabled).toBe(true);
+    expect(card.add.disabled).toBe(true);
+  });
+
+  it("TEST-155: a menu reload lowers the card's selected quantity to the new maximum", async () => {
+    const other = capItem(2, "Other Item", 30, 5);
+    const refusal = new ApiRequestError(409, "ITEM_UNAVAILABLE", "Other Item is sold out.", {
+      menuItemId: 2,
+      requested: 1,
+      available: 0,
+    });
+    mockedFetchMenu
+      .mockResolvedValueOnce({ items: [capItem(1, "Capped Item", 12, 5), other] })
+      .mockResolvedValueOnce({ items: [capItem(1, "Capped Item", 4, 2), other] })
+      .mockResolvedValueOnce({ items: [capItem(1, "Capped Item", 12, 5), other] });
+    mockedCreateOrder.mockRejectedValue(refusal);
+    renderMenu();
+
+    press((await cardFor("Capped Item")).plus, 4);
+    expect((await cardFor("Capped Item")).selected()).toBe("5");
+    await addToCart("Other Item");
+
+    fireEvent.click(screen.getByRole("button", { name: "Place order" }));
+    await screen.findByText("4 left");
+
+    const lowered = await cardFor("Capped Item");
+    expect(lowered.selected()).toBe("2");
+    expect(lowered.plus.disabled).toBe(true);
+    expect(lowered.minus.disabled).toBe(false);
+
+    // The selection itself was lowered: a later, higher maximum does not restore 5.
+    fireEvent.click(screen.getByRole("button", { name: "Place order" }));
+    await vi.waitFor(() => expect(screen.queryByText("4 left")).toBeNull());
+    expect((await cardFor("Capped Item")).selected()).toBe("2");
+  });
+
+  it("TEST-155: a cart line missing from the reloaded menu falls back to a maximum of 5", async () => {
+    const other = capItem(2, "Other Item", 30, 5);
+    mockedFetchMenu
+      .mockResolvedValueOnce({ items: [capItem(1, "Capped Item", 30, 5), other] })
+      .mockResolvedValueOnce({ items: [other] });
+    mockedCreateOrder.mockRejectedValue(
+      new ApiRequestError(409, "ITEM_UNAVAILABLE", "Capped Item is not available.", {
+        menuItemId: 1,
+        requested: 4,
+        available: 0,
+      })
+    );
+    renderMenu();
+
+    press((await cardFor("Capped Item")).plus, 3);
+    await addToCart("Capped Item");
+    fireEvent.click(screen.getByRole("button", { name: "Place order" }));
+    await screen.findByRole("alert");
+    await vi.waitFor(() =>
+      expect(
+        screen.queryByRole("button", { name: "Add Capped Item to cart" })
+      ).toBeNull()
+    );
+
+    const line = cartLine("Capped Item");
+    expect(line.quantity()).toBe("4");
+    press(line.plus, 4);
+    expect(line.quantity()).toBe("5");
+    expect(line.plus.disabled).toBe(true);
+  });
+
+  const LIMIT_MESSAGE = "You can order at most 2 of Basil Pork Rice in one order.";
+
+  async function submitOverLimitCart() {
+    mockedCreateOrder.mockRejectedValueOnce(
+      new ApiRequestError(409, "QUANTITY_LIMIT_EXCEEDED", LIMIT_MESSAGE, {
+        itemId: 1,
+        allowedMax: 2,
+      })
+    );
+    renderMenu();
+
+    press((await cardFor("Basil Pork Rice")).plus, 4);
+    await addToCart("Basil Pork Rice");
+    await addToCart("Thai Iced Tea");
+    fireEvent.change(screen.getByLabelText("Pickup note"), { target: { value: "Less spicy" } });
+    expect(cartLine("Basil Pork Rice").quantity()).toBe("5");
+
+    fireEvent.click(screen.getByRole("button", { name: "Place order" }));
+    expect((await screen.findByRole("alert")).textContent).toContain(LIMIT_MESSAGE);
+    await screen.findByRole("button", { name: "Place order" });
+  }
+
+  function expectCartKept() {
+    expect(cartLine("Thai Iced Tea").quantity()).toBe("1");
+    expect((screen.getByLabelText("Pickup note") as HTMLInputElement).value).toBe("Less spicy");
+    expect(screen.getByTestId("location").textContent).toBe("/menu");
+    expect(mockedFetchMenu).toHaveBeenCalledTimes(2);
+  }
+
+  const basil = capItem(1, "Basil Pork Rice", 30, 5);
+  const tea = capItem(4, "Thai Iced Tea", 50, 5);
+
+  it("TEST-159: 409 QUANTITY_LIMIT_EXCEEDED lowers only the named cart line to allowedMax", async () => {
+    mockedFetchMenu
+      .mockResolvedValueOnce({ items: [basil, tea] })
+      .mockResolvedValueOnce({ items: [capItem(1, "Basil Pork Rice", 4, 2), tea] });
+
+    await submitOverLimitCart();
+
+    await vi.waitFor(() => expect(cartLine("Basil Pork Rice").quantity()).toBe("2"));
+    await screen.findByText("4 left");
+    expect(cartLine("Basil Pork Rice").plus.disabled).toBe(true);
+    expectCartKept();
+  });
+
+  it("TEST-159: the named cart line is lowered even when the menu reload fails", async () => {
+    mockedFetchMenu
+      .mockResolvedValueOnce({ items: [basil, tea] })
+      .mockRejectedValueOnce(new Error("network down"));
+
+    await submitOverLimitCart();
+
+    await vi.waitFor(() => expect(cartLine("Basil Pork Rice").quantity()).toBe("2"));
+    expectCartKept();
+  });
+});

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { isOrderable } from "./menuRules.js";
+import { isOrderable, maxLineQuantity } from "./menuRules.js";
 
 describe("TEST-11: isOrderable availability rule (AC-11, BR-02)", () => {
   const enabledWithStock = { isAvailable: true, stockQty: 5 };
@@ -21,5 +21,17 @@ describe("TEST-11: isOrderable availability rule (AC-11, BR-02)", () => {
   it("never reports a zero or negative quantity as an orderable line", () => {
     expect(isOrderable(enabledWithStock, 0)).toBe(false);
     expect(isOrderable(enabledWithStock, -1)).toBe(false);
+  });
+});
+
+describe("TEST-160 (unit): maxLineQuantity = min(5, max(1, floor(stockQty / 2))) (AC-160, BR-01)", () => {
+  // The formula only: it gives 1 for stock 0, and callers decide orderability first (DEC-61).
+  const contractTable: Array<[number, number]> = [
+    [0, 1], [1, 1], [2, 1], [3, 1], [4, 2], [5, 2], [6, 3], [7, 3], [8, 4], [9, 4],
+    ...Array.from({ length: 21 }, (_, index): [number, number] => [index + 10, 5]),
+  ];
+
+  it.each(contractTable)("TEST-160 (unit): stock %i gives %i", (stockQty, expected) => {
+    expect(maxLineQuantity(stockQty)).toBe(expected);
   });
 });
