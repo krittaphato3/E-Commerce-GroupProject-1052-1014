@@ -12,10 +12,10 @@ export function isOrderable(item: AvailabilityItem, quantity: number): boolean {
 }
 
 /**
- * CR-01 RED STUB, not the new rule. It keeps the behaviour before CR-01 (a line
- * can be at most 10 and at most the stock) so that the red tests fail on an
- * assertion and not on a missing export. Nothing in production code calls it.
+ * BR-01 (CR-01, DEC-58): the maximum quantity of one order line. This is the
+ * formula only (it gives 1 for stock 0); callers decide orderability first.
+ * The reserving UPDATE in orderService repeats it in SQL (TEST-160 compares them).
  */
 export function maxLineQuantity(stockQty: number): number {
-  return Math.min(10, Math.max(0, stockQty));
+  return Math.min(5, Math.max(1, Math.floor(stockQty / 2)));
 }

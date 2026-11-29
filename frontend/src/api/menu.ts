@@ -8,6 +8,8 @@ export interface MenuItem {
   stockQty: number;
   isAvailable: boolean;
   available: boolean;
+  /** Computed by the server (BR-01); 0 for a sold-out or disabled item. */
+  maxOrderQuantity: number;
 }
 
 export interface CreateMenuItemInput {
