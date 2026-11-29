@@ -27,7 +27,16 @@ describe("F-02 Menu API (AC-10, AC-11, AC-12)", () => {
 
     for (const item of response.body.items) {
       expect(Object.keys(item).sort()).toEqual(
-        ["available", "description", "id", "isAvailable", "name", "priceSatang", "stockQty"].sort()
+        [
+          "available",
+          "description",
+          "id",
+          "isAvailable",
+          "maxOrderQuantity",
+          "name",
+          "priceSatang",
+          "stockQty",
+        ].sort()
       );
       expect(Number.isInteger(item.priceSatang)).toBe(true);
       expect(item.priceSatang).toBeGreaterThan(0);
