@@ -32,6 +32,7 @@ const TWO_ITEMS = {
       stockQty: 30,
       isAvailable: true,
       available: true,
+      maxOrderQuantity: 5,
     },
     {
       id: 4,
@@ -41,6 +42,7 @@ const TWO_ITEMS = {
       stockQty: 50,
       isAvailable: true,
       available: true,
+      maxOrderQuantity: 5,
     },
   ],
 };
@@ -126,6 +128,7 @@ describe("F-02 Menu screen (AC-12, AC-13)", () => {
           stockQty: 0,
           isAvailable: true,
           available: false,
+          maxOrderQuantity: 0,
         },
       ],
     });
@@ -183,11 +186,13 @@ describe("F-02 Menu screen (AC-12, AC-13)", () => {
       stockQty: 1,
       isAvailable: true,
       available: true,
+      maxOrderQuantity: 1,
     };
     const mangoSoldOut = {
       ...mangoInStock,
       stockQty: 0,
       available: false,
+      maxOrderQuantity: 0,
     };
 
     mockedFetchMenu
@@ -248,7 +253,7 @@ describe("F-02 Menu screen (AC-12, AC-13)", () => {
     expect(screen.queryByRole("button", { name: "Place order" })).toBeNull();
   });
 
-  it("Follow-up 5: caps the card stepper, Add button, and cart quantity at item.stockQty when stockQty is below 10", async () => {
+  it("Follow-up 5: caps the card stepper, Add button, and cart quantity at maxOrderQuantity when stock is low (CR-01, AC-155)", async () => {
     mockedFetchMenu.mockResolvedValue({
       items: [
         {
@@ -259,6 +264,7 @@ describe("F-02 Menu screen (AC-12, AC-13)", () => {
           stockQty: 2,
           isAvailable: true,
           available: true,
+          maxOrderQuantity: 1,
         },
       ],
     });
@@ -270,16 +276,18 @@ describe("F-02 Menu screen (AC-12, AC-13)", () => {
       name: "Increase menu quantity for Mango Sticky Rice",
     }) as HTMLButtonElement;
 
-    // Step 1: 1 -> 2
+    // At maxOrderQuantity 1 the card stays at 1 and + is disabled at once
+    expect(within(card).getByText("1")).toBeTruthy();
+    expect(increaseBtn.disabled).toBe(true);
     fireEvent.click(increaseBtn);
-    expect(within(card).getByText("2")).toBeTruthy();
-    // At stockQty 2, + button on card should be disabled
+    expect(within(card).getByText("1")).toBeTruthy();
     expect(increaseBtn.disabled).toBe(true);
 
-    // Add 2 to cart
+    // Add puts 1 in the cart
     fireEvent.click(within(card).getByRole("button", { name: "Add Mango Sticky Rice to cart" }));
 
     const cart = screen.getByRole("region", { name: "Cart" });
+    expect(within(cart).getByText("1")).toBeTruthy();
     const cartIncreaseBtn = within(cart).getByRole("button", {
       name: "Increase quantity in cart for Mango Sticky Rice",
     }) as HTMLButtonElement;
@@ -297,6 +305,7 @@ describe("F-02 Menu screen (AC-12, AC-13)", () => {
           stockQty: 0,
           isAvailable: true,
           available: false,
+          maxOrderQuantity: 0,
         },
       ],
     });
@@ -332,6 +341,7 @@ describe("F-02 Menu screen (AC-12, AC-13)", () => {
           stockQty: 1,
           isAvailable: true,
           available: true,
+          maxOrderQuantity: 1,
         },
       ],
     });
