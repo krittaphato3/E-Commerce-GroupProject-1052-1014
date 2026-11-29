@@ -3,6 +3,8 @@ import { captureEvidence } from "./evidence";
 
 const customerEmail = process.env.E2E_CUSTOMER_EMAIL ?? "customer1@campusbites.test";
 const otherCustomerEmail = process.env.E2E_OTHER_CUSTOMER_EMAIL ?? "customer2@campusbites.test";
+const operatorEmail = process.env.E2E_OPERATOR_EMAIL ?? "operator1@campusbites.test";
+const BUY_OUT_START_STOCK = 30;
 const apiOrigin =
   process.env.E2E_API_ORIGIN ?? `http://localhost:${process.env.E2E_API_PORT ?? "3100"}`;
 
@@ -73,9 +75,10 @@ test("TEST-29: a customer places an order and sees the saved total", async ({ pa
  * failure, nothing is ordered) against the real backend, with no mocking.
  *
  * The journey prepares the sold-out state itself: it picks an orderable item
- * (smallest stock first, so the buy-out needs few calls) plus a second item that
- * stays available, then has `customer2` buy every remaining unit through the
- * API. It therefore does not depend on which spec file Playwright runs before
+ * (smallest stock first) plus a second item that stays available, has the
+ * operator set the first one to stock 30 (CR-01, PR #80 resolution 6, so that
+ * the shrinking chunks are exercised), then has `customer2` buy every remaining
+ * unit through the API. It therefore does not depend on which spec file Playwright runs before
  * it, or on alphabetical file order; `globalSetup` re-seeds the database at the
  * start of every run, so the depletion never accumulates.
  */
@@ -96,6 +99,20 @@ test("AC-21 / AC-30: a stale cart gets 409 ITEM_UNAVAILABLE and keeps both lines
   const keeper = orderable.find((item) => item.id !== lastUnit?.id);
   expect(lastUnit, "the seed must provide an orderable item").toBeDefined();
   expect(keeper, "the seed must provide a second orderable item").toBeDefined();
+
+  const operatorApi = await playwrightRequest.newContext();
+  try {
+    const operatorLogin = await operatorApi.post(`${apiOrigin}/api/auth/login`, {
+      data: { email: operatorEmail, password: process.env.SEED_OPERATOR_PASSWORD as string },
+    });
+    expect(operatorLogin.status()).toBe(200);
+    const restock = await operatorApi.patch(`${apiOrigin}/api/menu-items/${lastUnit!.id}`, {
+      data: { stockQty: BUY_OUT_START_STOCK },
+    });
+    expect(restock.status()).toBe(200);
+  } finally {
+    await operatorApi.dispose();
+  }
 
   // customer1 fills a cart while `lastUnit` still shows at least one unit left.
   await page.goto("/login");
@@ -124,16 +141,20 @@ test("AC-21 / AC-30: a stale cart gets 409 ITEM_UNAVAILABLE and keeps both lines
     });
     expect(loginResponse.status()).toBe(200);
 
-    // BR-01 caps one line at 10 units, so buy out in chunks.
-    let remaining = lastUnit!.stockQty;
+    // CR-01 (DEC-66): one line is at most min(5, max(1, floor(stock / 2))), so
+    // each chunk follows the maximum for the stock that remains.
+    let remaining = BUY_OUT_START_STOCK;
+    const chunks: number[] = [];
     while (remaining > 0) {
-      const quantity = Math.min(10, remaining);
+      const quantity = Math.min(5, Math.max(1, Math.floor(remaining / 2)));
       const response = await otherApi.post(`${apiOrigin}/api/orders`, {
         data: { items: [{ menuItemId: lastUnit!.id, quantity }] },
       });
       expect(response.status()).toBe(201);
       remaining -= quantity;
+      chunks.push(quantity);
     }
+    expect(chunks).toEqual([5, 5, 5, 5, 5, 2, 1, 1, 1]);
   } finally {
     await otherApi.dispose();
   }
