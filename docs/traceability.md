@@ -72,7 +72,7 @@
 | FR-12 | F-08 | 2 | AC-77, AC-78, AC-79, AC-80, AC-81, AC-82, AC-83, AC-84, AC-85, AC-86, AC-87 | TEST-77 to TEST-87 | backend/tests/orders.fulfilment.test.ts::TEST-77, ::TEST-78, ::TEST-79, ::TEST-80; backend/src/services/orderStateMachine.test.ts::TEST-81; backend/tests/orders.fulfilment.test.ts::TEST-82, ::TEST-83, ::TEST-84; backend/tests/orders.journey.test.ts::TEST-85; frontend/src/pages/OperatorOrders.test.tsx::TEST-86; frontend/src/pages/OrderDetail.test.tsx::TEST-86; frontend/e2e/fulfilment.spec.ts::TEST-87 | PASS | fc72fd4 (red); 7571373 (green) |
 | FR-13 | F-07 | 2 | AC-68, AC-69, AC-70, AC-71, AC-72, AC-73, AC-74, AC-75, AC-76 | TEST-68 to TEST-76 | backend/tests/orders.pay.test.ts::TEST-68, ::TEST-69, ::TEST-70, ::TEST-71, ::TEST-72, ::TEST-73, ::TEST-74; backend/src/services/paymentRules.test.ts::TEST-69; backend/src/middleware/paymentSchema.test.ts::TEST-70; frontend/src/pages/OrderDetail.test.tsx::TEST-75; frontend/e2e/payment.spec.ts::TEST-76 | PASS | a221cba (red); c46b3bb (green) |
 | FR-14 | F-09 | 3 | AC-93, AC-94, AC-95, AC-96, AC-97, AC-98, AC-99, AC-100, AC-101, AC-102, AC-103, AC-104 | TEST-93 to TEST-104 | backend/tests/orders.reject.test.ts::TEST-93, ::TEST-94; backend/src/services/orderStateMachine.test.ts::TEST-95; backend/src/middleware/orderRejectSchema.test.ts::TEST-96; backend/tests/orders.reject.test.ts::TEST-97, ::TEST-98, ::TEST-99, ::TEST-100, ::TEST-101; frontend/src/pages/OperatorOrders.test.tsx::TEST-102; frontend/src/pages/OrderDetail.test.tsx::TEST-103; frontend/e2e/reject.spec.ts::TEST-104 | PASS | 70096cd (red); 15ea606 (green) |
-| FR-15 | F-10 | 3 | AC-105, AC-106, AC-107, AC-108, AC-109, AC-110, AC-111, AC-112, AC-113, AC-114, AC-115 | TEST-105 to TEST-115 | | NOT RUN | |
+| FR-15 | F-10 | 3 | AC-105, AC-106, AC-107, AC-108, AC-109, AC-110, AC-111, AC-112, AC-113, AC-114, AC-115 | TEST-105 to TEST-115 | `backend/tests/orders.search.test.ts`, `orderListQuerySchema.test.ts`, `orderRules.test.ts`, `OperatorOrders.test.tsx`, `MyOrders.test.tsx`, `frontend/e2e/search.spec.ts` | PASS | `c3b43ed` (red), `efe7767` (green); `docs/evidence/F-10-red-c3b43ed.txt`, `docs/evidence/F-10-green-efe7767.txt`, `F-10-customer-search.png`, `F-10-operator-search.png` (Issue #88) |
 | FR-16 | F-11 | 3 | AC-116, AC-117, AC-118, AC-119, AC-120, AC-121, AC-122, AC-123 | TEST-116 to TEST-123 | | NOT RUN | |
 | FR-17 | F-12 | 3 | AC-124, AC-125, AC-126, AC-127, AC-128, AC-129, AC-130, AC-131, AC-132, AC-133, AC-134, AC-135 | TEST-124 to TEST-135 | | NOT RUN | |
 
@@ -86,7 +86,7 @@
 | BR-04 | F-03, F-05 | 1 (F-03), 2 (F-05) | AC-17 (S1); AC-50 (S2 catalog edits) | TEST-17; TEST-50 (S2) | backend/tests/orders.create.test.ts::TEST-17; backend/tests/menuItems.test.ts::TEST-50 | PASS | 140c030 (S1 red), 0f3c649 (S1 green); 56fe6f6 (S2 retroactive red), 2639138 (S2 green), 0a339a1 (full green) |
 | BR-05 | F-03, F-06, F-09, F-12 | 1; 2 (F-06); 3 (F-09, F-12) | AC-23, AC-24, AC-46; S2 (F-06): AC-59; S3: AC-94 (F-09); AC-126 (F-12); CR-01: AC-154 | TEST-23, 24, 46; TEST-59 (S2); TEST-94 (S3 F-09); TEST-126 (S3 F-12): NOT RUN; TEST-154 (CR-01) | backend/tests/orders.create.test.ts::TEST-23, ::TEST-24; backend/tests/constraints.test.ts::TEST-46; backend/tests/orders.cancel.test.ts::TEST-59; backend/tests/orders.reject.test.ts::TEST-94; backend/tests/orders.quantityCap.test.ts::TEST-154 | PASS (S1, F-06, F-09 and CR-01) | 140c030 (red), 0f3c649 (green); ae84e79 (F-06 red), 2998b71 (green); 70096cd (F-09 red), 15ea606 (green); e3da047 (CR-01 red), f88014f (CR-01 green) |
 | BR-06 | F-04, F-06, F-08, F-09, F-12 | 1 (F-04); 2 (F-06, F-08); 3 (F-09, F-12) | AC-35 (S1 transitions); S2: AC-60, AC-61, AC-63, AC-77, AC-78, AC-79, AC-81, AC-82, AC-83; S3: AC-95, AC-97, AC-98, AC-99 (F-09); AC-127, AC-128, AC-129, AC-130, AC-131 (F-12) | TEST-35; TEST-60, 61, 63 (S2 F-06); TEST-77–79, 81–83 (S2 F-08); TEST-95, 97, 98, 99 (S3 F-09); TEST-127–131 (S3 F-12): NOT RUN | backend/src/services/orderStateMachine.test.ts::TEST-35; backend/tests/orders.operator.test.ts::TEST-35; backend/src/services/orderStateMachine.test.ts::TEST-60; backend/tests/orders.cancel.test.ts::TEST-61, ::TEST-63; backend/tests/orders.fulfilment.test.ts::TEST-77, ::TEST-78, ::TEST-79; backend/src/services/orderStateMachine.test.ts::TEST-81; backend/tests/orders.fulfilment.test.ts::TEST-82, ::TEST-83; backend/src/services/orderStateMachine.test.ts::TEST-95; backend/tests/orders.reject.test.ts::TEST-97, ::TEST-98, ::TEST-99 | PASS (S1, S2 and F-09) | c04ca45, a614473 (red); 6d1d2f7, c680623, 8fe7793, 37cf31f (S1 green); ae84e79 (F-06 red); 3f1fedf (F-06 green), 2998b71 (full green); fc72fd4 (F-08 red); 7571373 (F-08 green); 70096cd (F-09 red); 15ea606 (F-09 green) |
-| BR-07 | F-03, F-04, R-01, F-06, F-07, F-10 | 1; 2 (F-06, F-07); 3 (F-10) | AC-27, AC-28, AC-39; S2: AC-65 (F-06), AC-74 (F-07); S3: AC-110 (F-10) | TEST-27, 28, 39; TEST-65, 74 (S2); TEST-110 (S3 F-10): NOT RUN | backend/tests/orders.access.test.ts::TEST-27, ::TEST-28; backend/tests/orders.operator.test.ts::TEST-39; backend/tests/orders.pay.test.ts::TEST-74; backend/tests/orders.cancel.test.ts::TEST-65 | PASS (S1 and S2) | 140c030 (red), 0f3c649 (F-03 green), 6d1d2f7 (F-04 green); a221cba (F-07 red), c46b3bb (F-07 green); ae84e79 (F-06 red), 2998b71 (F-06 green) |
+| BR-07 | F-03, F-04, R-01, F-06, F-07, F-10 | 1; 2 (F-06, F-07); 3 (F-10) | AC-27, AC-28, AC-39; S2: AC-65 (F-06), AC-74 (F-07); S3: AC-110 (F-10) | TEST-27, 28, 39; TEST-65, 74 (S2); TEST-110 (S3 F-10): PASS | backend/tests/orders.access.test.ts::TEST-27, ::TEST-28; backend/tests/orders.operator.test.ts::TEST-39; backend/tests/orders.pay.test.ts::TEST-74; backend/tests/orders.cancel.test.ts::TEST-65; backend/tests/orders.search.test.ts::TEST-110 | PASS (S1, S2, S3 F-10) | 140c030 (red), 0f3c649 (F-03 green), 6d1d2f7 (F-04 green); a221cba (F-07 red), c46b3bb (F-07 green); ae84e79 (F-06 red), 2998b71 (F-06 green); c3b43ed (F-10 red), efe7767 (F-10 green) |
 | BR-08 | F-04, R-01, F-05, F-08, F-11, F-12 | 1; 2 (F-05, F-08); 3 (F-11, F-12) | AC-26, AC-37, AC-38, AC-43; S2 (F-08): AC-84; S2 (F-05): AC-55; S3: AC-121 (F-11), AC-132 (F-12) | TEST-26, 37, 38, 43; TEST-84 (S2 F-08); TEST-55 (S2 F-05); TEST-121, 132 (S3): NOT RUN | backend/tests/orders.access.test.ts::TEST-26; backend/tests/orders.operator.test.ts::TEST-37, ::TEST-38; backend/tests/routes.access.test.ts::TEST-43; backend/tests/orders.fulfilment.test.ts::TEST-84; backend/tests/menuItems.test.ts::TEST-55 | PASS (S1 and S2) | 140c030, c04ca45, d7792c8 (red); 0f3c649, 6d1d2f7, 8f42cbd (green); fc72fd4 (F-08 red), 7571373 (F-08 green); 56fe6f6 (F-05 retroactive red), 0a339a1 (F-05 green) |
 | BR-09 | F-08 | 2 | AC-80, AC-86 | TEST-80, 86 | backend/tests/orders.fulfilment.test.ts::TEST-80; frontend/src/pages/OperatorOrders.test.tsx::TEST-86 | PASS | fc72fd4 (red); 7571373 (green) |
 | BR-10 | F-06, F-12 | 2 (F-06); 3 (F-12) | AC-58, AC-59, AC-60, AC-61, AC-62, AC-63; S3 operator path: AC-127, AC-128, AC-129 | TEST-58 to TEST-63; TEST-127, 128, 129 (S3 F-12): NOT RUN | backend/tests/orders.cancel.test.ts::TEST-58, ::TEST-59; backend/src/services/orderStateMachine.test.ts::TEST-60; backend/tests/orders.cancel.test.ts::TEST-61, ::TEST-62, ::TEST-63 | PASS (S2 only) | ae84e79 (red); 3f1fedf (green), 2998b71 (full green) |
@@ -229,7 +229,7 @@ Defined in `docs/sprints/sprint-3/features.md`. TEST-nn verifies AC-nn.
 | AC / TEST | Feature | Requirements | Result |
 |---|---|---|---|
 | 93–104 | F-09 | FR-14, BR-06, BR-12 | PASS |
-| 105–115 | F-10 | FR-15 | NOT RUN |
+| 105–115 | F-10 | FR-15 | PASS |
 | 116–123 | F-11 | FR-16 | NOT RUN |
 | 124–135 | F-12 | FR-17, BR-06, BR-10 | NOT RUN |
 | 136–143 | F-13 | NFR-11 | NOT RUN |
@@ -341,7 +341,7 @@ Every baseline requirement has a feature or responsibility and at least one acce
 | CHG-03 | 2026-11-27, 2026-11-28 | BR-10 / F-06, F-12 | Verification split: customer path in Sprint 2 (AC-58 to AC-63, `PASS`), operator path in Sprint 3 (AC-127 to AC-129, `NOT RUN`). Requirement wording unchanged | Operator cancellation is FR-17, Sprint 3 (DEC-33) | PR #61 and PR #71 approvals |
 | CHG-04 | 2026-11-28 | BR-06 / AC-60, AC-81; TEST-43, 60, 81, 86, 92 | Sprint 3 extends facts pinned by earlier tests, each listed with its new value (Sprint 3 contract §2.1) | New transitions, routes and buttons change those facts (DEC-45) | PR #71 and PR #72 approvals |
 | CHG-05 | 2026-11-28 | F-03, F-04 order detail; FR-14 | Every history entry gains `note` (string or null) | The customer must see the rejection reason (DEC-43) | PR #71 and PR #72 approvals |
-| CHG-06 | 2026-11-28 | FR-07, FR-08 lists | Pagination is to replace the 200-row limit with F-10. **Not implemented** | System SDS already tied pagination to F-10 (DEC-46) | PR #71 approval |
+| CHG-06 | 2026-11-28 | FR-07, FR-08 lists | Pagination replaces the 200-row limit with F-10 (implemented in Issue #88) | System SDS already tied pagination to F-10 (DEC-46) | PR #71 approval |
 
 Rationale, release and re-test status for each change are in `docs/change-register.md`.
 
@@ -456,17 +456,17 @@ Status of AC-01 to AC-160 on 2026-11-29. **Implemented** = the behaviour exists 
 | AC-102 | F-09 | yes | yes | yes | `frontend/src/pages/OperatorOrders.test.tsx::TEST-102` | `15ea606`; re-run `dad286b` |
 | AC-103 | F-09 | yes | yes | yes | `frontend/src/pages/OrderDetail.test.tsx::TEST-103` | `15ea606`; re-run `dad286b` |
 | AC-104 | F-09 | yes | yes | yes | `frontend/e2e/reject.spec.ts::TEST-104` | `15ea606`; re-run `dad286b` |
-| AC-105 | F-10 | no | no | — | TEST-105 planned; NOT RUN | — |
-| AC-106 | F-10 | no | no | — | TEST-106 planned; NOT RUN | — |
-| AC-107 | F-10 | no | no | — | TEST-107 planned; NOT RUN | — |
-| AC-108 | F-10 | no | no | — | TEST-108 planned; NOT RUN | — |
-| AC-109 | F-10 | no | no | — | TEST-109 planned; NOT RUN | — |
-| AC-110 | F-10 | no | no | — | TEST-110 planned; NOT RUN | — |
-| AC-111 | F-10 | no | no | — | TEST-111 planned; NOT RUN | — |
-| AC-112 | F-10 | no | no | — | TEST-112 planned; NOT RUN | — |
-| AC-113 | F-10 | no | no | — | TEST-113 planned; NOT RUN | — |
-| AC-114 | F-10 | no | no | — | TEST-114 planned; NOT RUN | — |
-| AC-115 | F-10 | no | no | — | TEST-115 planned; NOT RUN | — |
+| AC-105 | F-10 | yes | yes | yes | `backend/tests/orders.search.test.ts::TEST-105` | `c3b43ed` (red), `efe7767` (green) |
+| AC-106 | F-10 | yes | yes | yes | `backend/tests/orders.search.test.ts::TEST-106` | `c3b43ed` (red), `efe7767` (green) |
+| AC-107 | F-10 | yes | yes | yes | `backend/src/middleware/orderListQuerySchema.test.ts::TEST-107`; `backend/tests/orders.search.test.ts::TEST-107` | `c3b43ed` (red), `efe7767` (green) |
+| AC-108 | F-10 | yes | yes | yes | `backend/src/services/orderRules.test.ts::TEST-108` | `c3b43ed` (red), `efe7767` (green) |
+| AC-109 | F-10 | yes | yes | yes | `backend/tests/orders.search.test.ts::TEST-109` | `c3b43ed` (red), `efe7767` (green) |
+| AC-110 | F-10 | yes | yes | yes | `backend/tests/orders.search.test.ts::TEST-110` | `c3b43ed` (red), `efe7767` (green) |
+| AC-111 | F-10 | yes | yes | yes | `backend/tests/orders.search.test.ts::TEST-111` | `c3b43ed` (red), `efe7767` (green) |
+| AC-112 | F-10 | yes | yes | yes | `backend/tests/orders.search.test.ts::TEST-112` | `c3b43ed` (red), `efe7767` (green) |
+| AC-113 | F-10 | yes | yes | yes | `frontend/src/pages/OperatorOrders.test.tsx::TEST-113` | `c3b43ed` (red), `efe7767` (green) |
+| AC-114 | F-10 | yes | yes | yes | `frontend/src/pages/MyOrders.test.tsx::TEST-114` | `c3b43ed` (red), `efe7767` (green) |
+| AC-115 | F-10 | yes | yes | yes | `frontend/e2e/search.spec.ts::TEST-115` | `c3b43ed` (red), `efe7767` (green) |
 | AC-116 | F-11 | no | no | — | TEST-116 planned; NOT RUN | — |
 | AC-117 | F-11 | no | no | — | TEST-117 planned; NOT RUN | — |
 | AC-118 | F-11 | no | no | — | TEST-118 planned; NOT RUN | — |
