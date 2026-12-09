@@ -7,6 +7,7 @@ import {
   fetchOperatorOrders,
   acceptOrder,
   rejectOrder,
+  operatorCancelOrder,
   startOrder,
   markOrderReady,
   completeOrder,
@@ -21,6 +22,7 @@ vi.mock("../api/orders", () => ({
   fetchOperatorOrders: vi.fn(),
   acceptOrder: vi.fn(),
   rejectOrder: vi.fn(),
+  operatorCancelOrder: vi.fn(),
   startOrder: vi.fn(),
   markOrderReady: vi.fn(),
   completeOrder: vi.fn(),
@@ -29,6 +31,7 @@ vi.mock("../api/orders", () => ({
 const mockedFetchOperatorOrders = vi.mocked(fetchOperatorOrders);
 const mockedAcceptOrder = vi.mocked(acceptOrder);
 const mockedRejectOrder = vi.mocked(rejectOrder);
+const mockedOperatorCancelOrder = vi.mocked(operatorCancelOrder);
 const mockedStartOrder = vi.mocked(startOrder);
 const mockedMarkOrderReady = vi.mocked(markOrderReady);
 const mockedCompleteOrder = vi.mocked(completeOrder);
@@ -270,7 +273,9 @@ describe("OperatorOrders fulfilment actions (AC-86)", () => {
 
   function expectedActions(order: OperatorOrderSummary): string[] {
     if (order.status === "PENDING") return ["Accept", "Reject"];
-    if (order.status === "ACCEPTED") return order.paymentStatus === "PAID" ? ["Start preparing"] : [];
+    if (order.status === "ACCEPTED") {
+      return order.paymentStatus === "PAID" ? ["Start preparing", "Cancel order"] : ["Cancel order"];
+    }
     if (order.status === "PREPARING") return ["Mark ready"];
     if (order.status === "READY") return ["Complete"];
     return [];
@@ -669,6 +674,213 @@ describe("OperatorOrders rejection (AC-102)", () => {
     expect(await within(screen.getByRole("dialog")).findByText(message)).toBeTruthy();
     expect(reasonField().value).toBe(REASON);
     expect(dialogButton("Reject order").disabled).toBe(false);
+    expect(mockedFetchOperatorOrders).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("OperatorOrders operator cancellation (AC-134)", () => {
+  const STATUSES: OrderStatus[] = [
+    "PENDING",
+    "ACCEPTED",
+    "REJECTED",
+    "CANCELLED",
+    "PREPARING",
+    "READY",
+    "COMPLETED",
+  ];
+  const UNPAID_PROMPT = "Cancel this order?";
+  const PAID_PROMPT = "Cancel this order and refund the payment (simulated)?";
+  const CONFLICT_MESSAGE = "This order can no longer be cancelled.";
+  const GENERIC_MESSAGE = "Could not cancel this order. Please try again.";
+
+  const summary = (id: number, status: OrderStatus, paymentStatus: PaymentStatus): OperatorOrderSummary => ({
+    ...SAMPLE_ORDERS[0],
+    id,
+    orderNumber: `CB-${String(id).padStart(6, "0")}`,
+    status,
+    paymentStatus,
+  });
+
+  const cancelledDetail = (order: OperatorOrderSummary): Order => ({
+    ...order,
+    status: "CANCELLED",
+    paymentStatus: order.paymentStatus === "PAID" ? "REFUNDED" : order.paymentStatus,
+    pickupNote: null,
+    items: [],
+    history: [],
+    updatedAt: "2026-11-28T06:00:00.000Z",
+  });
+
+  async function rowOf(orderNumber: string) {
+    return (await screen.findByText(orderNumber)).closest("tr")!;
+  }
+
+  function clickFilter(name: string) {
+    fireEvent.click(within(screen.getByRole("group", { name: "Status filter" })).getByRole("button", { name }));
+  }
+
+  const buttonNames = (row: HTMLElement) =>
+    within(row).queryAllByRole("button").map((button) => button.textContent);
+
+  async function openConfirmation(orderNumber = "CB-000001") {
+    const row = await rowOf(orderNumber);
+    fireEvent.click(within(row).getByRole("button", { name: "Cancel order" }));
+    return row;
+  }
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("TEST-134: Cancel order appears only on ACCEPTED rows, paid or unpaid", async () => {
+    const rows = STATUSES.flatMap((status, index) => [
+      summary(index * 2 + 1, status, "UNPAID"),
+      summary(index * 2 + 2, status, "PAID"),
+    ]);
+    mockedFetchOperatorOrders.mockResolvedValue({ orders: rows });
+    renderOperatorOrders();
+    await screen.findByText("CB-000001");
+
+    for (const order of rows) {
+      const label = `${order.status} ${order.paymentStatus}`;
+      const row = await rowOf(order.orderNumber);
+      expect(within(row).queryByRole("button", { name: "Cancel order" }) !== null, label).toBe(
+        order.status === "ACCEPTED"
+      );
+    }
+    expect(screen.queryByText(UNPAID_PROMPT)).toBeNull();
+    expect(screen.queryByText(PAID_PROMPT)).toBeNull();
+  });
+
+  it.each([
+    ["unpaid", "UNPAID", UNPAID_PROMPT],
+    ["paid", "PAID", PAID_PROMPT],
+  ] as const)("TEST-134: a %s order asks with the matching text and sends nothing until confirmed", async (_label, paymentStatus, prompt) => {
+    mockedFetchOperatorOrders.mockResolvedValue({ orders: [summary(1, "ACCEPTED", paymentStatus)] });
+    renderOperatorOrders();
+    clickFilter("Accepted");
+
+    const row = await openConfirmation();
+
+    expect(within(row).getByText(prompt)).toBeTruthy();
+    expect(within(row).getByRole("button", { name: "Yes, cancel" })).toBeTruthy();
+    expect(within(row).getByRole("button", { name: "Keep order" })).toBeTruthy();
+    expect(mockedOperatorCancelOrder).not.toHaveBeenCalled();
+  });
+
+  it("TEST-134: Keep order closes the confirmation and sends nothing", async () => {
+    mockedFetchOperatorOrders.mockResolvedValue({ orders: [summary(1, "ACCEPTED", "PAID")] });
+    renderOperatorOrders();
+    clickFilter("Accepted");
+    const row = await openConfirmation();
+
+    fireEvent.click(within(row).getByRole("button", { name: "Keep order" }));
+
+    expect(within(row).queryByText(PAID_PROMPT)).toBeNull();
+    expect(buttonNames(row)).toEqual(["Start preparing", "Cancel order"]);
+    expect(mockedOperatorCancelOrder).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["paid", "PAID", "Refunded"],
+    ["unpaid", "UNPAID", "Unpaid"],
+  ] as const)("TEST-134: confirming a %s order shows Cancelling…, then the Cancelled and payment badges with no action", async (_label, paymentStatus, paymentText) => {
+    const order = summary(1, "ACCEPTED", paymentStatus);
+    const other = summary(2, "ACCEPTED", paymentStatus);
+    mockedFetchOperatorOrders.mockResolvedValue({ orders: [order, other] });
+    let resolveCancel!: (value: { order: Order }) => void;
+    mockedOperatorCancelOrder.mockReturnValue(
+      new Promise((resolve) => {
+        resolveCancel = resolve;
+      })
+    );
+    renderOperatorOrders();
+    await screen.findByText(order.orderNumber);
+    clickFilter("All");
+    const row = await openConfirmation();
+    const fetchesBefore = mockedFetchOperatorOrders.mock.calls.length;
+
+    fireEvent.click(within(row).getByRole("button", { name: "Yes, cancel" }));
+
+    expect(mockedOperatorCancelOrder).toHaveBeenCalledTimes(1);
+    expect(mockedOperatorCancelOrder).toHaveBeenCalledWith(1);
+    expect((within(row).getByRole("button", { name: "Cancelling…" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((within(row).getByRole("button", { name: "Keep order" }) as HTMLButtonElement).disabled).toBe(true);
+    if (paymentStatus === "PAID") {
+      expect((within(row).getByRole("button", { name: "Start preparing" }) as HTMLButtonElement).disabled).toBe(true);
+    }
+    // Only this row is pending.
+    const otherRow = await rowOf(other.orderNumber);
+    expect((within(otherRow).getByRole("button", { name: "Cancel order" }) as HTMLButtonElement).disabled).toBe(false);
+
+    resolveCancel({ order: cancelledDetail(order) });
+
+    expect(await within(row).findByText("Cancelled", { exact: true })).toBeTruthy();
+    expect(within(row).getByText(paymentText, { exact: true }).className).toContain("badge");
+    expect(within(row).queryAllByRole("button")).toHaveLength(0);
+    expect(within(row).queryByText("Awaiting payment")).toBeNull();
+    // The All filter still matches, so the row updates without a reload.
+    expect(mockedFetchOperatorOrders).toHaveBeenCalledTimes(fetchesBefore);
+  });
+
+  it("TEST-134: under the Accepted filter a successful cancel reloads the list", async () => {
+    const order = summary(1, "ACCEPTED", "PAID");
+    mockedFetchOperatorOrders.mockImplementation(async (status) => ({
+      orders: status === "ACCEPTED" && mockedOperatorCancelOrder.mock.calls.length > 0 ? [] : [order],
+    }));
+    mockedOperatorCancelOrder.mockResolvedValue({ order: cancelledDetail(order) });
+    renderOperatorOrders();
+    await screen.findByText(order.orderNumber);
+    clickFilter("Accepted");
+    const row = await openConfirmation();
+
+    fireEvent.click(within(row).getByRole("button", { name: "Yes, cancel" }));
+
+    expect(await screen.findByText("No orders to show.")).toBeTruthy();
+    expect(mockedFetchOperatorOrders).toHaveBeenLastCalledWith("ACCEPTED");
+    // Initial Pending load, the filter change and the reload.
+    expect(mockedFetchOperatorOrders).toHaveBeenCalledTimes(3);
+  });
+
+  it("TEST-134: a 409 shows the alert and reloads the list", async () => {
+    const order = summary(1, "ACCEPTED", "PAID");
+    mockedFetchOperatorOrders.mockResolvedValue({ orders: [order] });
+    mockedOperatorCancelOrder.mockRejectedValue(
+      new ApiRequestError(409, "INVALID_TRANSITION", "Cannot transition order from PREPARING to CANCELLED", {
+        from: "PREPARING",
+        to: "CANCELLED",
+      })
+    );
+    renderOperatorOrders();
+    const row = await openConfirmation();
+
+    fireEvent.click(within(row).getByRole("button", { name: "Yes, cancel" }));
+
+    expect((await screen.findByRole("alert")).textContent).toBe(CONFLICT_MESSAGE);
+    await screen.findByText(order.orderNumber);
+    expect(mockedFetchOperatorOrders).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ["a 403", new ApiRequestError(403, "FORBIDDEN", "You do not have permission."), "You do not have permission."],
+    ["a 500", new ApiRequestError(500, "INTERNAL_ERROR", "Something went wrong."), GENERIC_MESSAGE],
+    ["a network error", new Error("Network failed"), GENERIC_MESSAGE],
+  ])("TEST-134: %s shows the matching alert and keeps the Cancel order button", async (_label, error, message) => {
+    const order = summary(1, "ACCEPTED", "PAID");
+    mockedFetchOperatorOrders.mockResolvedValue({ orders: [order] });
+    mockedOperatorCancelOrder.mockRejectedValue(error);
+    renderOperatorOrders();
+    const row = await openConfirmation();
+
+    fireEvent.click(within(row).getByRole("button", { name: "Yes, cancel" }));
+
+    expect((await screen.findByRole("alert")).textContent).toBe(message);
+    const button = within(row).getByRole("button", { name: "Cancel order" }) as HTMLButtonElement;
+    expect(button.disabled).toBe(false);
     expect(mockedFetchOperatorOrders).toHaveBeenCalledTimes(1);
   });
 });
