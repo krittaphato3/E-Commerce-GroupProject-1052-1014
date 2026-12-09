@@ -3,8 +3,8 @@
 | Item | Value |
 |---|---|
 | Document | `docs/change-register.md` |
-| Version | 1.6 |
-| Date | 2026-11-29 |
+| Version | 1.7 |
+| Date | 2026-12-09 |
 | Related | `docs/traceability.md` (§6 approved changes), `docs/srs.md`, `docs/sprints/sprint-3/features.md`, `docs/sprints/sprint-3/release-readiness.md` |
 
 ### Revision history
@@ -17,6 +17,7 @@
 | 1.4 | 2026-11-28 | CHG-07: the contract revision is committed on `docs/CR-01-contract` (Issue #77), with final criteria AC-148 to AC-160 and decisions DEC-58 to DEC-66. Status unchanged: proposed, team approval pending. Teammate review not yet done; nothing implemented | CR-01 contract revision |
 | 1.5 | 2026-11-29 | CHG-07: team approval (2026-11-28) and the contract review and merge in PR #80 (`ed33ac0`) recorded. Status: approved, implementation in progress (#78) | Bring the register in line with the GitHub record |
 | 1.6 | 2026-11-29 | CHG-07: released in `sprint-3-rc2` at `73dd8fe` (PR #83), deployed as `toktickit-00014-vlm`, post-deployment checks PASS | CR-01 release (Issue #78) |
+| 1.7 | 2026-12-09 | DEF-01: reconciled Cloud SQL demo account password hashes with Secret Manager and confirmed `HTTP 200` login for `operator1`, `operator2`, `customer1` and `customer2`; updated `deployment.md` §10 and `ci-docker.yml` (DEC-57) | Defect closure (Issue #87) |
 
 Only items with evidence in this repository, its Issues or its pull requests are listed. Findings from Lab 6 or Lab 7 that are not recorded there are not included.
 
@@ -31,7 +32,7 @@ Only items with evidence in this repository, its Issues or its pull requests are
 | #49 ([issue](https://github.com/krittaphato3/E-Commerce-GroupProject-1052-1014/issues/49), closed) | Partner UAT team feedback and TA traceability requirement (as stated in the issue) | R-03 / Lab 5 R-08, System SDS §7.2 | Show the running commit in `GET /api/health` and in the UI footer | **resolved** | Same as FND-02: PR #51, released by PR #52 (`b1422f4`); in `sprint-2-v2.0` | `backend/tests/health.test.ts` passes at `dad286b` (`RC-pre-release-dad286b.txt`). On the deployed release, `GET /api/health` returned `2f6cc46` throughout CHECK-01 (`docs/evidence/CHECK-01-2f6cc46.txt`) |
 | CHG-01 | F-04 implementation review (DEC-23, Option A) | FR-09 / AC-42 / TEST-42 | Wrong-role navigation shows an in-place 403 alert instead of redirecting | **resolved** | `984ddb9`; in `sprint-1-v1.0` | TEST-42 PASS at `dad286b` |
 | CHG-02 | Team product naming (DEC-25) | Cross-cutting display brand | Rename user-facing brand and document titles to Omazon; keep technical identifiers | **resolved** | `e78ea16` (red) and the following brand commit; in `sprint-1-v1.0` | `frontend/src/App.test.tsx` and TEST-09 pass at `dad286b` |
-| DEF-01 | Found during CHECK-01, 2026-11-28. The 401 logins were run by the team from a local terminal, outside the scripted check (`docs/evidence/CHECK-01-2f6cc46.txt`, Finding) | Demo accounts on the deployed system; `docs/labs/lab-05/deployment.md` §10 | Login with the current Secret Manager values returned `401 INVALID_CREDENTIALS` for `operator1`, `customer1` and `customer2`. The seed is create-only, so the stored hashes do not match the current secret values; **the cause is unconfirmed**. Correct the document now; reconcile the passwords later | **remaining**: documented; password reconciliation remains | Documentation only: `deployment.md` §10 wording as proposed in PR [#70](https://github.com/krittaphato3/E-Commerce-GroupProject-1052-1014/pull/70), applied on `docs/deliverable-2` (Issue #60). No password, data or configuration change | NOT RUN. CHECK-01 itself passed using a working `customer1` password supplied by the team through an environment variable |
+| DEF-01 ([#87](https://github.com/krittaphato3/E-Commerce-GroupProject-1052-1014/issues/87)) | Found during CHECK-01, 2026-11-28. The 401 logins were run by the team from a local terminal, outside the scripted check (`docs/evidence/CHECK-01-2f6cc46.txt`, Finding) | Demo accounts on the deployed system; `docs/labs/lab-05/deployment.md` §10 | Login with the current Secret Manager values returned `401 INVALID_CREDENTIALS` for `operator1`, `customer1` and `customer2` (and `operator2` on re-check 2026-12-08); **original cause unconfirmed**. Reconcile Cloud SQL (`toktickit-pg`) password hashes to match `toktickit-admin-password` and `toktickit-demo-password` without recording passwords in the repo | **resolved** | Earlier doc note in PR [#70](https://github.com/krittaphato3/E-Commerce-GroupProject-1052-1014/pull/70) / `docs/deliverable-2` (#60). On 2026-12-09, connected to Cloud SQL (`toktickit-pg`) via `cloud-sql-proxy` and updated `passwordHash` via Prisma `user.updateMany` (`bcryptjs`, 12 rounds) from Secret Manager v1 (existing `Session` rows were not deleted); updated `docs/labs/lab-05/deployment.md` §10 and added `sprint-3-staging` to `.github/workflows/ci-docker.yml` (DEC-57) (Issue #87) | Confirmed `HTTP 200` on `POST /api/auth/login` at `73dd8fe` for `operator1`, `operator2`, `customer1` and `customer2` on 2026-12-09 (`docs/evidence/DEF-01-73dd8fe.txt`, no passwords recorded) |
 
 ## 2. Approved baseline revisions
 

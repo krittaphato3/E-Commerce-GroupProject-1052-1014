@@ -1,0 +1,31 @@
+DEF-01 Demo account password reconciliation and login verification (Issue #87)
+Date (UTC): 2026-12-09
+Deployed commit SHA: 73dd8fe
+Service: toktickit, region asia-southeast1, project cpe334-1014-1052
+URL: https://toktickit-lchsspl3sa-as.a.run.app
+Secrets checked: toktickit-admin-password (version 1, created 2026-11-22), toktickit-demo-password (version 1, created 2026-11-22)
+No passwords, hashes, cookies, or connection strings are recorded in this file.
+
+RESULT: PASS
+
+== Pre-reconciliation reproduction (2026-12-08) ==
+POST /api/auth/login with Secret Manager version 1 values:
+- operator1@campusbites.test -> HTTP 401
+- operator2@campusbites.test -> HTTP 401
+- customer1@campusbites.test -> HTTP 401
+- customer2@campusbites.test -> HTTP 401
+Original cause of the mismatch remains unconfirmed.
+
+== Reconciliation method (2026-12-09) ==
+- Connected to Cloud SQL (cpe334-1014-1052:asia-southeast1:toktickit-pg) via cloud-sql-proxy (v2.14.3).
+- Updated passwordHash via Prisma user.updateMany (bcryptjs, 12 rounds) from Secret Manager:
+  - operator1@campusbites.test (count=1), operator2@campusbites.test (count=1) <- toktickit-admin-password (v1)
+  - customer1@campusbites.test (count=1), customer2@campusbites.test (count=1) <- toktickit-demo-password (v1)
+- Existing Session rows were not deleted in this run.
+
+== Post-reconciliation verification (2026-12-09T11:30:28Z) ==
+GET /api/health -> {"status":"ok","version":"73dd8fe"}
+POST /api/auth/login (operator1@campusbites.test) -> HTTP 200, role=OPERATOR
+POST /api/auth/login (operator2@campusbites.test) -> HTTP 200, role=OPERATOR
+POST /api/auth/login (customer1@campusbites.test) -> HTTP 200, role=CUSTOMER
+POST /api/auth/login (customer2@campusbites.test) -> HTTP 200, role=CUSTOMER
