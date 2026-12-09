@@ -3,8 +3,8 @@
 | Item | Value |
 |---|---|
 | Document | `docs/srs.md` |
-| Version | 1.14 |
-| Date | 2026-11-28 |
+| Version | 1.15 |
+| Date | 2026-12-09 |
 | Course / Theme | CPE 334, Semester 1/2026 — Theme 4: E-Commerce or Ordering System |
 | Student 1 | Krittaphat Panyasomphan (67070501052) |
 | Student 2 | Napat Kasemweerasan (67070501014) |
@@ -28,6 +28,7 @@
 | 1.12 | 2026-11-12 | Both | §6 records the Sprint 1 NFR-05 result with the same wording as the traceability matrix, `PASS (S1 baseline)`, and states that it is a single-host local measurement | The matrix, this document and the submitted PDF must not describe the same result in different terms (PR #20 review round 3) |
 | 1.13 | 2026-11-28 | Both | Deliverable 2 update: new §1.1 implementation status; §7 states which transitions and payment changes are implemented; A-05 restated now that catalog management is released; new §9.2 references DEC-28 to DEC-57 and open questions OQ-01 to OQ-10; new §11 points to the approved baseline revisions CHG-03 to CHG-06. No FR, BR or NFR wording changed | Align the SRS with the product at `dad286b` (Issue #60) |
 | 1.14 | 2026-11-28 | Both | CR-01 (CHG-07): BR-01 and BR-02 text revised for the stock-aware per-line cap, with old and new values in new §11.1; new §9.3 decisions DEC-58 to DEC-66; §1.1 status row. **Proposed: team approval and teammate review pending; not implemented.** No FR or NFR wording changed (FR-05 states no quantity limit) | Lab 7 change request: stop one customer from taking most of a low-stock item (Issues #76, #77) |
+| 1.15 | 2026-12-09 | Both | F-12 implemented: §1.1 status row, the `ACCEPTED` cancel transition and the `PAID` → `REFUNDED` note in §7, and CHG-03 now say implemented and tested | F-12 (Issue #86) |
 
 ---
 
@@ -49,7 +50,8 @@ This section reports status; it changes no requirement. Per-requirement and per-
 | Sprint 1 (F-01 to F-04) | FR-01 to FR-09 | Accepted; released as `sprint-1-v1.0` |
 | Sprint 2 (F-05 to F-08, R-05) | FR-10 to FR-13; NFR-06, NFR-10 | Accepted; released as `sprint-2-v2.0` (`2f6cc46`) |
 | Sprint 3, F-09 | FR-14, BR-12 | Tested on `sprint-3-staging` (`15ea606`, merged at `dad286b`); **not yet released to `main`** |
-| Sprint 3, F-10 to F-12 | FR-15 to FR-17 | Planned; not implemented; tests NOT RUN |
+| Sprint 3, F-10, F-11 | FR-15, FR-16 | Planned; not implemented; tests NOT RUN |
+| Sprint 3, F-12 | FR-17 | Implemented and tested (TEST-124 to TEST-135 pass) |
 | Sprint 3, F-13 | NFR-11 | Planned; not implemented; tests NOT RUN |
 | Sprint 3, R-04 | NFR-05 (deployed re-measurement), NFR-09 (all screens) | Planned. NFR-05 remains `PASS (S1 baseline)`; NFR-09 is incomplete |
 | CR-01 (revision to BR-01 and BR-02) | BR-01, BR-02 | Contract revision proposed (§11.1); **not implemented**. The code on `sprint-3-staging` and on `main` still allows 1 to 10 per line with no stock-aware maximum |
@@ -158,11 +160,11 @@ stateDiagram-v2
 | PREPARING | ready | READY | Operator | none | 2 | Released |
 | READY | complete | COMPLETED | Operator | none | 2 | Released |
 | PENDING | reject | REJECTED | Operator | reason, stock restored | 3 | Tested on staging, not released |
-| ACCEPTED | cancel | CANCELLED | Operator | stock restored; PAID becomes REFUNDED | 3 | Planned (F-12) |
+| ACCEPTED | cancel | CANCELLED | Operator | stock restored; PAID becomes REFUNDED | 3 | Implemented (F-12) |
 
 Payment status: `UNPAID` → `PAID` (Customer pays an `ACCEPTED` order, Sprint 2) → `REFUNDED` (operator cancels a paid order, Sprint 3). Terminal order statuses: `REJECTED`, `CANCELLED`, `COMPLETED`.
 
-**Current implementation.** `UNPAID` → `PAID` is released: it happens once, only for the owner's `ACCEPTED` order with the exact total, changes no order status and writes no history row (DEC-35). No code path sets `REFUNDED` yet. The diagram above also shows the planned F-12 transition `ACCEPTED` → `CANCELLED`; the current state machine rejects it. A rejection stores its reason on the history entry (DEC-43).
+**Current implementation.** `UNPAID` → `PAID` is released: it happens once, only for the owner's `ACCEPTED` order with the exact total, changes no order status and writes no history row (DEC-35). `PAID` → `REFUNDED` is released with F-12: an Operator cancel of an `ACCEPTED` order sets `CANCELLED` and, for a `PAID` order, `REFUNDED` in one atomic statement (DEC-51). The `ACCEPTED` → `CANCELLED` transition is allowed for an Operator only. A rejection stores its reason on the history entry (DEC-43).
 
 ## 8. Assumptions
 
@@ -266,7 +268,7 @@ Apart from BR-01 and BR-02, which carry the proposed CR-01 revision (§11.1), th
 
 | ID | Summary |
 |---|---|
-| CHG-03 | BR-10 is verified in two parts: customer path (Sprint 2, tested) and operator path (Sprint 3 F-12, planned) |
+| CHG-03 | BR-10 is verified in two parts: customer path (Sprint 2, tested) and operator path (Sprint 3 F-12, tested) |
 | CHG-04 | Sprint 3 extends transition and route facts pinned by earlier tests, each change listed by name |
 | CHG-05 | Order detail history entries carry `note` (the rejection reason) |
 | CHG-06 | The 200-row list limit is to be replaced by pagination with F-10 (not implemented) |

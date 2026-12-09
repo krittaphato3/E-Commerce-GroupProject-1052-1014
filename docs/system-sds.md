@@ -3,8 +3,8 @@
 | Item | Value |
 |---|---|
 | Document | `docs/system-sds.md` |
-| Version | 1.12 |
-| Date | 2026-11-28 |
+| Version | 1.13 |
+| Date | 2026-12-09 |
 | Related | `docs/srs.md`, `docs/features.md`, `docs/sprints/sprint-1/features.md`, `docs/sprints/sprint-2/features.md`, `docs/sprints/sprint-3/features.md`, `docs/sprints/plan.md`, `docs/change-register.md` |
 
 ### Revision history
@@ -23,6 +23,7 @@
 | 1.10 | 2026-11-28 | `POST /api/orders/:id/reject` and the "Reject order" permission row are marked implemented; the other Sprint 3 rows stay planned | F-09 (Issue #59) |
 | 1.11 | 2026-11-28 | Brought up to date with the code at `dad286b`: F-05 endpoints and permission row marked implemented; `/api/ready` added; data model notes, all CHECK constraints, indexes and the create-only seed; new §2.4 state machines; error handling, route registry (§4.1) and screen table; §7.1 variables; §7.2 replaces the planned deployment with the actual architecture and workflows; §7.3 and §8 describe the real layout, coverage gate and Git flow; §1.3 states where services use Prisma directly | Deliverable 2 update, checked against `backend/src`, `backend/prisma`, `.github/workflows` and `deploy/` (Issue #60) |
 | 1.12 | 2026-11-28 | New §9: CR-01 stock-aware per-line cap (old and new rule, reservation design, menu field, error code, database constraint), **proposed, not implemented**. Pointers added in §1.4, §3.2 and §4. Correction in §1.4: the BR-05 row said conditional `updateMany`; the code reserves stock with a raw conditional `UPDATE … RETURNING` (as §1.3 already says) | CR-01 contract revision (Issue #77) |
+| 1.13 | 2026-12-09 | `POST /api/orders/:id/operator-cancel`, the `ACCEPTED` → `CANCELLED` transition, the `PAID` → `REFUNDED` payment change and the BR-10 operator path are marked implemented | F-12 (Issue #86) |
 
 ---
 
@@ -80,7 +81,7 @@ The browser and API communicate only through JSON over HTTP. In development Vite
 | BR-14 order number | Yes (format from id) | — | |
 | BR-15 history | Yes, same transaction | — | Payment changes no order status and writes no history row (DEC-35) |
 | BR-09 paid before preparing | Yes (`start`) | Conditional update also requires `paymentStatus = PAID` | |
-| BR-10 customer cancel | Yes (ownership, state machine) | Conditional update on `PENDING` | Stock restored once. Operator path planned (F-12) |
+| BR-10 customer cancel | Yes (ownership, state machine) | Conditional update on `PENDING` | Stock restored once. Operator path implemented (F-12) |
 | BR-11 payment | Yes (`assertPaymentAllowed`) | Conditional update on `ACCEPTED`, `UNPAID` and exact total | State is checked before amount (DEC-36) |
 | BR-12 rejection reason | zod: trimmed, 5 to 200 characters | `OrderStatusHistory.note` has no length constraint | Stock restored in the same transaction |
 | BR-13 catalog values | zod on `/api/menu-items` (upper bounds also, DEC-29) | CHECK `priceSatang > 0`, `stockQty >= 0` | |
@@ -195,9 +196,9 @@ Order status (`backend/src/services/orderStateMachine.ts`). Every pair not liste
 | `ACCEPTED` | `PREPARING` | `…/start` | Operator | Requires `PAID`; history | Released |
 | `PREPARING` | `READY` | `…/ready` | Operator | History | Released |
 | `READY` | `COMPLETED` | `…/complete` | Operator | History | Released |
-| `ACCEPTED` | `CANCELLED` | `…/operator-cancel` | Operator | Stock restored; `PAID` → `REFUNDED` | **Planned (F-12)**; rejected today |
+| `ACCEPTED` | `CANCELLED` | `…/operator-cancel` | Operator | Stock restored; `PAID` → `REFUNDED` | Implemented (F-12) |
 
-Payment status: `UNPAID` → `PAID` through `…/pay` (owner, `ACCEPTED`, exact amount, once; released). `PAID` → `REFUNDED` is **planned** with F-12; no code writes `REFUNDED` today.
+Payment status: `UNPAID` → `PAID` through `…/pay` (owner, `ACCEPTED`, exact amount, once; released). `PAID` → `REFUNDED` is implemented with F-12: one atomic statement in the operator cancel sets it together with `CANCELLED`.
 
 
 ## 3. UI conventions
@@ -283,7 +284,7 @@ Checked against `backend/src/routes/` at `dad286b`: 5 public and 14 protected ro
 | `POST /api/orders/:id/reject` | Operator | F-09 | 3 | Implemented, on staging |
 | `GET /api/orders/mine`, `GET /api/orders` with filter, search and pagination parameters (change) | Customer (own), Operator | F-10 | 3 | **Planned** |
 | `GET /api/reports/sales` | Operator | F-11 | 3 | **Planned** |
-| `POST /api/orders/:id/operator-cancel` | Operator | F-12 | 3 | **Planned** |
+| `POST /api/orders/:id/operator-cancel` | Operator | F-12 | 3 | Implemented |
 | `POST /api/auth/login` answers 429 when throttled (change) | Anonymous | F-13 | 3 | **Planned** |
 
 ### 4.1 Route registry
