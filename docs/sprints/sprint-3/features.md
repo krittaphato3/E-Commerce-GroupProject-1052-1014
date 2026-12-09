@@ -678,14 +678,15 @@ In addition to the Product Definition of Done:
 | Requirements | NFR-11 |
 | Sprint | 3 |
 | Depends on | F-01 |
-| Contract version | 1.0 (2026-11-28) |
-| Status | planned |
-| Issue / branch | issue to be opened / `feature/F-13-login-throttling` |
+| Contract version | 1.1 (2026-12-09) |
+| Status | tested |
+| Issue / branch | #89 / `feature/F-13-login-throttling` |
 
 ### Revision history
 | Version | Date | Change | Reason |
 |---|---|---|---|
 | 1.0 | 2026-11-28 | Initial contract, status planned | Before implementation |
+| 1.1 | 2026-12-09 | Status tested. No AC, STS or decision text changed | TEST-136 to TEST-143 implemented and passing: red at `f7810e2` (TEST-139 and TEST-143 have no red run), green at `e3edaf9`; evidence in `docs/evidence/F-13-red-f7810e2.txt` and `F-13-green-e3edaf9.txt` (Issue #89) |
 
 ### 1. Feature design
 
