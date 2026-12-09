@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import { AppError } from "../middleware/error.js";
+import { parseOrderListQuery } from "../middleware/orderListQuerySchema.js";
 import {
-  parseOrderStatusQuery,
   parsePositiveIntegerParam,
   type OrderCreateBody,
   type OrderPaymentBody,
@@ -15,17 +15,22 @@ export async function createOrder(req: Request, res: Response): Promise<void> {
   res.status(201).location(`/api/orders/${order.id}`).json({ order });
 }
 
-/** GET /api/orders — Operator only (FR-08, AC-32, AC-33). */
+/** GET /api/orders — Operator only (FR-08, FR-15, AC-32, AC-33, AC-105..112). */
 export async function listOrders(req: Request, res: Response): Promise<void> {
-  const status = parseOrderStatusQuery(req.query.status);
-  const orders = await orderService.listForOperator(status);
-  res.status(200).json({ orders });
+  const query = parseOrderListQuery(req.query as Record<string, unknown>, {
+    allowCustomerName: true,
+  });
+  const result = await orderService.listForOperator(query);
+  res.status(200).json(result);
 }
 
-/** GET /api/orders/mine — the caller's own orders (FR-07, AC-28). */
+/** GET /api/orders/mine — the caller's own orders (FR-07, FR-15, AC-28, AC-105..112). */
 export async function listMyOrders(req: Request, res: Response): Promise<void> {
-  const orders = await orderService.listMine(req.user!.id);
-  res.status(200).json({ orders });
+  const query = parseOrderListQuery(req.query as Record<string, unknown>, {
+    allowCustomerName: false,
+  });
+  const result = await orderService.listMine(req.user!.id, query);
+  res.status(200).json(result);
 }
 
 /** GET /api/orders/:id — owner Customer or any Operator (FR-06, AC-27). */

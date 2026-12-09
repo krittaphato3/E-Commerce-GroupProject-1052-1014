@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   acceptOrder,
   completeOrder,
@@ -10,6 +10,7 @@ import {
   startOrder,
   type Order,
   type OperatorOrderSummary,
+  type OrderListFilterQuery,
   type OrderStatus,
 } from "../api/orders";
 import { ApiRequestError } from "../api/client";
@@ -68,14 +69,51 @@ function rejectErrorMessage(err: unknown): string {
   return err.message;
 }
 
+function parsePageParam(raw: string | null): number {
+  if (!raw || !/^\d+$/.test(raw)) return 1;
+  const parsed = Number(raw);
+  return Number.isSafeInteger(parsed) && parsed >= 1 ? parsed : 1;
+}
+
+function formatQueryError(err: unknown, fallback: string): string {
+  if (err instanceof ApiRequestError && err.status === 400) {
+    if (Array.isArray(err.details) && err.details.length > 0) {
+      const messages = (err.details as Array<{ message?: string }>)
+        .map((d) => d.message)
+        .filter((m): m is string => Boolean(m));
+      if (messages.length > 0) return messages.join("; ");
+    }
+    return err.message;
+  }
+  return fallback;
+}
+
 const CANCEL_PROMPT_UNPAID = "Cancel this order?";
 const CANCEL_PROMPT_PAID = "Cancel this order and refund the payment (simulated)?";
 
 export function OperatorOrders() {
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const rawStatus = searchParams.get("status");
+  const statusFilter: OrderStatus | "" =
+    rawStatus === "ALL" ? "" : ((rawStatus as OrderStatus | null) ?? "PENDING");
+  const appliedFrom = searchParams.get("from") ?? "";
+  const appliedTo = searchParams.get("to") ?? "";
+  const appliedOrderNumber = searchParams.get("orderNumber") ?? "";
+  const appliedCustomerName = searchParams.get("customerName") ?? "";
+  const appliedPage = parsePageParam(searchParams.get("page"));
+
+  const [draftFrom, setDraftFrom] = useState(appliedFrom);
+  const [draftTo, setDraftTo] = useState(appliedTo);
+  const [draftOrderNumber, setDraftOrderNumber] = useState(appliedOrderNumber);
+  const [draftCustomerName, setDraftCustomerName] = useState(appliedCustomerName);
+
   const [orders, setOrders] = useState<OperatorOrderSummary[]>([]);
-  const [statusFilter, setStatusFilter] = useState<OrderStatus | "">("PENDING");
+  const [total, setTotal] = useState(0);
+  const [pageSize, setPageSize] = useState(20);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [isValidationError, setIsValidationError] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [acceptingId, setAcceptingId] = useState<number | null>(null);
   const [updatingIds, setUpdatingIds] = useState<ReadonlySet<number>>(new Set());
@@ -92,18 +130,56 @@ export function OperatorOrders() {
   const ordersRef = useRef(orders);
   ordersRef.current = orders;
 
+  const hasSearchFilters = Boolean(
+    appliedFrom || appliedTo || appliedOrderNumber || appliedCustomerName
+  );
+
+  useEffect(() => {
+    setDraftFrom(appliedFrom);
+    setDraftTo(appliedTo);
+    setDraftOrderNumber(appliedOrderNumber);
+    setDraftCustomerName(appliedCustomerName);
+  }, [appliedFrom, appliedTo, appliedOrderNumber, appliedCustomerName]);
+
   useEffect(() => {
     let cancelled = false;
 
     setLoading(true);
     setLoadError(null);
+    setIsValidationError(false);
 
-    fetchOperatorOrders(statusFilter === "" ? undefined : statusFilter)
+    const extraQuery: Omit<OrderListFilterQuery, "status"> = {};
+    if (appliedFrom) extraQuery.from = appliedFrom;
+    if (appliedTo) extraQuery.to = appliedTo;
+    if (appliedOrderNumber) extraQuery.orderNumber = appliedOrderNumber;
+    if (appliedCustomerName) extraQuery.customerName = appliedCustomerName;
+    if (appliedPage > 1) extraQuery.page = appliedPage;
+    const hasExtra = Object.keys(extraQuery).length > 0;
+    const statusArg = statusFilter === "" ? undefined : statusFilter;
+
+    (hasExtra ? fetchOperatorOrders(statusArg, extraQuery) : fetchOperatorOrders(statusArg))
       .then((result) => {
-        if (!cancelled) setOrders(result.orders);
+        if (cancelled) return;
+        const nextTotal = result.total ?? result.orders.length;
+        const nextPageSize = result.pageSize ?? 20;
+        const totalPages = Math.max(1, Math.ceil(nextTotal / nextPageSize));
+
+        if (appliedPage > totalPages && nextTotal > 0) {
+          const next = new URLSearchParams(searchParams);
+          if (totalPages <= 1) next.delete("page");
+          else next.set("page", String(totalPages));
+          setSearchParams(next, { replace: true });
+          return;
+        }
+
+        setOrders(result.orders);
+        setTotal(nextTotal);
+        setPageSize(nextPageSize);
       })
-      .catch(() => {
-        if (!cancelled) setLoadError("Could not load incoming orders. Please try again.");
+      .catch((err) => {
+        if (cancelled) return;
+        setIsValidationError(err instanceof ApiRequestError && err.status === 400);
+        setLoadError(formatQueryError(err, "Could not load incoming orders. Please try again."));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -112,7 +188,51 @@ export function OperatorOrders() {
     return () => {
       cancelled = true;
     };
-  }, [statusFilter, reloadKey]);
+  }, [statusFilter, appliedFrom, appliedTo, appliedOrderNumber, appliedCustomerName, appliedPage, reloadKey]);
+
+  function setStatusFilter(nextStatus: OrderStatus | "") {
+    const next = new URLSearchParams(searchParams);
+    if (nextStatus === "PENDING") next.delete("status");
+    else if (nextStatus === "") next.set("status", "ALL");
+    else next.set("status", nextStatus);
+    next.delete("page");
+    setSearchParams(next);
+  }
+
+  function handleSearch(event: FormEvent) {
+    event.preventDefault();
+    const next = new URLSearchParams();
+    if (statusFilter === "") next.set("status", "ALL");
+    else if (statusFilter !== "PENDING") next.set("status", statusFilter);
+    if (draftFrom.trim()) next.set("from", draftFrom.trim());
+    if (draftTo.trim()) next.set("to", draftTo.trim());
+    if (draftOrderNumber.trim()) next.set("orderNumber", draftOrderNumber.trim());
+    if (draftCustomerName.trim()) next.set("customerName", draftCustomerName.trim());
+    next.set("page", "1");
+    setSearchParams(next);
+    setReloadKey((k) => k + 1);
+  }
+
+  function handleClear() {
+    setDraftFrom("");
+    setDraftTo("");
+    setDraftOrderNumber("");
+    setDraftCustomerName("");
+    const next = new URLSearchParams();
+    if (statusFilter === "") next.set("status", "ALL");
+    else if (statusFilter !== "PENDING") next.set("status", statusFilter);
+    setSearchParams(next);
+    setReloadKey((k) => k + 1);
+  }
+
+  function goToPage(nextPage: number) {
+    const next = new URLSearchParams(searchParams);
+    if (nextPage <= 1) next.delete("page");
+    else next.set("page", String(nextPage));
+    setSearchParams(next);
+  }
+
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
   async function handleAccept(orderId: number) {
     const filterAtClick = statusFilterRef.current;
@@ -387,6 +507,67 @@ export function OperatorOrders() {
         ))}
       </div>
 
+      <form className="row g-2 align-items-end mb-3" onSubmit={handleSearch}>
+        <div className="col-sm-2">
+          <label htmlFor="op-orders-from" className="form-label small mb-1">
+            From
+          </label>
+          <input
+            id="op-orders-from"
+            type="date"
+            className="form-control form-control-sm"
+            value={draftFrom}
+            onChange={(e) => setDraftFrom(e.target.value)}
+          />
+        </div>
+        <div className="col-sm-2">
+          <label htmlFor="op-orders-to" className="form-label small mb-1">
+            To
+          </label>
+          <input
+            id="op-orders-to"
+            type="date"
+            className="form-control form-control-sm"
+            value={draftTo}
+            onChange={(e) => setDraftTo(e.target.value)}
+          />
+        </div>
+        <div className="col-sm-3">
+          <label htmlFor="op-orders-number" className="form-label small mb-1">
+            Order number
+          </label>
+          <input
+            id="op-orders-number"
+            type="text"
+            className="form-control form-control-sm"
+            placeholder="CB-000012"
+            value={draftOrderNumber}
+            onChange={(e) => setDraftOrderNumber(e.target.value)}
+          />
+        </div>
+        <div className="col-sm-3">
+          <label htmlFor="op-orders-customer" className="form-label small mb-1">
+            Customer name
+          </label>
+          <input
+            id="op-orders-customer"
+            type="text"
+            className="form-control form-control-sm"
+            placeholder="Alice"
+            value={draftCustomerName}
+            onChange={(e) => setDraftCustomerName(e.target.value)}
+          />
+        </div>
+        <div className="col-sm-2 d-flex gap-2">
+          <button type="submit" className="btn btn-primary btn-sm">
+            Search
+          </button>
+          <button type="button" className="btn btn-outline-secondary btn-sm" onClick={handleClear}>
+            Clear
+          </button>
+        </div>
+      </form>
+
       {actionError && (
         <div className="alert alert-warning mb-3" role="alert">
           {actionError}
@@ -395,7 +576,7 @@ export function OperatorOrders() {
 
       {loading ? (
         <p className="text-muted">Loading orders…</p>
-      ) : loadError ? (
+      ) : loadError && !isValidationError ? (
         <div>
           <div className="alert alert-danger" role="alert">
             {loadError}
@@ -408,8 +589,14 @@ export function OperatorOrders() {
             Retry
           </button>
         </div>
+      ) : loadError && isValidationError ? (
+        <div className="alert alert-danger" role="alert">
+          {loadError}
+        </div>
       ) : orders.length === 0 ? (
-        <p className="text-muted">No orders to show.</p>
+        <p className="text-muted">
+          {hasSearchFilters ? "No orders match these filters." : "No orders to show."}
+        </p>
       ) : (
         <table className="table align-middle">
           <thead>
@@ -455,6 +642,30 @@ export function OperatorOrders() {
             ))}
           </tbody>
         </table>
+      )}
+
+      {totalPages > 1 && (
+        <nav aria-label="Pagination" className="d-flex align-items-center gap-2 mt-3">
+          <button
+            type="button"
+            className="btn btn-outline-secondary btn-sm"
+            disabled={appliedPage <= 1}
+            onClick={() => goToPage(appliedPage - 1)}
+          >
+            Previous
+          </button>
+          <span className="small text-muted">
+            Page {appliedPage} of {totalPages}
+          </span>
+          <button
+            type="button"
+            className="btn btn-outline-secondary btn-sm"
+            disabled={appliedPage >= totalPages}
+            onClick={() => goToPage(appliedPage + 1)}
+          >
+            Next
+          </button>
+        </nav>
       )}
 
       {rejectTarget && (

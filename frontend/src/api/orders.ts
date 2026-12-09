@@ -70,15 +70,54 @@ export function fetchOrder(id: number): Promise<{ order: Order }> {
   return apiRequest<{ order: Order }>(`/api/orders/${id}`);
 }
 
-export function fetchMyOrders(): Promise<{ orders: OrderSummary[] }> {
-  return apiRequest<{ orders: OrderSummary[] }>("/api/orders/mine");
+export interface OrderListFilterQuery {
+  status?: OrderStatus;
+  from?: string;
+  to?: string;
+  orderNumber?: string;
+  customerName?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface PaginatedOrdersResponse<T> {
+  orders: T[];
+  page?: number;
+  pageSize?: number;
+  total?: number;
+}
+
+function buildOrderQueryString(query?: OrderListFilterQuery): string {
+  if (!query) return "";
+  const params = new URLSearchParams();
+  if (query.status) params.set("status", query.status);
+  if (query.from) params.set("from", query.from);
+  if (query.to) params.set("to", query.to);
+  if (query.orderNumber) params.set("orderNumber", query.orderNumber);
+  if (query.customerName) params.set("customerName", query.customerName);
+  if (query.page !== undefined && query.page > 1) params.set("page", String(query.page));
+  if (query.pageSize !== undefined) params.set("pageSize", String(query.pageSize));
+  const encoded = params.toString();
+  return encoded ? `?${encoded}` : "";
+}
+
+export function fetchMyOrders(
+  query?: OrderListFilterQuery
+): Promise<PaginatedOrdersResponse<OrderSummary>> {
+  return apiRequest<PaginatedOrdersResponse<OrderSummary>>(
+    `/api/orders/mine${buildOrderQueryString(query)}`
+  );
 }
 
 export function fetchOperatorOrders(
-  status?: OrderStatus
-): Promise<{ orders: OperatorOrderSummary[] }> {
-  const query = status ? `?status=${encodeURIComponent(status)}` : "";
-  return apiRequest<{ orders: OperatorOrderSummary[] }>(`/api/orders${query}`);
+  status?: OrderStatus,
+  query?: Omit<OrderListFilterQuery, "status">
+): Promise<PaginatedOrdersResponse<OperatorOrderSummary>> {
+  const merged: OrderListFilterQuery | undefined =
+    status || query ? { ...query, ...(status ? { status } : {}) } : undefined;
+  return apiRequest<PaginatedOrdersResponse<OperatorOrderSummary>>(
+    `/api/orders${buildOrderQueryString(merged)}`
+  );
 }
 
 export function acceptOrder(id: number): Promise<{ order: Order }> {
