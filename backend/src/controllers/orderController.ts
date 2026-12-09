@@ -67,6 +67,19 @@ export async function cancelOrder(req: Request, res: Response): Promise<void> {
   res.status(200).json({ order });
 }
 
+/** POST /api/orders/:id/operator-cancel — Operator only, no body (FR-17, AC-124..133, DEC-50). */
+export async function operatorCancelOrder(req: Request, res: Response): Promise<void> {
+  const rawId = req.params.id;
+  const orderId = parsePositiveIntegerParam(typeof rawId === "string" ? rawId : undefined);
+
+  if (orderId === null) {
+    throw new AppError(400, "VALIDATION_ERROR", "Order id must be a positive integer");
+  }
+
+  const order = await orderService.operatorCancel(orderId, req.user!.id);
+  res.status(200).json({ order });
+}
+
 /** POST /api/orders/:id/pay — owner Customer only, simulated payment (FR-13, AC-68..74). */
 export async function payOrder(req: Request, res: Response): Promise<void> {
   const rawId = req.params.id;

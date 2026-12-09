@@ -92,6 +92,11 @@ export function rejectOrder(id: number, reason: string): Promise<{ order: Order 
   });
 }
 
+/** Operator cancel of an ACCEPTED order (FR-17, DEC-50): no body and no reason. */
+export function operatorCancelOrder(id: number): Promise<{ order: Order }> {
+  return apiRequest<{ order: Order }>(`/api/orders/${id}/operator-cancel`, { method: "POST" });
+}
+
 export function cancelOrder(id: number): Promise<{ order: Order }> {
   return apiRequest<{ order: Order }>(`/api/orders/${id}/cancel`, { method: "POST" });
 }

@@ -8,6 +8,7 @@ import {
   listMyOrders,
   listOrders,
   markOrderReady,
+  operatorCancelOrder,
   payOrder,
   rejectOrder,
   startOrder,
@@ -46,6 +47,11 @@ ordersRouter.post(
   "/:id/cancel",
   ...guardsFor("POST", "/api/orders/:id/cancel"),
   cancelOrder
+);
+ordersRouter.post(
+  "/:id/operator-cancel",
+  ...guardsFor("POST", "/api/orders/:id/operator-cancel"),
+  operatorCancelOrder
 );
 ordersRouter.post(
   "/:id/pay",
