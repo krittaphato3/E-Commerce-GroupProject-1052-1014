@@ -7,8 +7,8 @@
 | Staging branch | `sprint-3-staging` |
 | Release candidate tag (planned) | `sprint-3-rc1` (Deliverable 2) |
 | Release tag (planned) | `sprint-3-v3.0` (13 Dec 2026) |
-| Version | 1.2 |
-| Date | 2026-11-28 |
+| Version | 1.3 |
+| Date | 2026-12-09 |
 | Related | `docs/srs.md`, `docs/features.md` (whole-product inventory), `docs/traceability.md`, `docs/sprints/plan.md`, `docs/system-sds.md`, `docs/sprints/sprint-2/features.md`, `docs/evidence/nfr05/README.md` |
 
 ## Revision history (contract set)
@@ -17,6 +17,7 @@
 | 1.0 | 2026-11-28 | Initial contracts F-09 to F-13 and cross-cutting R-04 (AC-93 to AC-147, DEC-43 to DEC-57) | Written before implementation (Issue #59) |
 | 1.1 | 2026-11-28 | §2.1 adds a type-only change to the history sample data in `OrderDetail.test.tsx`; F-09 contract 1.1, status in progress. No AC or STS changed | Found while preparing the F-09 tests: the frontend type check includes test files, and history entries gain a required `note` (§7.2) (Issue #59) |
 | 1.2 | 2026-11-28 | F-09 status tested (contract 1.2). Team answers recorded: OQ-06 yes (DEC-49 sales definition confirmed); OQ-07 yes, recorded as a known limitation (§11, "Known limitations": anyone who knows an email can lock it for 15 minutes, and there is no per-IP limit); OQ-08 deferred to R-04, with no load test before 29 Nov; OQ-09 at release; OQ-10 will be set in the Deliverable 2 remaining-work plan (Issue #60). No AC, STS or decision text changed | F-09 green at `15ea606`; the team answered the open questions after the contracts merged (Issue #59) |
+| 1.3 | 2026-12-09 | §2.1 adds one row: the E2E test TEST-87 (`frontend/e2e/fulfilment.spec.ts`) no longer expects an unpaid `ACCEPTED` row to have no buttons; it expects exactly one, `Cancel order`. F-12 contract 1.1. No AC, STS or decision changed | Found while implementing F-12 (Issue #86): the full run failed only on that assertion, because the row now carries the `Cancel order` button that the TEST-86 (operator) row in §2.1 already requires |
 
 Each contract below keeps its own revision history and a **Status** line with exactly one of: planned, in progress, implemented, tested, accepted. Log every change there with a reason; do not rewrite earlier entries.
 
@@ -70,6 +71,7 @@ Some Sprint 1 and Sprint 2 tests pin the exact route list, transition table or r
 | TEST-60 | F-12 | The `ACCEPTED → CANCELLED` case becomes allowed in the state machine. TEST-61 is unchanged and still proves that the **Customer** gets 409 from `ACCEPTED` |
 | TEST-81 | F-12 | Allowed pairs gain `ACCEPTED → CANCELLED`: 6 → 7 allowed, the other 42 rejected |
 | TEST-86 (operator) | F-12 | An `ACCEPTED` row also expects `Cancel order`: `Start preparing`, `Cancel order` when paid; `Cancel order` (with "Awaiting payment") when unpaid |
+| TEST-87 (E2E) | F-12 | In `frontend/e2e/fulfilment.spec.ts` the unpaid `ACCEPTED` row shows "Awaiting payment" and now expects exactly one button, `Cancel order`, in place of the line that expected no button. The assertion becomes stricter, not weaker (DEC-45). Every other assertion in the test is unchanged |
 
 AC-60 and AC-81 (Sprint 2) describe the transitions that existed in Sprint 2. AC-95 and AC-127 extend them (F-12 makes `ACCEPTED → CANCELLED` possible for an Operator only); the Sprint 2 contract is not rewritten.
 
@@ -541,7 +543,7 @@ In addition to the Product Definition of Done:
 | Requirements | FR-17, BR-06, BR-10, BR-05, BR-15 |
 | Sprint | 3 |
 | Depends on | F-07, F-08 |
-| Contract version | 1.0 (2026-11-28) |
+| Contract version | 1.1 (2026-12-09) |
 | Status | planned |
 | Issue / branch | issue to be opened / `feature/F-12-operator-cancel` |
 
@@ -549,6 +551,7 @@ In addition to the Product Definition of Done:
 | Version | Date | Change | Reason |
 |---|---|---|---|
 | 1.0 | 2026-11-28 | Initial contract, status planned | Before implementation |
+| 1.1 | 2026-12-09 | §2.1 lists the E2E test TEST-87 (`fulfilment.spec.ts`): an unpaid `ACCEPTED` row expects the single button `Cancel order` instead of no button. No AC or STS changed | The operator row now carries `Cancel order` (§3), so the existing no-button assertion fails (Issue #86) |
 
 ### 1. Feature design
 
