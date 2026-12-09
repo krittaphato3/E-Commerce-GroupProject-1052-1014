@@ -671,4 +671,51 @@ describe("OperatorOrders rejection (AC-102)", () => {
     expect(dialogButton("Reject order").disabled).toBe(false);
     expect(mockedFetchOperatorOrders).toHaveBeenCalledTimes(1);
   });
+
+  it("TEST-113: applies search filters, paginates, clears while keeping status, and shows 400 details", async () => {
+    mockedFetchOperatorOrders.mockResolvedValue({ orders: [], page: 1, pageSize: 20, total: 0 });
+    renderOperatorOrders();
+
+    expect(await screen.findByText("No orders to show.")).toBeTruthy();
+
+    // Typing does not trigger fetch
+    fireEvent.change(screen.getByLabelText("Customer name"), { target: { value: "Alice" } });
+    fireEvent.change(screen.getByLabelText("Order number"), { target: { value: "CB-000001" } });
+    fireEvent.change(screen.getByLabelText("From"), { target: { value: "2026-11-10" } });
+    fireEvent.change(screen.getByLabelText("To"), { target: { value: "2026-11-11" } });
+    expect(mockedFetchOperatorOrders).toHaveBeenCalledTimes(1);
+
+    mockedFetchOperatorOrders.mockResolvedValueOnce({ orders: [], page: 1, pageSize: 20, total: 0 });
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    expect(await screen.findByText("No orders match these filters.")).toBeTruthy();
+    expect(mockedFetchOperatorOrders).toHaveBeenLastCalledWith("PENDING", {
+      from: "2026-11-10",
+      to: "2026-11-11",
+      orderNumber: "CB-000001",
+      customerName: "Alice",
+    });
+
+    // Clear empties the four fields and keeps PENDING status
+    mockedFetchOperatorOrders.mockResolvedValueOnce({
+      orders: SAMPLE_ORDERS,
+      page: 1,
+      pageSize: 20,
+      total: 25,
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+    expect(await screen.findByText("Page 1 of 2")).toBeTruthy();
+    expect(mockedFetchOperatorOrders).toHaveBeenLastCalledWith("PENDING");
+    expect((screen.getByLabelText("Customer name") as HTMLInputElement).value).toBe("");
+
+    // 400 validation error keeps typed values
+    fireEvent.change(screen.getByLabelText("Customer name"), { target: { value: "Bob" } });
+    mockedFetchOperatorOrders.mockRejectedValueOnce(
+      new ApiRequestError(400, "VALIDATION_ERROR", "Invalid query", [
+        { field: "orderNumber", message: "Invalid order number" },
+      ])
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    expect(await screen.findByText(/Invalid order number/)).toBeTruthy();
+    expect((screen.getByLabelText("Customer name") as HTMLInputElement).value).toBe("Bob");
+  });
 });
