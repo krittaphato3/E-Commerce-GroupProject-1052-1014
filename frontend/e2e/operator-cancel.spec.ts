@@ -102,6 +102,13 @@ test("TEST-135: an operator cancels a paid order, the customer sees Cancelled an
   await expect(row.getByRole("button")).toHaveCount(0);
   await captureEvidence(page, "F-12-operator-cancelled.png");
   await captureEvidenceLocator(row, "F-12-operator-cancelled-row.png");
+
+  // The operator's order detail shows the same badges and history entry.
+  await row.getByRole("link", { name: orderNumber }).click();
+  await expect(page.getByText("Cancelled", { exact: true })).toBeVisible();
+  await expect(page.getByText("Refunded", { exact: true })).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: "Accepted → Cancelled" })).toBeVisible();
+  await captureEvidence(page, "F-12-operator-detail-refunded.png");
   await logOut(page);
 
   // 5. Customer sees the new badges, the history entry and the restored stock.
