@@ -1,0 +1,233 @@
+﻿F-11 TDD RED run on commit e7d8814
+
+=== Backend RED: npx vitest run src/middleware/salesReportQuerySchema.test.ts tests/reports.sales.test.ts ===
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mD:/Library/Uni/Y3T1/Software Eng/Group Project/backend[39m
+
+ [31m❯[39m tests/reports.sales.test.ts [2m([22m[2m6 tests[22m[2m | [22m[31m6 failed[39m[2m)[22m[33m 538[2mms[22m[39m
+[31m   [31m×[31m F-11 Sales summary report (AC-116 to AC-121)[2m > [22mTEST-116: totals include only PAID orders and exclude UNPAID, REFUNDED, REJECTED, and CANCELLED[39m[32m 130[2mms[22m[39m
+[31m     → expected 404 to be 200 // Object.is equality[39m
+[31m   [31m×[31m F-11 Sales summary report (AC-116 to AC-121)[2m > [22mTEST-117: counts all orders in range across all 7 statuses including zeros[39m[32m 80[2mms[22m[39m
+[31m     → expected 404 to be 200 // Object.is equality[39m
+[31m   [31m×[31m F-11 Sales summary report (AC-116 to AC-121)[2m > [22mTEST-118: ranks top 5 sold items by quantity, amount, id using snapshots and ignores catalog edits[39m[32m 87[2mms[22m[39m
+[31m     → expected 404 to be 200 // Object.is equality[39m
+[31m   [31m×[31m F-11 Sales summary report (AC-116 to AC-121)[2m > [22mTEST-119: enforces inclusive Asia/Bangkok date boundaries and rejects invalid queries with 400[39m[32m 88[2mms[22m[39m
+[31m     → expected 404 to be 200 // Object.is equality[39m
+[31m   [31m×[31m F-11 Sales summary report (AC-116 to AC-121)[2m > [22mTEST-120: returns zeros and empty topItems when no orders exist in range[39m[32m 80[2mms[22m[39m
+[31m     → expected 404 to be 200 // Object.is equality[39m
+[31m   [31m×[31m F-11 Sales summary report (AC-116 to AC-121)[2m > [22mTEST-121: returns 403 for customer and 401 for anonymous with no report data[39m[32m 71[2mms[22m[39m
+[31m     → expected 404 to be 403 // Object.is equality[39m
+npx.cmd : 
+At line:10 char:1
++ npx.cmd vitest run src/middleware/salesReportQuerySchema.test.ts test ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/middleware/salesReportQuerySchema.test.ts[2m [ 
+src/middleware/salesReportQuerySchema.test.ts ][22m
+[31m[1mError[22m: Cannot find module './salesReportQuerySchema.js' imported from 'D:/Library/Uni/Y3T1/Software 
+Eng/Group Project/backend/src/middleware/salesReportQuerySchema.test.ts'[39m
+[36m [2m❯[22m src/middleware/salesReportQuerySchema.test.ts:[2m2:1[22m[39m
+    [90m  1| [39m[35mimport[39m { describe[33m,[39m it[33m,[39m expect } [35mfrom[39m 
+[32m"vitest"[39m[33m;[39m
+    [90m  2| [39m[35mimport[39m { parseSalesReportQuery } [35mfrom[39m 
+[32m"./salesReportQuerySchema.js"[39m[33m;[39m
+    [90m   | [39m[31m^[39m
+    [90m  3| [39m[35mimport[39m { [33mAppError[39m } [35mfrom[39m [32m"./error.js"[39m[33m;[39m
+    [90m  4| [39m
+
+[31m[1mCaused by: Error[22m: Failed to load url ./salesReportQuerySchema.js (resolved id: 
+./salesReportQuerySchema.js) in D:/Library/Uni/Y3T1/Software Eng/Group 
+Project/backend/src/middleware/salesReportQuerySchema.test.ts. Does the file exist?[39m
+[90m [2m❯[22m loadAndTransform 
+../../../Software%20Eng/Group%20Project/node_modules/vite/dist/node/chunks/dep-CkSfqg8D.js:[2m36043:17[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯[22m[39m
+
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 6 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/reports.sales.test.ts[2m > [22mF-11 Sales summary report (AC-116 to AC-121)[2m > 
+[22mTEST-116: totals include only PAID orders and exclude UNPAID, REFUNDED, REJECTED, and CANCELLED
+[31m[1mAssertionError[22m: expected 404 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m tests/reports.sales.test.ts:[2m106:24[22m[39m
+    [90m104| [39m      [33m.[39m[35mset[39m([32m"Cookie"[39m[33m,[39m opCookie)[33m;[39m
+    [90m105| [39m
+    [90m106| [39m    [34mexpect[39m(res[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   | [39m                       [31m^[39m
+    [90m107| [39m    [34mexpect[39m(res[33m.[39mbody[33m.[39mreport[33m.[39mtotalSalesSatang)[33m.[39m[34m
+toBe[39m([34m18000[39m)[33m;[39m
+    [90m108| [39m    [34mexpect[39m(res[33m.[39mbody[33m.[39mreport[33m.[39msalesOrderCount)[33m.[39m[34mt
+oBe[39m([34m2[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/reports.sales.test.ts[2m > [22mF-11 Sales summary report (AC-116 to AC-121)[2m > 
+[22mTEST-117: counts all orders in range across all 7 statuses including zeros
+[31m[1mAssertionError[22m: expected 404 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m tests/reports.sales.test.ts:[2m136:24[22m[39m
+    [90m134| [39m      [33m.[39m[35mset[39m([32m"Cookie"[39m[33m,[39m opCookie)[33m;[39m
+    [90m135| [39m
+    [90m136| [39m    [34mexpect[39m(res[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   | [39m                       [31m^[39m
+    [90m137| [39m    
+[34mexpect[39m(res[33m.[39mbody[33m.[39mreport[33m.[39morderCountByStatus)[33m.[39m[34mtoEqual[39m({
+    [90m138| [39m      [33mPENDING[39m[33m:[39m [34m1[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/reports.sales.test.ts[2m > [22mF-11 Sales summary report (AC-116 to AC-121)[2m > 
+[22mTEST-118: ranks top 5 sold items by quantity, amount, id using snapshots and ignores catalog edits
+[31m[1mAssertionError[22m: expected 404 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m tests/reports.sales.test.ts:[2m206:24[22m[39m
+    [90m204| [39m      [33m.[39m[35mset[39m([32m"Cookie"[39m[33m,[39m opCookie)[33m;[39m
+    [90m205| [39m
+    [90m206| [39m    [34mexpect[39m(res[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   | [39m                       [31m^[39m
+    [90m207| [39m    
+[34mexpect[39m(res[33m.[39mbody[33m.[39mreport[33m.[39mtopItems)[33m.[39m[34mtoEqual[39m([
+    [90m208| [39m      { menuItemId: menuItems[0].id, itemName: "Newest Name 0", quanti…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/reports.sales.test.ts[2m > [22mF-11 Sales summary report (AC-116 to AC-121)[2m > 
+[22mTEST-119: enforces inclusive Asia/Bangkok date boundaries and rejects invalid queries with 400
+[31m[1mAssertionError[22m: expected 404 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m tests/reports.sales.test.ts:[2m249:24[22m[39m
+    [90m247| [39m      [33m.[39m[35mget[39m([32m"/api/reports/sales?from=2026-11-10&to=2026-11-10"[39m)
+    [90m248| [39m      [33m.[39m[35mset[39m([32m"Cookie"[39m[33m,[39m opCookie)[33m;[39m
+    [90m249| [39m    [34mexpect[39m(res[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   | [39m                       [31m^[39m
+    [90m250| [39m    [34mexpect[39m(res[33m.[39mbody[33m.[39mreport[33m.[39mtotalSalesSatang)[33m.[39m[34m
+toBe[39m([34m13000[39m)[33m;[39m
+    [90m251| [39m    [34mexpect[39m(res[33m.[39mbody[33m.[39mreport[33m.[39msalesOrderCount)[33m.[39m[34mt
+oBe[39m([34m2[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/reports.sales.test.ts[2m > [22mF-11 Sales summary report (AC-116 to AC-121)[2m > 
+[22mTEST-120: returns zeros and empty topItems when no orders exist in range
+[31m[1mAssertionError[22m: expected 404 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m tests/reports.sales.test.ts:[2m266:24[22m[39m
+    [90m264| [39m      [33m.[39m[35mset[39m([32m"Cookie"[39m[33m,[39m opCookie)[33m;[39m
+    [90m265| [39m
+    [90m266| [39m    [34mexpect[39m(res[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   | [39m                       [31m^[39m
+    [90m267| [39m    [34mexpect[39m(res[33m.[39mbody[33m.[39mreport)[33m.[39m[34mtoEqual[39m({
+    [90m268| [39m      [35mfrom[39m[33m:[39m [32m"2026-11-01"[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/reports.sales.test.ts[2m > [22mF-11 Sales summary report (AC-116 to AC-121)[2m > 
+[22mTEST-121: returns 403 for customer and 401 for anonymous with no report data
+[31m[1mAssertionError[22m: expected 404 to be 403 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 403[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m tests/reports.sales.test.ts:[2m291:31[22m[39m
+    [90m289| [39m      [33m.[39m[35mget[39m([32m"/api/reports/sales?from=2026-11-10&to=2026-11-10"[39m)
+    [90m290| [39m      [33m.[39m[35mset[39m([32m"Cookie"[39m[33m,[39m c1Cookie)[33m;[39m
+    [90m291| [39m    [34mexpect[39m(asCustomer[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m403[39m)[33m;[39m
+    [90m   | [39m                              [31m^[39m
+    [90m292| [39m    [34mexpect[39m([33mObject[39m[33m.[39m[34mkeys[39m(asCustomer[33m.[39mbody))[33m.[39
+m[34mtoEqual[39m([[32m"error"[39m])[33m;[39m
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[31m6 failed[39m[22m[90m (6)[39m
+[2m   Start at [22m 23:44:24
+[2m   Duration [22m 1.15s[2m (transform 139ms, setup 24ms, collect 300ms, tests 538ms, environment 0ms, prepare 104ms)[22m
+
+    [90m293| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯[22m[39m
+
+
+=== Frontend RED: npx vitest run src/pages/OperatorReports.test.tsx ===
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mD:/Library/Uni/Y3T1/Software Eng/Group Project/frontend[39m
+
+npx.cmd : 
+At line:15 char:1
++ npx.cmd vitest run src/pages/OperatorReports.test.tsx 2>&1 | Out-File ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/pages/OperatorReports.test.tsx[2m [ src/pages/OperatorReports.test.tsx ][22m
+[31m[1mError[22m: Failed to resolve import "./OperatorReports" from "src/pages/OperatorReports.test.tsx". Does the 
+file exist?[39m
+
+  Plugin: [35mvite:import-analysis[39m
+  File: [36mD:/Library/Uni/Y3T1/Software Eng/Group Project/frontend/src/pages/OperatorReports.test.tsx[39m:5:0
+[33m  3  |  const __vi_import_1__ = await import("@testing-library/react");
+  4  |  const __vi_import_2__ = await import("react-router-dom");
+  5  |  const __vi_import_3__ = await import("./OperatorReports");
+     |                                       ^
+  6  |  const __vi_import_4__ = await import("../api/reports");
+  7  |  const __vi_import_5__ = await import("../api/client");[39m
+[90m [2m❯[22m TransformPluginContext._formatLog 
+../../../Software%20Eng/Group%20Project/node_modules/vite/dist/node/chunks/dep-CkSfqg8D.js:[2m42846:41[22m[39m
+[90m [2m❯[22m TransformPluginContext.error 
+../../../Software%20Eng/Group%20Project/node_modules/vite/dist/node/chunks/dep-CkSfqg8D.js:[2m42843:16[22m[39m
+[90m [2m❯[22m normalizeUrl 
+../../../Software%20Eng/Group%20Project/node_modules/vite/dist/node/chunks/dep-CkSfqg8D.js:[2m40820:23[22m[39m
+[90m [2m❯[22m 
+../../../Software%20Eng/Group%20Project/node_modules/vite/dist/node/chunks/dep-CkSfqg8D.js:[2m40939:37[22m[39m
+[90m [2m❯[22m TransformPluginContext.transform 
+../../../Software%20Eng/Group%20Project/node_modules/vite/dist/node/chunks/dep-CkSfqg8D.js:[2m40866:7[22m[39m
+[90m [2m❯[22m EnvironmentPluginContainer.transform 
+../../../Software%20Eng/Group%20Project/node_modules/vite/dist/node/chunks/dep-CkSfqg8D.js:[2m42641:18[22m[39m
+[90m [2m❯[22m loadAndTransform 
+../../../Software%20Eng/Group%20Project/node_modules/vite/dist/node/chunks/dep-CkSfqg8D.js:[2m36053:27[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [2mno tests[22m
+[2m   Start at [22m 23:44:26
+[2m   Duration [22m 663ms[2m (transform 11ms, setup 0ms, collect 0ms, tests 0ms, environment 380ms, prepare 79ms)[22m
+
