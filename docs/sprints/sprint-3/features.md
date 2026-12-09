@@ -444,14 +444,15 @@ In addition to the Product Definition of Done:
 | Requirements | FR-16, BR-08 |
 | Sprint | 3 |
 | Depends on | F-08 |
-| Contract version | 1.0 (2026-11-28) |
-| Status | planned |
-| Issue / branch | issue to be opened / `feature/F-11-sales-summary` |
+| Contract version | 1.1 (2026-12-09) |
+| Status | tested |
+| Issue / branch | #90 / `feature/F-11-sales-summary` |
 
 ### Revision history
 | Version | Date | Change | Reason |
 |---|---|---|---|
 | 1.0 | 2026-11-28 | Initial contract, status planned | Before implementation |
+| 1.1 | 2026-12-09 | Status set to tested; TDD red `e7d8814`, green `f086136`, screenshot and traceability recorded | F-11 implemented and verified (Issue #90) |
 
 ### 1. Feature design
 

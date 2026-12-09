@@ -7,6 +7,7 @@ import { Login } from "./pages/Login";
 import { Menu } from "./pages/Menu";
 import { OperatorMenu } from "./pages/OperatorMenu";
 import { OperatorOrders } from "./pages/OperatorOrders";
+import { OperatorReports } from "./pages/OperatorReports";
 import { OrderDetail } from "./pages/OrderDetail";
 import { Orders } from "./pages/Orders";
 
@@ -77,6 +78,14 @@ export function AppShell() {
             element={
               <ProtectedRoute roles={["OPERATOR"]}>
                 <OperatorMenu />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/operator/reports"
+            element={
+              <ProtectedRoute roles={["OPERATOR"]}>
+                <OperatorReports />
               </ProtectedRoute>
             }
           />
