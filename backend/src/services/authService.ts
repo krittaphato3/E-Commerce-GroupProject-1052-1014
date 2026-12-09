@@ -1,5 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { env } from "../config/env.js";
+import { AppError } from "../middleware/error.js";
+import { loginThrottleRepository } from "../repositories/loginThrottleRepository.js";
 import { sessionRepository } from "../repositories/sessionRepository.js";
 import { userRepository, type PublicUser } from "../repositories/userRepository.js";
 import { hashPassword, verifyPassword } from "./password.js";
@@ -33,9 +35,19 @@ function hashToken(token: string): string {
 }
 
 export const authService = {
-  /** Returns null for both an unknown email and a wrong password (DEC-05, FR-01). */
+  /**
+   * Returns null for both an unknown email and a wrong password (DEC-05, FR-01).
+   * Throws 429 TOO_MANY_ATTEMPTS while the email is locked (F-13, DEC-52, DEC-53): every
+   * attempt is counted before the password is checked, for known and unknown emails alike.
+   */
   async login(email: string, password: string): Promise<LoginResult | null> {
     const normalizedEmail = email.trim().toLowerCase();
+
+    const locked = await loginThrottleRepository.registerAttempt(normalizedEmail, () => new Date());
+    if (locked) {
+      throw new AppError(429, "TOO_MANY_ATTEMPTS", "Too many failed login attempts. Try again later.");
+    }
+
     const user = await userRepository.findByEmail(normalizedEmail);
 
     if (!user) {
@@ -47,6 +59,8 @@ export const authService = {
     if (!passwordMatches) {
       return null;
     }
+
+    await loginThrottleRepository.clear(normalizedEmail);
 
     const token = randomBytes(SESSION_TOKEN_BYTES).toString("base64url");
     const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
