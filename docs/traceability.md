@@ -328,7 +328,7 @@ Every baseline requirement has a feature or responsibility and at least one acce
 | F-05 (TEST-50, TEST-51) | Red evidence is retroactive (`56fe6f6`), produced after the implementation commit | Disclosed |
 | TEST-09, TEST-92 | TEST-09's red run is retroactive (§4.1); TEST-92 has no red run (§4.3) | Disclosed |
 | CR-01 | Released in `sprint-3-rc2` and deployed (`toktickit-00014-vlm`); post-deployment API checks passed (§4.5.1). The deployed menu page was not checked in a browser, and concurrency was verified only locally (TEST-154 at `f88014f`). The no-migration conclusion (DEC-64) comes from reading the code: no test stores a quantity of 6 to 10 under the new rule, and deployed data was not queried for it. Several orders in a row are not limited (DEC-65) | Disclosed |
-| CI on `sprint-3-staging` | PRs get `ci.yml` only; `ci-docker.yml` does not list the branch (DEC-57) | R-04 / DEF-01 work item in the readiness plan |
+| CI on `sprint-3-staging` | Resolved in Issue #87: `sprint-3-staging` added to `ci-docker.yml` (DEC-57) | Verified on PR #94 |
 | UAT | No partner UAT re-test of FND-01 or FND-02 is recorded | UAT re-tests in the remaining-work plan |
 | API error handling | No test covers an oversized body or an unknown `/api` path (System SDS §4) | Team decision |
 

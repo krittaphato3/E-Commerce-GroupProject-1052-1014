@@ -352,7 +352,7 @@ A hidden button is not authorization. All implemented rows are enforced by backe
 | `SEED_CUSTOMER_PASSWORD` | Demo customer password | `change-me-local` | Yes (do not reuse) |
 | `SEED_OPERATOR_PASSWORD` | Demo operator password | `change-me-local` | Yes (do not reuse) |
 
-Real values live only in a local `.env` (git-ignored) and, in production, in GCP Secret Manager. `.env.example` contains placeholders only. Safe test accounts are given to graders through the private course handoff. A Secret Manager value is not necessarily the stored password of an existing account (DEF-01). E2E and benchmark overrides are listed in `docs/labs/lab-05/deployment.md` §2.
+Real values live only in a local `.env` (git-ignored) and, in production, in GCP Secret Manager. `.env.example` contains placeholders only. Safe test accounts are given to graders through the private course handoff (demo account hashes were reconciled with Secret Manager on 2026-12-09, `docs/evidence/DEF-01-73dd8fe.txt`, resolving DEF-01). E2E and benchmark overrides are listed in `docs/labs/lab-05/deployment.md` §2.
 
 ### 7.2 Deployment architecture (delivered in Lab 5, extended by R-05)
 
@@ -377,7 +377,7 @@ flowchart LR
 | Secrets | Secret Manager: `toktickit-database-url`, `toktickit-admin-password`, `toktickit-demo-password` |
 | Identity | Workload Identity Federation; no service-account key |
 | `ci.yml` | Pull requests and pushes to `main`: coverage gate (all backend tests), frontend tests, Playwright; uploads `backend-coverage` |
-| `ci-docker.yml` (`test-and-docker`) | Pull requests into `main`, `staging`, `lab5-staging`, `sprint-2-staging`; manual; and called by `deploy.yml`. Deploy-script tests, coverage gate, frontend tests and build, Docker build. **`sprint-3-staging` is not in its list yet** (DEC-57, planned). It runs no Playwright |
+| `ci-docker.yml` (`test-and-docker`) | Pull requests into `main`, `staging`, `lab5-staging`, `sprint-2-staging`, `sprint-3-staging` (DEC-57); manual; and called by `deploy.yml`. Deploy-script tests, coverage gate, frontend tests and build, Docker build. It runs no Playwright |
 | `deploy.yml` (Deploy demo) | Push to `main`, or manual with `rollback` and `image_tag`: `test-and-docker`, image push, `deploy/release.sh`, `deploy/smoke_test.py` |
 | Merge gate | `main` requires `test-and-docker` and one approval (`docs/labs/lab-05/deployment.md` §6) |
 | Release identification | Git tag, and the short commit SHA in `GET /api/health` and the UI footer. Cloud checks: `deployment.md` §7 |

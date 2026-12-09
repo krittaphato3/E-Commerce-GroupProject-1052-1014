@@ -55,7 +55,7 @@ CI: commit `cd823c6` (PR #72 head) has the same Git tree as `dad286b`; its `CI` 
 | ID | Summary | Effect | State |
 |---|---|---|---|
 | FND-01 (#50) | An unbroken 200-character pickup note overflows on order detail | Cosmetic. The rejection reason added by F-09 already wraps | open, planned with R-04 |
-| DEF-01 | Current Secret Manager values returned 401 for `operator1`, `customer1`, `customer2` on the deployed system | Graders and testers cannot rely on the secret values; a working password has to come from the team. Cause unconfirmed | documented; password reconciliation remains |
+| DEF-01 (#87) | Current Secret Manager values previously returned 401 for `operator1`, `customer1`, `customer2` (and `operator2` on 2026-12-08); original cause unconfirmed | Reconciled in Cloud SQL on 2026-12-09; all four accounts confirmed `HTTP 200` (`docs/evidence/DEF-01-73dd8fe.txt`) | resolved (2026-12-09) |
 
 Smaller limits found while reading the code, not covered by tests: an oversized request body would be answered 500 and an unknown `/api` path gets the framework's 404 page (System SDS §4). No team decision is recorded.
 
@@ -67,10 +67,10 @@ Smaller limits found while reading the code, not covered by tests: an oversized 
 |---|---|---|
 | Final exams, 1–11 Dec (`docs/sprints/plan.md` §6). Most proposed target dates below fall inside them | Remaining Sprint 3 work slips | Contracts already written; one feature per target date; no main workflow in the last two days; confirm owners and dates now |
 | Cloud SQL is the main cost and may be paused | A merge to `main` while paused fails: the migration job and smoke test need the database; the demo is down | Resume before any release or demo (`deployment.md` §11); do not merge while paused |
-| Demo password mismatch (DEF-01) | A demo, UAT re-test or CHECK repeat can fail at login | Reconcile by 6 Dec (proposed); until then supply the working password through an environment variable only |
+| Demo password mismatch (DEF-01) | A demo, UAT re-test or CHECK repeat can fail at login | Reconciled on 2026-12-09 (`docs/evidence/DEF-01-73dd8fe.txt`); re-verify if Secret Manager values are rotated |
 | Load-test data volume (OQ-08, open) | LOAD-02 leaves many synthetic orders in the demo database, filling the operator list (200-row limit) and the sales report | Decide data handling **before** running LOAD-02 |
 | F-12 and F-11 change pinned route and transition tests | An unlisted test change could hide a regression | Contract §2.1 lists each change (CHG-04) |
-| `sprint-3-staging` PRs do not run `test-and-docker` | A Docker or deploy-script failure shows only at the release PR | DEC-57 change; until then read the release PR checks |
+| `sprint-3-staging` PRs do not run `test-and-docker` | A Docker or deploy-script failure shows only at the release PR | Resolved in Issue #87 (`sprint-3-staging` added to `ci-docker.yml`, DEC-57) |
 
 ### Cross-feature checks that cover older behaviour
 
@@ -98,7 +98,7 @@ All passed at `dad286b`.
 | F-13 Login throttling | planned; no AC achieved | AC-136 to AC-143 (TEST-136 to TEST-143); migration `0003_login_throttle` | Napat, 4 Dec |
 | F-11 Sales summary | planned; no AC achieved | AC-116 to AC-123 (TEST-116 to TEST-123) | Krittaphat, 5 Dec |
 | FND-01 pickup-note wrap and NFR-09 all-screens states (R-04) | planned; Sprint 1 screen states pass (TEST-13, 30, 31 at `dad286b`); rejection reason already wraps (`15ea606`) | AC-145 to AC-147 (TEST-145, TEST-146 UI-CHECK-01, TEST-147 red then green); close #50. UI-CHECK-01 needs the deployed final build, so it is repeated there | Napat, 6 Dec |
-| DEF-01 password reconciliation, and `ci-docker.yml` for `sprint-3-staging` (DEC-57) | DEF-01 documented (`deployment.md` §10); workflow unchanged | Reconcile the demo passwords and confirm by login, without writing them anywhere; add the branch to `ci-docker.yml` | Krittaphat, 6 Dec |
+| DEF-01 password reconciliation, and `ci-docker.yml` for `sprint-3-staging` (DEC-57) | Reconciled in Cloud SQL and confirmed `HTTP 200` (`docs/evidence/DEF-01-73dd8fe.txt`); `sprint-3-staging` added to `ci-docker.yml` (Issue #87) | Done (2026-12-09) | Krittaphat, 6 Dec (done 9 Dec) |
 | NFR-05 deployed re-measurement (R-04) | `PASS (S1 baseline)` only (`5c3f984`) | Decide data handling first (OQ-08); AC-144 (TEST-144, LOAD-02) on the deployed build | Krittaphat, 8 Dec |
 | UAT re-tests | FND-02 re-tested by automated test only; no partner re-test recorded | Re-test FND-01, FND-02 and any other recorded finding on the deployed build; record tester, version and result | Both, 9–10 Dec |
 | Final regression, demo video, final release and PDF | Pre-release regression at `dad286b` only | Full suite and CI on the final commit; fresh-clone check; persistence check; deploy; post-deployment journey; tag `sprint-3-v3.0`; video; PDF | Both, 11–13 Dec |
@@ -187,4 +187,4 @@ Full stack in containers: `docker compose up --build -d`, then open `http://loca
 ### 4.6 Safe test accounts
 
 - **Local:** the seed creates synthetic accounts `customer1@campusbites.test`, `customer2@campusbites.test`, `operator1@campusbites.test`, `operator2@campusbites.test` (demo data on). Their passwords are whatever you put in your own `backend/.env` before the first seed.
-- **Deployed system:** obtain working passwords through the private course handoff. Do not assume a Secret Manager value is the account password (DEF-01). Supply passwords to scripts through environment variables only; never in a command line, file or commit.
+- **Deployed system:** demo account hashes were reconciled with Secret Manager on 2026-12-09 (`docs/evidence/DEF-01-73dd8fe.txt`). Supply passwords to scripts through environment variables only; never in a command line, file or commit.
