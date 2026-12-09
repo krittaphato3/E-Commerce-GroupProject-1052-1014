@@ -5,8 +5,10 @@ import {
   completeOrder,
   fetchOperatorOrders,
   markOrderReady,
+  operatorCancelOrder,
   rejectOrder,
   startOrder,
+  type Order,
   type OperatorOrderSummary,
   type OrderListFilterQuery,
   type OrderStatus,
@@ -86,6 +88,9 @@ function formatQueryError(err: unknown, fallback: string): string {
   return fallback;
 }
 
+const CANCEL_PROMPT_UNPAID = "Cancel this order?";
+const CANCEL_PROMPT_PAID = "Cancel this order and refund the payment (simulated)?";
+
 export function OperatorOrders() {
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -115,6 +120,8 @@ export function OperatorOrders() {
   const [rejectTarget, setRejectTarget] = useState<OperatorOrderSummary | null>(null);
   const [rejectingId, setRejectingId] = useState<number | null>(null);
   const [rejectError, setRejectError] = useState<string | null>(null);
+  const [confirmCancelId, setConfirmCancelId] = useState<number | null>(null);
+  const [cancellingId, setCancellingId] = useState<number | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
   const statusFilterRef = useRef(statusFilter);
@@ -306,6 +313,52 @@ export function OperatorOrders() {
     }
   }
 
+  /** Shows a cancelled order's new status and payment status, or reloads when the filter no longer matches. */
+  function showCancelled(updated: Order, filterAtClick: OrderStatus | "") {
+    const canUpdateInPlace =
+      statusFilterRef.current === "" &&
+      filterAtClick === "" &&
+      ordersRef.current.some((o) => o.id === updated.id);
+
+    if (canUpdateInPlace) {
+      setOrders((current) =>
+        current.map((order) =>
+          order.id === updated.id
+            ? { ...order, status: updated.status, paymentStatus: updated.paymentStatus }
+            : order
+        )
+      );
+    } else {
+      setReloadKey((k) => k + 1);
+    }
+  }
+
+  async function handleOperatorCancel(orderId: number) {
+    const filterAtClick = statusFilterRef.current;
+    setCancellingId(orderId);
+    setActionError(null);
+
+    try {
+      const result = await operatorCancelOrder(orderId);
+      setConfirmCancelId(null);
+      showCancelled(result.order, filterAtClick);
+    } catch (err) {
+      setConfirmCancelId(null);
+      if (err instanceof ApiRequestError && err.status === 409) {
+        setActionError("This order can no longer be cancelled.");
+        setReloadKey((k) => k + 1);
+      } else {
+        setActionError(
+          err instanceof ApiRequestError && err.status < 500
+            ? err.message
+            : "Could not cancel this order. Please try again."
+        );
+      }
+    } finally {
+      setCancellingId(null);
+    }
+  }
+
   async function handleFulfilment(orderId: number, action: FulfilmentAction) {
     const filterAtClick = statusFilterRef.current;
     setUpdatingIds((current) => new Set(current).add(orderId));
@@ -361,8 +414,62 @@ export function OperatorOrders() {
       );
     }
 
-    if (order.status === "ACCEPTED" && order.paymentStatus === "UNPAID") {
-      return <span className="text-muted small">Awaiting payment</span>;
+    if (order.status === "ACCEPTED") {
+      const action = fulfilmentAction(order);
+      const updating = updatingIds.has(order.id);
+      const cancelling = cancellingId === order.id;
+
+      return (
+        <div className="d-flex flex-wrap justify-content-end align-items-center gap-2">
+          {action ? (
+            <button
+              type="button"
+              className="btn btn-success btn-sm"
+              onClick={() => handleFulfilment(order.id, action)}
+              disabled={updating || cancelling}
+            >
+              {updating ? "Updating…" : action.label}
+            </button>
+          ) : (
+            <span className="text-muted small">Awaiting payment</span>
+          )}
+          {confirmCancelId === order.id ? (
+            <span className="d-flex flex-wrap align-items-center gap-2">
+              <span className="fw-semibold small">
+                {order.paymentStatus === "PAID" ? CANCEL_PROMPT_PAID : CANCEL_PROMPT_UNPAID}
+              </span>
+              <button
+                type="button"
+                className="btn btn-danger btn-sm"
+                disabled={cancelling}
+                onClick={() => handleOperatorCancel(order.id)}
+              >
+                {cancelling ? "Cancelling…" : "Yes, cancel"}
+              </button>
+              <button
+                type="button"
+                className="btn btn-outline-secondary btn-sm"
+                disabled={cancelling}
+                onClick={() => setConfirmCancelId(null)}
+              >
+                Keep order
+              </button>
+            </span>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-outline-danger btn-sm"
+              disabled={updating}
+              onClick={() => {
+                setActionError(null);
+                setConfirmCancelId(order.id);
+              }}
+            >
+              Cancel order
+            </button>
+          )}
+        </div>
+      );
     }
 
     const action = fulfilmentAction(order);

@@ -100,7 +100,9 @@ test("TEST-87: an operator fulfils a paid order and the customer sees it Complet
   await expect(action(ready.orderNumber, "Complete")).toBeVisible();
   await expect(row(unpaid.orderNumber).getByText("Awaiting payment")).toBeVisible();
   await expect(row(unpaid.orderNumber).getByText("Unpaid", { exact: true })).toBeVisible();
-  await expect(row(unpaid.orderNumber).getByRole("button")).toHaveCount(0);
+  // F-12: the unpaid ACCEPTED row offers exactly one action, Cancel order (contract 1.1, section 2.1).
+  await expect(row(unpaid.orderNumber).getByRole("button")).toHaveCount(1);
+  await expect(action(unpaid.orderNumber, "Cancel order")).toBeVisible();
   await expect(row(target.orderNumber).getByText("Paid", { exact: true })).toBeVisible();
   await captureEvidence(page, "F-08-operator-actions.png");
 

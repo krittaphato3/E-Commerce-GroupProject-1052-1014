@@ -6,7 +6,7 @@ import type { OrderCreateBody } from "../middleware/validate.js";
 import { orderRepository } from "../repositories/orderRepository.js";
 import { isOrderable, maxLineQuantity } from "./menuRules.js";
 import { calculateOrderTotal, formatOrderNumber } from "./orderRules.js";
-import { assertTransition } from "./orderStateMachine.js";
+import { assertCustomerCancel, assertOperatorCancel, assertTransition } from "./orderStateMachine.js";
 import { assertPaymentAllowed, paymentTransitionError } from "./paymentRules.js";
 
 interface StockRow {
@@ -510,6 +510,8 @@ export const orderService = {
       }
 
       await assertTransition(existing.status, "CANCELLED");
+      // The table now also allows ACCEPTED -> CANCELLED, which only an Operator may use (DEC-50).
+      assertCustomerCancel(existing.status);
 
       // Only the request that wins this update may restore stock, so it is restored once.
       const updated = await tx.order.updateMany({
@@ -557,6 +559,90 @@ export const orderService = {
     });
 
     return toDetailView(order);
+  },
+
+  /**
+   * FR-17/BR-05/BR-10/BR-15: an Operator cancels an ACCEPTED order, restoring stock and
+   * refunding a PAID order (simulated) in one transaction (DEC-50, DEC-51).
+   */
+  async operatorCancel(orderId: number, operatorId: number): Promise<OrderDetailView> {
+    const order = await prisma.$transaction(async (tx) => {
+      const existing = await tx.order.findUnique({
+        where: { id: orderId },
+        select: {
+          status: true,
+          items: {
+            select: { menuItemId: true, quantity: true },
+            // The same lock order as order creation.
+            orderBy: { menuItemId: "asc" },
+          },
+        },
+      });
+
+      if (!existing) {
+        throw new AppError(404, "NOT_FOUND", "Order not found");
+      }
+
+      await assertTransition(existing.status, "CANCELLED");
+      assertOperatorCancel(existing.status);
+
+      // One atomic statement: the refund is decided from the payment status at the moment of
+      // this write, not from the read above, because a payment can commit in between (DEC-51).
+      // Of two concurrent calls, only one still matches ACCEPTED, so stock is restored once.
+      const updated = await tx.$executeRaw`
+        UPDATE "Order"
+           SET "status" = 'CANCELLED'::"OrderStatus",
+               "paymentStatus" = CASE
+                 WHEN "paymentStatus" = 'PAID'::"PaymentStatus" THEN 'REFUNDED'::"PaymentStatus"
+                 ELSE "paymentStatus"
+               END,
+               "updatedAt" = NOW()
+         WHERE "id" = ${orderId}::int
+           AND "status" = 'ACCEPTED'::"OrderStatus"
+      `;
+
+      if (updated === 0) {
+        const latest = await tx.order.findUnique({
+          where: { id: orderId },
+          select: { status: true },
+        });
+
+        if (!latest) {
+          throw new AppError(404, "NOT_FOUND", "Order not found");
+        }
+
+        throw new AppError(
+          409,
+          "INVALID_TRANSITION",
+          `Cannot transition order from ${latest.status} to CANCELLED`,
+          { from: latest.status, to: "CANCELLED" }
+        );
+      }
+
+      await restoreStock(tx, existing.items);
+
+      await tx.orderStatusHistory.create({
+        data: {
+          orderId,
+          fromStatus: "ACCEPTED",
+          toStatus: "CANCELLED",
+          actorId: operatorId,
+          actorRole: "OPERATOR",
+          note: null,
+        },
+      });
+
+      return tx.order.findUniqueOrThrow({
+        where: { id: orderId },
+        include: {
+          items: { orderBy: { id: "asc" } },
+          history: { orderBy: { id: "asc" } },
+          customer: { select: { id: true, displayName: true } },
+        },
+      });
+    });
+
+    return toDetailView(order, { includeCustomer: true });
   },
 
   /** FR-14/BR-12/BR-15: reject a PENDING order with a reason, restoring stock in one transaction. */

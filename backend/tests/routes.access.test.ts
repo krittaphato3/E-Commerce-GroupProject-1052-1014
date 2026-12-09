@@ -116,8 +116,8 @@ describe("R-01 route access control and registry completeness (AC-43)", () => {
   it("TEST-43: every protected route answers 401 anonymously and 403 for each non-allowed role without private data", async () => {
     expect(
       protectedRoutes.length,
-      "the registry must list the fourteen protected routes"
-    ).toBe(14);
+      "the registry must list the fifteen protected routes"
+    ).toBe(15);
 
     // Keyed by Role so adding a new schema role requires a seeded account cookie here.
     const cookies: Record<Role, string> = {
@@ -207,9 +207,15 @@ describe("R-01 route access control and registry completeness (AC-43)", () => {
     const mounted = extractExpressRoutes(app).map(formatRoute).sort();
 
     expect(publicRoutes.length, "five public routes").toBe(5);
-    expect(protectedRoutes.length, "fourteen protected routes").toBe(14);
-    expect(mounted).toHaveLength(19);
+    expect(protectedRoutes.length, "fifteen protected routes").toBe(15);
+    expect(mounted).toHaveLength(20);
     expect(mounted).toContain("POST /api/orders/:id/reject");
+    expect(mounted).toContain("POST /api/orders/:id/operator-cancel");
+    expect(protectedRoutes).toContainEqual({
+      method: "POST",
+      path: "/api/orders/:id/operator-cancel",
+      roles: [Role.OPERATOR],
+    });
     expect(protectedRoutes).toContainEqual({
       method: "POST",
       path: "/api/orders/:id/reject",
@@ -270,7 +276,7 @@ describe("R-01 route access control and registry completeness (AC-43)", () => {
     expect(rawUnregistered.some((route) => route.startsWith("GET "))).toBe(true);
   });
 
-  it("TEST-92: sweeps all 14 protected routes, pins the 7 Sprint 2 guards and changes no data", async () => {
+  it("TEST-92: sweeps all 15 protected routes, pins the 7 Sprint 2 guards and changes no data", async () => {
     const sprint2Routes = [
       "POST /api/menu-items [OPERATOR]",
       "POST /api/orders/:id/cancel [CUSTOMER]",
@@ -290,11 +296,16 @@ describe("R-01 route access control and registry completeness (AC-43)", () => {
         .filter((route) => formatRoute(route) === "POST /api/orders/:id/reject")
         .map((route) => `${formatRoute(route)} [${route.roles.join(",")}]`)
     ).toEqual(["POST /api/orders/:id/reject [OPERATOR]"]);
+    expect(
+      protectedRoutes
+        .filter((route) => formatRoute(route) === "POST /api/orders/:id/operator-cancel")
+        .map((route) => `${formatRoute(route)} [${route.roles.join(",")}]`)
+    ).toEqual(["POST /api/orders/:id/operator-cancel [OPERATOR]"]);
 
     expect(publicRoutes.length, "five public routes").toBe(5);
-    expect(protectedRoutes.length, "fourteen protected routes").toBe(14);
+    expect(protectedRoutes.length, "fifteen protected routes").toBe(15);
     const mounted = extractExpressRoutes(app).map(formatRoute).sort();
-    expect(mounted).toHaveLength(19);
+    expect(mounted).toHaveLength(20);
     expect(mounted).toEqual([...publicRoutes, ...protectedRoutes].map(formatRoute).sort());
     expect(findUnregisteredRoutes(app)).toEqual([]);
 
@@ -368,7 +379,7 @@ describe("R-01 route access control and registry completeness (AC-43)", () => {
       }
       swept += 1;
     }
-    expect(swept).toBe(14);
+    expect(swept).toBe(15);
 
     const foreignCancel = await requestApp(
       "POST",

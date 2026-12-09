@@ -47,6 +47,7 @@ export const protectedRoutes: ReadonlyArray<ProtectedRoute> = [
   { method: "POST", path: "/api/orders/:id/accept", roles: [Role.OPERATOR] },
   { method: "POST", path: "/api/orders/:id/reject", roles: [Role.OPERATOR] },
   { method: "POST", path: "/api/orders/:id/cancel", roles: [Role.CUSTOMER] },
+  { method: "POST", path: "/api/orders/:id/operator-cancel", roles: [Role.OPERATOR] },
   { method: "POST", path: "/api/orders/:id/pay", roles: [Role.CUSTOMER] },
   { method: "POST", path: "/api/orders/:id/start", roles: [Role.OPERATOR] },
   { method: "POST", path: "/api/orders/:id/ready", roles: [Role.OPERATOR] },

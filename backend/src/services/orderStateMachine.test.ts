@@ -1,6 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { OrderStatus } from "@prisma/client";
-import { assertTransition, canTransition } from "./orderStateMachine.js";
+import {
+  assertCustomerCancel,
+  assertOperatorCancel,
+  assertTransition,
+  canCustomerCancel,
+  canOperatorCancel,
+  canTransition,
+} from "./orderStateMachine.js";
 import { AppError } from "../middleware/error.js";
 
 describe("orderStateMachine (AC-35, BR-06)", () => {
@@ -55,7 +62,7 @@ describe("orderStateMachine (AC-35, BR-06)", () => {
 describe("orderStateMachine cancellation (AC-60, BR-06, BR-10)", () => {
   it.each([
     ["PENDING", true],
-    ["ACCEPTED", false],
+    ["ACCEPTED", true],
     ["PREPARING", false],
     ["READY", false],
     ["COMPLETED", false],
@@ -125,16 +132,17 @@ describe("orderStateMachine full transition table (AC-81, BR-06)", () => {
     "PENDING -> CANCELLED",
     "PENDING -> REJECTED",
     "ACCEPTED -> PREPARING",
+    "ACCEPTED -> CANCELLED",
     "PREPARING -> READY",
     "READY -> COMPLETED",
   ];
   const PAIRS = STATUSES.flatMap((from) => STATUSES.map((to) => [from, to] as const));
 
-  it("TEST-81: the table covers all 49 ordered pairs and lists 6 as allowed", () => {
+  it("TEST-81: the table covers all 49 ordered pairs and lists 7 as allowed", () => {
     expect(STATUSES).toHaveLength(7);
     expect(PAIRS).toHaveLength(49);
     const listed = PAIRS.filter(([from, to]) => ALLOWED.includes(`${from} -> ${to}`));
-    expect(listed).toHaveLength(6);
+    expect(listed).toHaveLength(7);
   });
 
   it.each(PAIRS)("TEST-81: %s -> %s", (from, to) => {
@@ -159,5 +167,71 @@ describe("orderStateMachine full transition table (AC-81, BR-06)", () => {
       code: "INVALID_TRANSITION",
       details: { from, to },
     });
+  });
+});
+
+describe("orderStateMachine cancel rules per role (AC-127, BR-10, FR-17)", () => {
+  const STATUSES = Object.values(OrderStatus);
+  const NOBODY_CANCELS = ["PREPARING", "READY", "COMPLETED", "REJECTED", "CANCELLED"] as const;
+
+  /** Runs `check` and returns what it threw, so each rule is compared with the same 409. */
+  function thrownBy(check: () => unknown): unknown {
+    try {
+      check();
+    } catch (err) {
+      return err;
+    }
+    return undefined;
+  }
+
+  it("TEST-127: the table allows ACCEPTED -> CANCELLED and only PENDING and ACCEPTED may reach CANCELLED", () => {
+    expect(STATUSES).toHaveLength(7);
+    for (const from of STATUSES) {
+      expect(canTransition(from, "CANCELLED"), from).toBe(from === "PENDING" || from === "ACCEPTED");
+    }
+  });
+
+  it.each(STATUSES)("TEST-127: the Customer rule allows cancel only from PENDING (%s)", (from) => {
+    const allowed = from === "PENDING";
+    expect(canCustomerCancel(from)).toBe(allowed);
+
+    const thrown = thrownBy(() => assertCustomerCancel(from));
+    if (allowed) {
+      expect(thrown).toBeUndefined();
+      return;
+    }
+    expect(thrown).toBeInstanceOf(AppError);
+    expect(thrown).toMatchObject({
+      statusCode: 409,
+      code: "INVALID_TRANSITION",
+      details: { from, to: "CANCELLED" },
+    });
+  });
+
+  it.each(STATUSES)("TEST-127: the Operator rule allows cancel only from ACCEPTED (%s)", (from) => {
+    const allowed = from === "ACCEPTED";
+    expect(canOperatorCancel(from)).toBe(allowed);
+
+    const thrown = thrownBy(() => assertOperatorCancel(from));
+    if (allowed) {
+      expect(thrown).toBeUndefined();
+      return;
+    }
+    expect(thrown).toBeInstanceOf(AppError);
+    expect(thrown).toMatchObject({
+      statusCode: 409,
+      code: "INVALID_TRANSITION",
+      details: { from, to: "CANCELLED" },
+    });
+  });
+
+  it.each(NOBODY_CANCELS)("TEST-127: nobody can cancel from %s", (from) => {
+    expect(canTransition(from, "CANCELLED")).toBe(false);
+    expect(canCustomerCancel(from)).toBe(false);
+    expect(canOperatorCancel(from)).toBe(false);
+  });
+
+  it("TEST-127: no status is cancellable by both roles, so the two rules never overlap", () => {
+    expect(STATUSES.filter((from) => canCustomerCancel(from) && canOperatorCancel(from))).toEqual([]);
   });
 });

@@ -21,7 +21,7 @@
 
 Each contract below keeps its own revision history and a **Status** line with exactly one of: planned, in progress, implemented, tested, accepted. Log every change there with a reason; do not rewrite earlier entries.
 
-F-09 is implemented and tested. F-10 to F-13 and R-04 are not implemented, and their tests are `NOT RUN` in `docs/traceability.md`.
+F-09 and F-12 are implemented and tested. F-10, F-11, F-13 and R-04 are not implemented, and their tests are `NOT RUN` in `docs/traceability.md`.
 
 ## 1. Contract index
 
@@ -544,15 +544,16 @@ In addition to the Product Definition of Done:
 | Requirements | FR-17, BR-06, BR-10, BR-05, BR-15 |
 | Sprint | 3 |
 | Depends on | F-07, F-08 |
-| Contract version | 1.1 (2026-12-09) |
-| Status | planned |
-| Issue / branch | issue to be opened / `feature/F-12-operator-cancel` |
+| Contract version | 1.2 (2026-12-09) |
+| Status | tested |
+| Issue / branch | #86 / `feature/F-12-operator-cancel` |
 
 ### Revision history
 | Version | Date | Change | Reason |
 |---|---|---|---|
 | 1.0 | 2026-11-28 | Initial contract, status planned | Before implementation |
 | 1.1 | 2026-12-09 | §2.1 lists the E2E test TEST-87 (`fulfilment.spec.ts`): an unpaid `ACCEPTED` row expects the single button `Cancel order` instead of no button. No AC or STS changed | The operator row now carries `Cancel order` (§3), so the existing no-button assertion fails (Issue #86) |
+| 1.2 | 2026-12-09 | Status tested: red at `e98d7fc`, green and full run at `f7c11f6`. No AC, STS or decision changed | F-12 green (Issue #86) |
 
 ### 1. Feature design
 
