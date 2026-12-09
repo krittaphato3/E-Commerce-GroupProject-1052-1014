@@ -181,14 +181,14 @@ Cloud Run revision history (`gcloud run revisions list --service toktickit --reg
 
 - The production seed creates only `operator1@campusbites.test` by default (`SEED_DEMO_DATA` unset or `false`).
 - For the demo, the migration job `toktickit-migrate` was updated with `SEED_DEMO_DATA=true` and the secret `toktickit-demo-password` mounted as `SEED_CUSTOMER_PASSWORD`, so the demo customers `customer1` and `customer2` exist.
-- Passwords are never written in the repository or in this document. The seed is create-only: it never changes the password hash of an existing user. Therefore the current value of `toktickit-admin-password` or `toktickit-demo-password` is the password of an account only if the account was created from that version. It may differ for accounts created earlier. Before relying on a secret, confirm it by logging in. If login returns 401, ask the team for the working password and supply it through an environment variable, never in a command line, a file or a commit.
-- To read a secret value in Cloud Shell, run the command below with the secret name (`toktickit-admin-password` for the operator, `toktickit-demo-password` for customers). The limit above applies: the value read is not proof of the account password.
+- Passwords are never written in the repository or in this document. The seed is create-only: it never changes the password hash of an existing user. Therefore, if a secret is rotated later without updating Cloud SQL, the current value of `toktickit-admin-password` or `toktickit-demo-password` may differ from an existing account's stored hash. Before relying on a rotated secret, confirm it by logging in; if login returns 401, supply the working password through an environment variable (never in a command line, a file or a commit) or reconcile the stored hash.
+- To read a secret value in Cloud Shell, run the command below with the secret name (`toktickit-admin-password` for operators, `toktickit-demo-password` for customers):
 
   ```bash
   gcloud secrets versions access latest --secret=<name>
   ```
 
-- **Known defect DEF-01** (`docs/change-register.md`): on 2026-11-28 the current values of both secrets returned 401 for `operator1`, `customer1` and `customer2` (`docs/evidence/CHECK-01-2f6cc46.txt`, Finding). Status: **documented; password reconciliation remains**. The cause is unconfirmed.
+- **Defect DEF-01 (resolved 2026-12-09, Issue #87)** (`docs/change-register.md`): on 2026-11-28 the current values of both secrets returned 401 for `operator1`, `customer1` and `customer2` (`docs/evidence/CHECK-01-2f6cc46.txt`, Finding). On 2026-12-09, the stored `passwordHash` values in Cloud SQL (`toktickit-pg`) for `operator1@campusbites.test`, `operator2@campusbites.test`, `customer1@campusbites.test` and `customer2@campusbites.test` were reconciled to match `toktickit-admin-password` (version 1) and `toktickit-demo-password` (version 1), and all four accounts returned `HTTP 200` on `POST /api/auth/login` against the deployed service.
 
 ## 11. Cost control
 
