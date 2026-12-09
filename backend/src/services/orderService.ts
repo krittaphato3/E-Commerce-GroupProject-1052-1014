@@ -1,6 +1,7 @@
 import type { OrderStatus, PaymentStatus, Prisma, Role } from "@prisma/client";
 import { prisma } from "../db/prisma.js";
 import { AppError } from "../middleware/error.js";
+import type { OrderListQuery } from "../middleware/orderListQuerySchema.js";
 import type { OrderCreateBody } from "../middleware/validate.js";
 import { orderRepository } from "../repositories/orderRepository.js";
 import { isOrderable, maxLineQuantity } from "./menuRules.js";
@@ -360,38 +361,53 @@ export const orderService = {
     return toDetailView(order);
   },
 
-  /** FR-07: the caller's own orders, newest first (at most 200). */
-  async listMine(customerId: number): Promise<OrderSummaryView[]> {
-    const orders = await orderRepository.findRecentByCustomer(customerId);
+  /** FR-07/FR-15: the caller's own orders, newest first, filtered and paginated. */
+  async listMine(
+    customerId: number,
+    query: OrderListQuery
+  ): Promise<{ orders: OrderSummaryView[]; page: number; pageSize: number; total: number }> {
+    const { orders, total } = await orderRepository.findRecentByCustomer(customerId, query);
 
-    return orders.map((order) => ({
-      id: order.id,
-      orderNumber: formatOrderNumber(order.id),
-      status: order.status,
-      paymentStatus: order.paymentStatus,
-      totalSatang: order.totalSatang,
-      itemCount: order._count.items,
-      createdAt: order.createdAt.toISOString(),
-    }));
+    return {
+      orders: orders.map((order) => ({
+        id: order.id,
+        orderNumber: formatOrderNumber(order.id),
+        status: order.status,
+        paymentStatus: order.paymentStatus,
+        totalSatang: order.totalSatang,
+        itemCount: order._count.items,
+        createdAt: order.createdAt.toISOString(),
+      })),
+      page: query.page,
+      pageSize: query.pageSize,
+      total,
+    };
   },
 
-  /** FR-08/AC-32/AC-33: operator order list, oldest first, with optional status filter (at most 200). */
-  async listForOperator(status?: OrderStatus): Promise<OperatorOrderSummaryView[]> {
-    const orders = await orderRepository.findAllForOperator(status);
+  /** FR-08/FR-15: operator order list, oldest first, filtered and paginated. */
+  async listForOperator(
+    query: OrderListQuery
+  ): Promise<{ orders: OperatorOrderSummaryView[]; page: number; pageSize: number; total: number }> {
+    const { orders, total } = await orderRepository.findAllForOperator(query);
 
-    return orders.map((order) => ({
-      id: order.id,
-      orderNumber: formatOrderNumber(order.id),
-      customer: {
-        id: order.customer.id,
-        displayName: order.customer.displayName,
-      },
-      status: order.status,
-      paymentStatus: order.paymentStatus,
-      totalSatang: order.totalSatang,
-      itemCount: order._count.items,
-      createdAt: order.createdAt.toISOString(),
-    }));
+    return {
+      orders: orders.map((order) => ({
+        id: order.id,
+        orderNumber: formatOrderNumber(order.id),
+        customer: {
+          id: order.customer.id,
+          displayName: order.customer.displayName,
+        },
+        status: order.status,
+        paymentStatus: order.paymentStatus,
+        totalSatang: order.totalSatang,
+        itemCount: order._count.items,
+        createdAt: order.createdAt.toISOString(),
+      })),
+      page: query.page,
+      pageSize: query.pageSize,
+      total,
+    };
   },
 
   /** FR-09/BR-06/BR-15/AC-34..37/AC-40: accept a PENDING order with atomic state transition and history. */

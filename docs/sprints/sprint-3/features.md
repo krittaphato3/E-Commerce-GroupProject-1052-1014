@@ -318,14 +318,15 @@ In addition to the Product Definition of Done:
 | Requirements | FR-15, BR-07 |
 | Sprint | 3 |
 | Depends on | F-03, F-04 |
-| Contract version | 1.0 (2026-11-28) |
-| Status | planned |
-| Issue / branch | issue to be opened / `feature/F-10-search-filter` |
+| Contract version | 1.1 (2026-12-09) |
+| Status | tested |
+| Issue / branch | #88 / `feature/F-10-search-filter` |
 
 ### Revision history
 | Version | Date | Change | Reason |
 |---|---|---|---|
 | 1.0 | 2026-11-28 | Initial contract, status planned | Before implementation |
+| 1.1 | 2026-12-09 | Status set to tested; TDD red `c3b43ed`, green `efe7767`, screenshots and traceability recorded | F-10 implemented and verified (Issue #88) |
 
 ### 1. Feature design
 

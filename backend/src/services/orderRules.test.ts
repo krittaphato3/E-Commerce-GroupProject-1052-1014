@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { calculateOrderTotal, formatOrderNumber } from "./orderRules.js";
+import { calculateOrderTotal, formatOrderNumber, parseOrderNumberQuery } from "./orderRules.js";
 import { orderCreateSchema } from "../middleware/validate.js";
 
 describe("TEST-15 (unit): calculateOrderTotal (AC-15, BR-03)", () => {
@@ -69,7 +69,7 @@ describe("TEST-18 (unit): the strict order schema (AC-16, AC-18, BR-01)", () => 
     ).toBe(false);
   });
 
-  it("rejects client-supplied prices, totals, status and unknown fields", () => {
+  it("rejects unknown fields in orderCreateSchema", () => {
     expect(
       orderCreateSchema.safeParse({
         items: [{ menuItemId: 1, quantity: 1 }],
@@ -101,4 +101,24 @@ describe("TEST-18 (unit): the strict order schema (AC-16, AC-18, BR-01)", () => 
     expect(withNote(200).success).toBe(true);
     expect(withNote(201).success).toBe(false);
   });
+});
+
+describe("TEST-108 (unit): parseOrderNumberQuery (AC-108)", () => {
+  it.each([
+    ["CB-000012", 12],
+    ["cb-000012", 12],
+    ["000012", 12],
+    ["12", 12],
+    ["  CB-12  ", 12],
+    ["2147483647", 2147483647],
+  ])("parses valid order number %j as %i", (input, expected) => {
+    expect(parseOrderNumberQuery(input)).toBe(expected);
+  });
+
+  it.each(["", "   ", "CB-", "CB-12x", "-1", "0", "CB-0", "1.5", "XX-000012", "2147483648"])(
+    "rejects invalid order number %j",
+    (input) => {
+      expect(parseOrderNumberQuery(input)).toBeNull();
+    }
+  );
 });

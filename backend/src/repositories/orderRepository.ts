@@ -1,5 +1,38 @@
-import type { OrderStatus } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 import { prisma } from "../db/prisma.js";
+import type { OrderListQuery } from "../middleware/orderListQuerySchema.js";
+
+function buildOrderWhere(query: OrderListQuery, customerId?: number): Prisma.OrderWhereInput {
+  const where: Prisma.OrderWhereInput = {};
+
+  if (customerId !== undefined) {
+    where.customerId = customerId;
+  }
+  if (query.status !== undefined) {
+    where.status = query.status;
+  }
+  if (query.orderId !== undefined) {
+    where.id = query.orderId;
+  }
+  if (query.fromDate !== undefined || query.toExclusiveDate !== undefined) {
+    where.createdAt = {
+      ...(query.fromDate !== undefined ? { gte: query.fromDate } : {}),
+      ...(query.toExclusiveDate !== undefined ? { lt: query.toExclusiveDate } : {}),
+    };
+  }
+  if (query.customerName !== undefined) {
+    // Prisma's `contains` does not escape LIKE wildcards; PostgreSQL ILIKE uses `\` by default.
+    const escapedName = query.customerName.replace(/[\\%_]/g, "\\$&");
+    where.customer = {
+      displayName: {
+        contains: escapedName,
+        mode: "insensitive",
+      },
+    };
+  }
+
+  return where;
+}
 
 export const orderRepository = {
   /** Used to return 400 for an unknown menu item before the transaction starts. */
@@ -21,24 +54,42 @@ export const orderRepository = {
     });
   },
 
-  findRecentByCustomer(customerId: number) {
-    return prisma.order.findMany({
-      where: { customerId },
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: 200,
-      include: { _count: { select: { items: true } } },
-    });
+  async findRecentByCustomer(customerId: number, query: OrderListQuery) {
+    const where = buildOrderWhere(query, customerId);
+    const skip = (query.page - 1) * query.pageSize;
+
+    const [orders, total] = await Promise.all([
+      prisma.order.findMany({
+        where,
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        skip,
+        take: query.pageSize,
+        include: { _count: { select: { items: true } } },
+      }),
+      prisma.order.count({ where }),
+    ]);
+
+    return { orders, total };
   },
 
-  findAllForOperator(status?: OrderStatus) {
-    return prisma.order.findMany({
-      where: status ? { status } : undefined,
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      take: 200,
-      include: {
-        customer: { select: { id: true, displayName: true } },
-        _count: { select: { items: true } },
-      },
-    });
+  async findAllForOperator(query: OrderListQuery) {
+    const where = buildOrderWhere(query);
+    const skip = (query.page - 1) * query.pageSize;
+
+    const [orders, total] = await Promise.all([
+      prisma.order.findMany({
+        where,
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        skip,
+        take: query.pageSize,
+        include: {
+          customer: { select: { id: true, displayName: true } },
+          _count: { select: { items: true } },
+        },
+      }),
+      prisma.order.count({ where }),
+    ]);
+
+    return { orders, total };
   },
 };

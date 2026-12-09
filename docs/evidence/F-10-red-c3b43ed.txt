@@ -1,0 +1,624 @@
+﻿F-10 TDD RED run on commit c3b43ed
+
+=== Backend RED: npx vitest run src/services/orderRules.test.ts src/middleware/orderListQuerySchema.test.ts tests/orders.search.test.ts ===
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mD:/Library/Uni/Y3T1/Software Eng/Group Project/backend[39m
+
+ [31m❯[39m tests/orders.search.test.ts [2m([22m[2m7 tests[22m[2m | [22m[31m7 failed[39m[2m)[22m[33m 726[2mms[22m[39m
+[31m   [31m×[31m F-10 Order search, filter and pagination (AC-105 to AC-112)[2m > [22mTEST-105: filters by each status and preserves default ordering on both endpoints[39m[32m 172[2mms[22m[39m
+[31m     → expected undefined to be 7 // Object.is equality[39m
+[31m   [31m×[31m F-10 Order search, filter and pagination (AC-105 to AC-112)[2m > [22mTEST-106: enforces inclusive Asia/Bangkok date boundaries to the millisecond[39m[32m 90[2mms[22m[39m
+[31m     → expected [ 4, 3, 2, 1 ] to deeply equal [ 3, 2 ][39m
+[31m   [31m×[31m F-10 Order search, filter and pagination (AC-105 to AC-112)[2m > [22mTEST-107: rejects invalid query params with 400 and ignores empty ones[39m[32m 74[2mms[22m[39m
+[31m     → expected 200 to be 400 // Object.is equality[39m
+[31m   [31m×[31m F-10 Order search, filter and pagination (AC-105 to AC-112)[2m > [22mTEST-109: operator customerName search is case-insensitive and treats % and _ literally[39m[32m 81[2mms[22m[39m
+[31m     → expected undefined to be 1 // Object.is equality[39m
+[31m   [31m×[31m F-10 Order search, filter and pagination (AC-105 to AC-112)[2m > [22mTEST-110: enforces ownership on /mine and rejects customerName on /mine, 401/403 on wrong roles[39m[32m 82[2mms[22m[39m
+[31m     → expected [ { id: 1, …(6) } ] to deeply equal [][39m
+[31m   [31m×[31m F-10 Order search, filter and pagination (AC-105 to AC-112)[2m > [22mTEST-111: paginates both endpoints with default 20, custom pageSize, and empty past-end page[39m[32m 135[2mms[22m[39m
+[31m     → expected undefined to be 1 // Object.is equality[39m
+[31m   [31m×[31m F-10 Order search, filter and pagination (AC-105 to AC-112)[2m > [22mTEST-112: combines multiple filters with AND and computes matching total[39m[32m 90[2mms[22m[39m
+[31m     → expected undefined to be 1 // Object.is equality[39m
+ [31m❯[39m src/services/orderRules.test.ts [2m([22m[2m30 tests[22m[2m | [22m[31m16 failed[39m[2m)[22m[32m 8[2mms[22m[39m
+   [32m✓[39m TEST-15 (unit): calculateOrderTotal (AC-15, BR-03)[2m > [22msums unit price times quantity for every line[32m 1[2mms[22m[39m
+   [32m✓[39m TEST-15 (unit): calculateOrderTotal (AC-15, BR-03)[2m > [22mreturns 0 for an empty line list[32m 0[2mms[22m[39m
+   [32m✓[39m TEST-15 (unit): calculateOrderTotal (AC-15, BR-03)[2m > [22mformats the order number as CB- plus the id padded to six digits[32m 0[2mms[22m[39m
+   [32m✓[39m TEST-18 (unit): the strict order schema (AC-16, AC-18, BR-01)[2m > [22maccepts a valid order body[32m 1[2mms[22m[39m
+   [32m✓[39m TEST-18 (unit): the strict order schema (AC-16, AC-18, BR-01)[2m > [22mrejects the invalid quantity 0[32m 0[2mms[22m[39m
+   [32m✓[39m TEST-18 (unit): the strict order schema (AC-16, AC-18, BR-01)[2m > [22mrejects the invalid quantity -1[32m 0[2mms[22m[39m
+   [32m✓[39m TEST-18 (unit): the strict order schema (AC-16, AC-18, BR-01)[2m > [22mrejects the invalid quantity 1.5[32m 0[2mms[22m[39m
+   [32m✓[39m TEST-18 (unit): the strict order schema (AC-16, AC-18, BR-01)[2m > [22mrejects the invalid quantity 2[32m 0[2mms[22m[39m
+   [32m✓[39m TEST-18 (unit): the strict order schema (AC-16, AC-18, BR-01)[2m > [22mrejects the invalid quantity 6[32m 0[2mms[22m[39m
+   [32m✓[39m TEST-18 (unit): the strict order schema (AC-16, AC-18, BR-01)[2m > [22mrejects the invalid quantity 11[32m 0[2mms[22m[39m
+   [32m✓[39m TEST-18 (unit): the strict order schema (AC-16, AC-18, BR-01)[2m > [22mTEST-149 (unit): accepts a line quantity of 5 and rejects 6 (AC-149)[32m 0[2mms[22m[39m
+   [32m✓[39m TEST-18 (unit): the strict order schema (AC-16, AC-18, BR-01)[2m > [22mrejects an empty item list, more than ten lines and a duplicated item[32m 0[2mms[22m[39m
+   [32m✓[39m TEST-18 (unit): the strict order schema (AC-16, AC-18, BR-01)[2m > [22mrejects unknown fields in orderCreateSchema[32m 0[2mms[22m[39m
+   [32m✓[39m TEST-18 (unit): the strict order schema (AC-16, AC-18, BR-01)[2m > [22menforces the pickup note boundary of 200 characters[32m 0[2mms[22m[39m
+[31m   [31m×[31m TEST-108 (unit): parseOrderNumberQuery (AC-108)[2m > [22mparses valid order number "CB-000012" as 12[39m[32m 2[2mms[22m[39m
+[31m     → (0 , parseOrderNumberQuery) is not a function[39m
+[31m   [31m×[31m TEST-108 (unit): parseOrderNumberQuery (AC-108)[2m > [22mparses valid order number "cb-000012" as 12[39m[32m 0[2mms[22m[39m
+[31m     → (0 , parseOrderNumberQuery) is not a function[39m
+[31m   [31m×[31m TEST-108 (unit): parseOrderNumberQuery (AC-108)[2m > [22mparses valid order number "000012" as 12[39m[32m 0[2mms[22m[39m
+[31m     → (0 , parseOrderNumberQuery) is not a function[39m
+[31m   [31m×[31m TEST-108 (unit): parseOrderNumberQuery (AC-108)[2m > [22mparses valid order number "12" as 12[39m[32m 0[2mms[22m[39m
+[31m     → (0 , parseOrderNumberQuery) is not a function[39m
+[31m   [31m×[31m TEST-108 (unit): parseOrderNumberQuery (AC-108)[2m > [22mparses valid order number "  CB-12  " as 12[39m[32m 0[2mms[22m[39m
+[31m     → (0 , parseOrderNumberQuery) is not a function[39m
+[31m   [31m×[31m TEST-108 (unit): parseOrderNumberQuery (AC-108)[2m > [22mparses valid order number "2147483647" as 2147483647[39m[32m 0[2mms[22m[39m
+[31m     → (0 , parseOrderNumberQuery) is not a function[39m
+[31m   [31m×[31m TEST-108 (unit): parseOrderNumberQuery (AC-108)[2m > [22mrejects invalid order number ""[39m[32m 0[2mms[22m[39m
+[31m     → (0 , parseOrderNumberQuery) is not a function[39m
+[31m   [31m×[31m TEST-108 (unit): parseOrderNumberQuery (AC-108)[2m > [22mrejects invalid order number "   "[39m[32m 0[2mms[22m[39m
+[31m     → (0 , parseOrderNumberQuery) is not a function[39m
+[31m   [31m×[31m TEST-108 (unit): parseOrderNumberQuery (AC-108)[2m > [22mrejects invalid order number "CB-"[39m[32m 0[2mms[22m[39m
+[31m     → (0 , parseOrderNumberQuery) is not a function[39m
+[31m   [31m×[31m TEST-108 (unit): parseOrderNumberQuery (AC-108)[2m > [22mrejects invalid order number "CB-12x"[39m[32m 0[2mms[22m[39m
+[31m     → (0 , parseOrderNumberQuery) is not a function[39m
+[31m   [31m×[31m TEST-108 (unit): parseOrderNumberQuery (AC-108)[2m > [22mrejects invalid order number "-1"[39m[32m 0[2mms[22m[39m
+[31m     → (0 , parseOrderNumberQuery) is not a function[39m
+[31m   [31m×[31m TEST-108 (unit): parseOrderNumberQuery (AC-108)[2m > [22mrejects invalid order number "0"[39m[32m 0[2mms[22m[39m
+[31m     → (0 , parseOrderNumberQuery) is not a function[39m
+[31m   [31m×[31m TEST-108 (unit): parseOrderNumberQuery (AC-108)[2m > [22mrejects invalid order number "CB-0"[39m[32m 0[2mms[22m[39m
+[31m     → (0 , parseOrderNumberQuery) is not a function[39m
+[31m   [31m×[31m TEST-108 (unit): parseOrderNumberQuery (AC-108)[2m > [22mrejects invalid order number "1.5"[39m[32m 0[2mms[22m[39m
+[31m     → (0 , parseOrderNumberQuery) is not a function[39m
+[31m   [31m×[31m TEST-108 (unit): parseOrderNumberQuery (AC-108)[2m > [22mrejects invalid order number "XX-000012"[39m[32m 0[2mms[22m[39m
+[31m     → (0 , parseOrderNumberQuery) is not a function[39m
+[31m   [31m×[31m TEST-108 (unit): parseOrderNumberQuery (AC-108)[2m > [22mrejects invalid order number "2147483648"[39m[32m 0[2mms[22m[39m
+[31m     → (0 , parseOrderNumberQuery) is not a function[39m
+npx.cmd : 
+At line:10 char:1
++ npx.cmd vitest run src/services/orderRules.test.ts src/middleware/ord ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/middleware/orderListQuerySchema.test.ts[2m [ 
+src/middleware/orderListQuerySchema.test.ts ][22m
+[31m[1mError[22m: Cannot find module './orderListQuerySchema.js' imported from 'D:/Library/Uni/Y3T1/Software 
+Eng/Group Project/backend/src/middleware/orderListQuerySchema.test.ts'[39m
+[36m [2m❯[22m src/middleware/orderListQuerySchema.test.ts:[2m2:1[22m[39m
+    [90m  1| [39m[35mimport[39m { describe[33m,[39m it[33m,[39m expect } [35mfrom[39m 
+[32m"vitest"[39m[33m;[39m
+    [90m  2| [39m[35mimport[39m { parseOrderListQuery } [35mfrom[39m 
+[32m"./orderListQuerySchema.js"[39m[33m;[39m
+    [90m   | [39m[31m^[39m
+    [90m  3| [39m[35mimport[39m { [33mAppError[39m } [35mfrom[39m [32m"./error.js"[39m[33m;[39m
+    [90m  4| [39m
+
+[31m[1mCaused by: Error[22m: Failed to load url ./orderListQuerySchema.js (resolved id: ./orderListQuerySchema.js) 
+in D:/Library/Uni/Y3T1/Software Eng/Group Project/backend/src/middleware/orderListQuerySchema.test.ts. Does the file 
+exist?[39m
+[90m [2m❯[22m loadAndTransform 
+../../../Software%20Eng/Group%20Project/node_modules/vite/dist/node/chunks/dep-CkSfqg8D.js:[2m36043:17[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/24]⎯[22m[39m
+
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 23 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/orders.search.test.ts[2m > [22mF-10 Order search, filter and pagination (AC-105 to 
+AC-112)[2m > [22mTEST-105: filters by each status and preserves default ordering on both endpoints
+[31m[1mAssertionError[22m: expected undefined to be 7 // Object.is equality[39m
+
+[32m- Expected:[39m 
+7
+
+[31m+ Received:[39m 
+undefined
+
+[36m [2m❯[22m tests/orders.search.test.ts:[2m96:32[22m[39m
+    [90m 94| [39m    const mineAll = await request(app).get("/api/orders/mine").set("Co…
+    [90m 95| [39m    [34mexpect[39m(mineAll[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m 96| [39m    
+[34mexpect[39m(mineAll[33m.[39mbody[33m.[39mtotal)[33m.[39m[34mtoBe[39m([34m7[39m)[33m;[39m
+    [90m   | [39m                               [31m^[39m
+    [90m 97| [39m    expect(mineAll.body.orders.map((o: { createdAt: string }) => o.cre…
+    [90m 98| [39m      [...mineAll.body.orders].map((o: { createdAt: string }) => o.cre…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/24]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/orders.search.test.ts[2m > [22mF-10 Order search, filter and pagination (AC-105 to 
+AC-112)[2m > [22mTEST-106: enforces inclusive Asia/Bangkok date boundaries to the millisecond
+[31m[1mAssertionError[22m: expected [ 4, 3, 2, 1 ] to deeply equal [ 3, 2 ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[31m+   4,[39m
+[2m    3,[22m
+[2m    2,[22m
+[31m+   1,[39m
+[2m  ][22m
+
+[36m [2m❯[22m tests/orders.search.test.ts:[2m153:65[22m[39m
+    [90m151| [39m      [33m.[39m[35mset[39m([32m"Cookie"[39m[33m,[39m c1Cookie)[33m;[39m
+    [90m152| [39m    [34mexpect[39m(oneDay[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m153| [39m    expect(oneDay.body.orders.map((o: { id: number }) => o.id)).toEqua…
+    [90m   | [39m                                                                [31m^[39m
+    [90m154| [39m
+    [90m155| [39m    [35mconst[39m fromOnly [33m=[39m [35mawait[39m [34mrequest[39m(app)
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/24]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/orders.search.test.ts[2m > [22mF-10 Order search, filter and pagination (AC-105 to 
+AC-112)[2m > [22mTEST-107: rejects invalid query params with 400 and ignores empty ones
+[31m[1mAssertionError[22m: expected 200 to be 400 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 400[39m
+[31m+ 200[39m
+
+[36m [2m❯[22m tests/orders.search.test.ts:[2m183:32[22m[39m
+    [90m181| [39m      [33m.[39m[35mget[39m([32m"/api/orders/mine?from=2026-11-12&to=2026-11-10"[39m)
+    [90m182| [39m      [33m.[39m[35mset[39m([32m"Cookie"[39m[33m,[39m c1Cookie)[33m;[39m
+    [90m183| [39m    
+[34mexpect[39m(invalidMine[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m400[39m)[33m;[39m
+    [90m   | [39m                               [31m^[39m
+    [90m184| [39m    [34mexpect[39m(invalidMine[33m.[39mbody[33m.[39merror[33m.[39mcode)[33m.[39m[34mtoBe
+[39m([32m"VALIDATION_ERROR"[39m)[33m;[39m
+    [90m185| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/24]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/orders.search.test.ts[2m > [22mF-10 Order search, filter and pagination (AC-105 to 
+AC-112)[2m > [22mTEST-109: operator customerName search is case-insensitive and treats % and _ literally
+[31m[1mAssertionError[22m: expected undefined to be 1 // Object.is equality[39m
+
+[32m- Expected:[39m 
+1
+
+[31m+ Received:[39m 
+undefined
+
+[36m [2m❯[22m tests/orders.search.test.ts:[2m220:30[22m[39m
+    [90m218| [39m      [33m.[39m[35mset[39m([32m"Cookie"[39m[33m,[39m opCookie)[33m;[39m
+    [90m219| [39m    [34mexpect[39m(lower[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m220| [39m    
+[34mexpect[39m(lower[33m.[39mbody[33m.[39mtotal)[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m   | [39m                             [31m^[39m
+    [90m221| [39m    expect(lower.body.orders[0].customer.displayName).toBe("Alice Cust…
+    [90m222| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/24]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/orders.search.test.ts[2m > [22mF-10 Order search, filter and pagination (AC-105 to 
+AC-112)[2m > [22mTEST-110: enforces ownership on /mine and rejects customerName on /mine, 401/403 on wrong roles
+[31m[1mAssertionError[22m: expected [ { id: 1, …(6) } ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   {[39m
+[31m+     "createdAt": "2026-12-09T16:07:35.396Z",[39m
+[31m+     "id": 1,[39m
+[31m+     "itemCount": 1,[39m
+[31m+     "orderNumber": "CB-000001",[39m
+[31m+     "paymentStatus": "UNPAID",[39m
+[31m+     "status": "PENDING",[39m
+[31m+     "totalSatang": 6000,[39m
+[31m+   },[39m
+[31m+ ][39m
+
+[36m [2m❯[22m tests/orders.search.test.ts:[2m251:36[22m[39m
+    [90m249| [39m      [33m.[39m[35mset[39m([32m"Cookie"[39m[33m,[39m c1Cookie)[33m;[39m
+    [90m250| [39m    [34mexpect[39m(crossOrder[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m251| [39m    
+[34mexpect[39m(crossOrder[33m.[39mbody[33m.[39morders)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m   | [39m                                   [31m^[39m
+    [90m252| [39m    
+[34mexpect[39m(crossOrder[33m.[39mbody[33m.[39mtotal)[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+    [90m253| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/24]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/orders.search.test.ts[2m > [22mF-10 Order search, filter and pagination (AC-105 to 
+AC-112)[2m > [22mTEST-111: paginates both endpoints with default 20, custom pageSize, and empty past-end page
+[31m[1mAssertionError[22m: expected undefined to be 1 // Object.is equality[39m
+
+[2m Test Files [22m [1m[31m3 failed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[31m23 failed[39m[22m[2m | [22m[1m[32m14 passed[39m[22m[90m (37)[39m
+[2m   Start at [22m 23:07:34
+[2m   Duration [22m 1.50s[2m (transform 137ms, setup 32ms, collect 301ms, tests 733ms, environment 0ms, prepare 150ms)[22m
+
+
+[32m- Expected:[39m 
+1
+
+[31m+ Received:[39m 
+undefined
+
+[36m [2m❯[22m tests/orders.search.test.ts:[2m286:26[22m[39m
+    [90m284| [39m    const p1 = await request(app).get("/api/orders/mine").set("Cookie"…
+    [90m285| [39m    [34mexpect[39m(p1[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m286| [39m    
+[34mexpect[39m(p1[33m.[39mbody[33m.[39mpage)[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m   | [39m                         [31m^[39m
+    [90m287| [39m    
+[34mexpect[39m(p1[33m.[39mbody[33m.[39mpageSize)[33m.[39m[34mtoBe[39m([34m20[39m)[33m;[39m
+    [90m288| [39m    
+[34mexpect[39m(p1[33m.[39mbody[33m.[39mtotal)[33m.[39m[34mtoBe[39m([34m25[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/24]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/orders.search.test.ts[2m > [22mF-10 Order search, filter and pagination (AC-105 to 
+AC-112)[2m > [22mTEST-112: combines multiple filters with AND and computes matching total
+[31m[1mAssertionError[22m: expected undefined to be 1 // Object.is equality[39m
+
+[32m- Expected:[39m 
+1
+
+[31m+ Received:[39m 
+undefined
+
+[36m [2m❯[22m tests/orders.search.test.ts:[2m332:33[22m[39m
+    [90m330| [39m      [33m.[39m[35mset[39m([32m"Cookie"[39m[33m,[39m opCookie)[33m;[39m
+    [90m331| [39m    [34mexpect[39m(combined[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m332| [39m    
+[34mexpect[39m(combined[33m.[39mbody[33m.[39mtotal)[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m   | [39m                                [31m^[39m
+    [90m333| [39m    expect(combined.body.orders.map((o: { id: number }) => o.id)).toEq…
+    [90m334| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/24]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/services/orderRules.test.ts[2m > [22mTEST-108 (unit): parseOrderNumberQuery 
+(AC-108)[2m > [22mparses valid order number "CB-000012" as 12
+[41m[1m FAIL [22m[49m src/services/orderRules.test.ts[2m > [22mTEST-108 (unit): parseOrderNumberQuery 
+(AC-108)[2m > [22mparses valid order number "cb-000012" as 12
+[41m[1m FAIL [22m[49m src/services/orderRules.test.ts[2m > [22mTEST-108 (unit): parseOrderNumberQuery 
+(AC-108)[2m > [22mparses valid order number "000012" as 12
+[41m[1m FAIL [22m[49m src/services/orderRules.test.ts[2m > [22mTEST-108 (unit): parseOrderNumberQuery 
+(AC-108)[2m > [22mparses valid order number "12" as 12
+[41m[1m FAIL [22m[49m src/services/orderRules.test.ts[2m > [22mTEST-108 (unit): parseOrderNumberQuery 
+(AC-108)[2m > [22mparses valid order number "  CB-12  " as 12
+[41m[1m FAIL [22m[49m src/services/orderRules.test.ts[2m > [22mTEST-108 (unit): parseOrderNumberQuery 
+(AC-108)[2m > [22mparses valid order number "2147483647" as 2147483647
+[31m[1mTypeError[22m: (0 , parseOrderNumberQuery) is not a function[39m
+[36m [2m❯[22m src/services/orderRules.test.ts:[2m115:12[22m[39m
+    [90m113| [39m    [[32m"2147483647"[39m[33m,[39m [34m2147483647[39m][33m,[39m
+    [90m114| [39m  ])([32m"parses valid order number %j as %i"[39m[33m,[39m (input[33m,[39m expected) 
+[33m=>[39m {
+    [90m115| [39m    
+[34mexpect[39m([34mparseOrderNumberQuery[39m(input))[33m.[39m[34mtoBe[39m(expected)[33m;[39m
+    [90m   | [39m           [31m^[39m
+    [90m116| [39m  })[33m;[39m
+    [90m117| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/24]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/services/orderRules.test.ts[2m > [22mTEST-108 (unit): parseOrderNumberQuery 
+(AC-108)[2m > [22mrejects invalid order number ""
+[41m[1m FAIL [22m[49m src/services/orderRules.test.ts[2m > [22mTEST-108 (unit): parseOrderNumberQuery 
+(AC-108)[2m > [22mrejects invalid order number "   "
+[41m[1m FAIL [22m[49m src/services/orderRules.test.ts[2m > [22mTEST-108 (unit): parseOrderNumberQuery 
+(AC-108)[2m > [22mrejects invalid order number "CB-"
+[41m[1m FAIL [22m[49m src/services/orderRules.test.ts[2m > [22mTEST-108 (unit): parseOrderNumberQuery 
+(AC-108)[2m > [22mrejects invalid order number "CB-12x"
+[41m[1m FAIL [22m[49m src/services/orderRules.test.ts[2m > [22mTEST-108 (unit): parseOrderNumberQuery 
+(AC-108)[2m > [22mrejects invalid order number "-1"
+[41m[1m FAIL [22m[49m src/services/orderRules.test.ts[2m > [22mTEST-108 (unit): parseOrderNumberQuery 
+(AC-108)[2m > [22mrejects invalid order number "0"
+[41m[1m FAIL [22m[49m src/services/orderRules.test.ts[2m > [22mTEST-108 (unit): parseOrderNumberQuery 
+(AC-108)[2m > [22mrejects invalid order number "CB-0"
+[41m[1m FAIL [22m[49m src/services/orderRules.test.ts[2m > [22mTEST-108 (unit): parseOrderNumberQuery 
+(AC-108)[2m > [22mrejects invalid order number "1.5"
+[41m[1m FAIL [22m[49m src/services/orderRules.test.ts[2m > [22mTEST-108 (unit): parseOrderNumberQuery 
+(AC-108)[2m > [22mrejects invalid order number "XX-000012"
+[41m[1m FAIL [22m[49m src/services/orderRules.test.ts[2m > [22mTEST-108 (unit): parseOrderNumberQuery 
+(AC-108)[2m > [22mrejects invalid order number "2147483648"
+[31m[1mTypeError[22m: (0 , parseOrderNumberQuery) is not a function[39m
+[36m [2m❯[22m src/services/orderRules.test.ts:[2m121:14[22m[39m
+    [90m119| [39m    [32m"rejects invalid order number %j"[39m[33m,[39m
+    [90m120| [39m    (input) [33m=>[39m {
+    [90m121| [39m      
+[34mexpect[39m([34mparseOrderNumberQuery[39m(input))[33m.[39m[34mtoBeNull[39m()[33m;[39m
+    [90m   | [39m             [31m^[39m
+    [90m122| [39m    }
+    [90m123| [39m  )[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/24]⎯[22m[39m
+
+
+=== Frontend RED: npx vitest run src/pages/MyOrders.test.tsx src/pages/OperatorOrders.test.tsx ===
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mD:/Library/Uni/Y3T1/Software Eng/Group Project/frontend[39m
+
+npx.cmd : [90mstderr[2m | src/pages/MyOrders.test.tsx[2m > [22m[2mMy orders screen (AC-31)[2m > 
+[22m[2mTEST-31: shows a loading state while the request is pending
+At line:15 char:1
++ npx.cmd vitest run src/pages/MyOrders.test.tsx src/pages/OperatorOrde ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([90mstderr[2m...uest is pending:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[22m[39m⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in 
+`React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, 
+see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the 
+`v7_relativeSplatPath` future flag to opt-in early. For more information, see 
+https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+[90mstderr[2m | src/pages/OperatorOrders.test.tsx[2m > [22m[2mOperatorOrders screen (AC-32, AC-33, AC-34, AC-35, 
+AC-41)[2m > [22m[2mshows Loading orders… while the request is pending
+[22m[39m⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in 
+`React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, 
+see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the 
+`v7_relativeSplatPath` future flag to opt-in early. For more information, see 
+https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ [31m❯[39m src/pages/MyOrders.test.tsx [2m([22m[2m5 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 134[2mms[22m[39m
+   [32m✓[39m My orders screen (AC-31)[2m > [22mTEST-31: shows a loading state while the request is pending[32m 15[2mms[22m[39m
+   [32m✓[39m My orders screen (AC-31)[2m > [22mTEST-31: shows the empty state[32m 8[2mms[22m[39m
+   [32m✓[39m My orders screen (AC-31)[2m > [22mTEST-31: shows an error alert when the request fails[32m 29[2mms[22m[39m
+   [32m✓[39m My orders screen (AC-31)[2m > [22mTEST-31: renders a table with one row per order[32m 74[2mms[22m[39m
+[31m   [31m×[31m My orders screen (AC-31)[2m > [22mTEST-114: filters by status, dates, orderNumber without customerName, paginates, and shows 400 details and filtered empty text[39m[32m 8[2mms[22m[39m
+[31m     → Unable to find a label with the text of: Order number
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<section>[31m
+      [36m<h1[31m
+        [33mclass[31m=[32m"h3 mb-3"[31m
+      [36m>[31m
+        [0mMy orders[0m
+      [36m</h1>[31m
+      [36m<p[31m
+        [33mclass[31m=[32m"text-muted"[31m
+      [36m>[31m
+        [0mYou have no orders yet.[0m
+      [36m</p>[31m
+    [36m</section>[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+ [31m❯[39m src/pages/OperatorOrders.test.tsx [2m([22m[2m35 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 516[2mms[22m[39m
+   [32m✓[39m OperatorOrders screen (AC-32, AC-33, AC-34, AC-35, AC-41)[2m > [22mshows Loading orders… while the request is pending[32m 18[2mms[22m[39m
+   [32m✓[39m OperatorOrders screen (AC-32, AC-33, AC-34, AC-35, AC-41)[2m > [22mshows No orders to show. when the list is empty[32m 9[2mms[22m[39m
+   [32m✓[39m OperatorOrders screen (AC-32, AC-33, AC-34, AC-35, AC-41)[2m > [22mshows an error alert and retries when Retry is clicked[32m 80[2mms[22m[39m
+   [32m✓[39m OperatorOrders screen (AC-32, AC-33, AC-34, AC-35, AC-41)[2m > [22mrenders incoming orders table, filters by status with PENDING as default[32m 20[2mms[22m[39m
+   [32m✓[39m OperatorOrders screen (AC-32, AC-33, AC-34, AC-35, AC-41)[2m > [22maccepts a PENDING order, updates the row in place to Accepted without refetching[32m 12[2mms[22m[39m
+   [32m✓[39m OperatorOrders screen (AC-32, AC-33, AC-34, AC-35, AC-41)[2m > [22mon 409 INVALID_TRANSITION, shows error alert and reloads order list[32m 13[2mms[22m[39m
+   [32m✓[39m OperatorOrders screen (AC-32, AC-33, AC-34, AC-35, AC-41)[2m > [22mreconciles and displays the accepted order when switching to Accepted tab while accept is in flight[32m 16[2mms[22m[39m
+   [32m✓[39m OperatorOrders fulfilment actions (AC-86)[2m > [22mTEST-86: every row shows its payment badge and only the valid action[32m 58[2mms[22m[39m
+   [32m✓[39m OperatorOrders fulfilment actions (AC-86)[2m > [22mTEST-86: 'Start preparing' shows Updating… while pending, then the row shows the new status[32m 19[2mms[22m[39m
+   [32m✓[39m OperatorOrders fulfilment actions (AC-86)[2m > [22mTEST-86: 'Mark ready' shows Updating… while pending, then the row shows the new status[32m 15[2mms[22m[39m
+   [32m✓[39m OperatorOrders fulfilment actions (AC-86)[2m > [22mTEST-86: 'Complete' shows Updating… while pending, then the row shows the new status[32m 18[2mms[22m[39m
+   [32m✓[39m OperatorOrders fulfilment actions (AC-86)[2m > [22mTEST-86: 'Start preparing' reloads the list when the active filter no longer matches[32m 13[2mms[22m[39m
+   [32m✓[39m OperatorOrders fulfilment actions (AC-86)[2m > [22mTEST-86: 'Mark ready' reloads the list when the active filter no longer matches[32m 12[2mms[22m[39m
+   [32m✓[39m OperatorOrders fulfilment actions (AC-86)[2m > [22mTEST-86: 'Complete' reloads the list when the active filter no longer matches[32m 10[2mms[22m[39m
+   [32m✓[39m OperatorOrders fulfilment actions (AC-86)[2m > [22mTEST-86: a 409 from 'Start preparing' shows the API message and reloads the list[32m 7[2mms[22m[39m
+   [32m✓[39m OperatorOrders fulfilment actions (AC-86)[2m > [22mTEST-86: a 409 from 'Mark ready' shows the API message and reloads the list[32m 6[2mms[22m[39m
+   [32m✓[39m OperatorOrders fulfilment actions (AC-86)[2m > [22mTEST-86: a 409 from 'Complete' shows the API message and reloads the list[32m 7[2mms[22m[39m
+   [32m✓[39m OperatorOrders fulfilment actions (AC-86)[2m > [22mTEST-86: a 500 shows a generic alert and keeps the button[32m 6[2mms[22m[39m
+   [32m✓[39m OperatorOrders fulfilment actions (AC-86)[2m > [22mTEST-86: a network error shows a generic alert and keeps the button[32m 6[2mms[22m[39m
+   [32m✓[39m OperatorOrders rejection (AC-102)[2m > [22mTEST-102: Reject appears only on PENDING rows[32m 15[2mms[22m[39m
+   [32m✓[39m OperatorOrders rejection (AC-102)[2m > [22mTEST-102: the dialog is named after the order, starts empty, and only one is open[32m 15[2mms[22m[39m
+   [32m✓[39m OperatorOrders rejection (AC-102)[2m > [22mTEST-102: the counter shows the trimmed length, turns into an error above 200 and does not cut text[32m 8[2mms[22m[39m
+   [32m✓[39m OperatorOrders rejection (AC-102)[2m > [22mTEST-102: 4 characters shows a validation message and sends nothing[32m 7[2mms[22m[39m
+   [32m✓[39m OperatorOrders rejection (AC-102)[2m > [22mTEST-102: 201 characters shows a validation message and sends nothing[32m 10[2mms[22m[39m
+   [32m✓[39m OperatorOrders rejection (AC-102)[2m > [22mTEST-102: whitespace only shows a validation message and sends nothing[32m 7[2mms[22m[39m
+   [32m✓[39m OperatorOrders rejection (AC-102)[2m > [22mTEST-102: Back closes the dialog, sends nothing and clears the reason[32m 9[2mms[22m[39m
+   [32m✓[39m OperatorOrders rejection (AC-102)[2m > [22mTEST-102: a valid submit sends the trimmed reason, shows Rejecting…, then the row shows Rejected[32m 18[2mms[22m[39m
+   [32m✓[39m OperatorOrders rejection (AC-102)[2m > [22mTEST-102: under the Pending filter a successful reject reloads the list[32m 10[2mms[22m[39m
+   [32m✓[39m OperatorOrders rejection (AC-102)[2m > [22mTEST-102: a 409 closes the dialog, shows an alert and reloads the list[32m 11[2mms[22m[39m
+   [32m✓[39m OperatorOrders rejection (AC-102)[2m > [22mTEST-102: a 400 with a reason detail keeps the dialog and the typed text[32m 12[2mms[22m[39m
+   [32m✓[39m OperatorOrders rejection (AC-102)[2m > [22mTEST-102: a 400 without details keeps the dialog and the typed text[32m 10[2mms[22m[39m
+   [32m✓[39m OperatorOrders rejection (AC-102)[2m > [22mTEST-102: a 403 keeps the dialog and the typed text[32m 8[2mms[22m[39m
+   [32m✓[39m OperatorOrders rejection (AC-102)[2m > [22mTEST-102: a 500 keeps the dialog and the typed text[32m 12[2mms[22m[39m
+   [32m✓[39m OperatorOrders rejection (AC-102)[2m > [22mTEST-102: a network error keeps the dialog and the typed text[32m 11[2mms[22m[39m
+[31m   [31m×[31m OperatorOrders rejection (AC-102)[2m > [22mTEST-113: applies search filters, paginates, clears while keeping status, and shows 400 details[39m[32m 7[2mms[22m[39m
+[31m     → Unable to find a label with the text of: Customer name
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<section>[31m
+      [36m<h1[31m
+        [33mclass[31m=[32m"h3 mb-3"[31m
+      [36m>[31m
+        [0mIncoming orders[0m
+      [36m</h1>[31m
+      [36m<div[31m
+        [33maria-label[31m=[32m"Status filter"[31m
+        [33mclass[31m=[32m"btn-group flex-wrap mb-3"[31m
+        [33mrole[31m=[32m"group"[31m
+      [36m>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"btn btn-sm btn-primary"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mPending[0m
+        [36m</button>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"btn btn-sm btn-outline-primary"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mAll[0m
+        [36m</button>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"btn btn-sm btn-outline-primary"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mAccepted[0m
+        [36m</button>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"btn btn-sm btn-outline-primary"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mPreparing[0m
+        [36m</button>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"btn btn-sm btn-outline-primary"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mReady[0m
+        [36m</button>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"btn btn-sm btn-outline-primary"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mCompleted[0m
+        [36m</button>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"btn btn-sm btn-outline-primary"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mCancelled[0m
+        [36m</button>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"btn btn-sm btn-outline-primary"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mRejected[0m
+        [36m</button>[31m
+      [36m</div>[31m
+      [36m<p[31m
+        [33mclass[31m=[32m"text-muted"[31m
+      [36m>[31m
+        [0mNo orders to show.[0m
+      [36m</p>[31m
+    [36m</section>[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/pages/MyOrders.test.tsx[2m > [22mMy orders screen (AC-31)[2m > [22mTEST-114: filters 
+by status, dates, orderNumber without customerName, paginates, and shows 400 details and filtered empty text
+[31m[1mTestingLibraryElementError[22m: Unable to find a label with the text of: Order number
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<section>[31m
+      [36m<h1[31m
+        [33mclass[31m=[32m"h3 mb-3"[31m
+      [36m>[31m
+        [0mMy orders[0m
+      [36m</h1>[31m
+      [36m<p[31m
+        [33mclass[31m=[32m"text-muted"[31m
+      [36m>[31m
+        [0mYou have no orders yet.[0m
+      [36m</p>[31m
+    [36m</section>[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2m❯[22m getAllByLabelText ../node_modules/@testing-library/dom/dist/queries/label-text.js:[2m111:38[22m[39m
+[90m [2m❯[22m ../node_modules/@testing-library/dom/dist/query-helpers.js:[2m52:17[22m[39m
+[90m [2m❯[22m ../node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2m❯[22m src/pages/MyOrders.test.tsx:[2m101:29[22m[39m
+    [90m 99| [39m
+    [90m100| [39m    [90m// Typing does not trigger fetch[39m
+    [90m101| [39m    fireEvent.change(screen.getByLabelText("Order number"), { target: …
+    [90m   | [39m                            [31m^[39m
+    [90m102| [39m    fireEvent.change(screen.getByLabelText("From"), { target: { value:…
+    [90m103| [39m    fireEvent.change(screen.getByLabelText("To"), { target: { value: "…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/pages/OperatorOrders.test.tsx[2m > [22mOperatorOrders rejection (AC-102)[2m > 
+[22mTEST-113: applies search filters, paginates, clears while keeping status, and shows 400 details
+[31m[1mTestingLibraryElementError[22m: Unable to find a label with the text of: Customer name
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<section>[31m
+      [36m<h1[31m
+        [33mclass[31m=[32m"h3 mb-3"[31m
+      [36m>[31m
+        [0mIncoming orders[0m
+      [36m</h1>[31m
+      [36m<div[31m
+        [33maria-label[31m=[32m"Status filter"[31m
+        [33mclass[31m=[32m"btn-group flex-wrap mb-3"[31m
+        [33mrole[31m=[32m"group"[31m
+      [36m>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"btn btn-sm btn-primary"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mPending[0m
+        [36m</button>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"btn btn-sm btn-outline-primary"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mAll[0m
+        [36m</button>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"btn btn-sm btn-outline-primary"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mAccepted[0m
+        [36m</button>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"btn btn-sm btn-outline-primary"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mPreparing[0m
+        [36m</button>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"btn btn-sm btn-outline-primary"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mReady[0m
+        [36m</button>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"btn btn-sm btn-outline-primary"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mCompleted[0m
+        [36m</button>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"btn btn-sm btn-outline-primary"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mCancelled[0m
+        [36m</button>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"btn btn-sm btn-outline-primary"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mRejected[0m
+        [36m</button>[31m
+      [36m</div>[31m
+      [36m<p[31m
+        [33mclass[31m=[32m"text-muted"[31m
+      [36m>[31m
+        [0mNo orders to show.[0m
+      [36m</p>[31m
+    [36m</section>[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2m❯[22m getAllByLabelText ../node_modules/@testing-library/dom/dist/queries/label-text.js:[2m111:38[22m[39m
+[90m [2m❯[22m ../node_modules/@testing-library/dom/dist/query-helpers.js:[2m52:17[22m[39m
+[90m [2m❯[22m ../node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2m❯[22m src/pages/OperatorOrders.test.tsx:[2m682:29[22m[39m
+    [90m680| [39m
+    [90m681| [39m    [90m// Typing does not trigger fetch[39m
+    [90m682| [39m    fireEvent.change(screen.getByLabelText("Customer name"), { target:…
+    [90m   | [39m                            [31m^[39m
+    [90m683| [39m    fireEvent.change(screen.getByLabelText("Order number"), { target: …
+    [90m684| [39m    fireEvent.change(screen.getByLabelText("From"), { target: { value:…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m38 passed[39m[22m[90m (40)[39m
+[2m   Start at [22m 23:07:36
+[2m   Duration [22m 1.67s[2m (transform 136ms, setup 0ms, collect 452ms, tests 650ms, environment 1.30s, prepare 169ms)[22m
+
