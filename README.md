@@ -261,7 +261,8 @@ The deliverable document is assembled locally from these Markdown sources and su
 
 ## Known Limitations
 
-- **Not built yet (Sprint 3):** order search, filter and pagination (F-10), sales summary (F-11), operator cancellation and refund (F-12), login throttling (F-13). There is currently no limit on login attempts, no code path to `REFUNDED`, and order lists return at most 200 rows.
+- **Not built yet (Sprint 3):** order search, filter and pagination (F-10), sales summary (F-11), operator cancellation and refund (F-12). There is currently no code path to `REFUNDED`, and order lists return at most 200 rows.
+- **Login throttling (F-13) limitations:** after 5 failed logins for one email within 15 minutes, that email gets `429` for 15 minutes, so anyone who knows an email can lock that account for 15 minutes (NFR-11, DEC-53). There is no per-IP limit. Rows for emails that are never tried again stay in the `LoginThrottle` table until it is cleared.
 - **R-04 not done:** NFR-05 has only the local Sprint 1 baseline, `PASS (S1 baseline)` ([`docs/evidence/nfr05/`](docs/evidence/nfr05/summary.json)), with no measurement of the deployed build; loading, empty and error states are not yet verified on all screens (NFR-09).
 - **FND-01 ([#50](https://github.com/krittaphato3/E-Commerce-GroupProject-1052-1014/issues/50)):** an unbroken 200-character pickup note overflows horizontally on order detail.
 - **DEF-01:** on the deployed system, the current Secret Manager password values do not log in to the demo accounts; see [`docs/change-register.md`](docs/change-register.md).
