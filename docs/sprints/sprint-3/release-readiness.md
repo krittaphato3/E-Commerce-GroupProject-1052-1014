@@ -3,7 +3,7 @@
 | Item | Value |
 |---|---|
 | Document | `docs/sprints/sprint-3/release-readiness.md` |
-| Version | 1.1 |
+| Version | 1.2 |
 | Date | 2026-12-10 |
 | Evaluated commit | `dad286b` (head of `sprint-3-staging` after PR #72) |
 | Related | `docs/traceability.md`, `docs/change-register.md`, `docs/features.md`, `docs/sprints/sprint-3/features.md`, `docs/labs/lab-05/deployment.md` |
@@ -13,6 +13,7 @@
 |---|---|---|---|
 | 1.0 | 2026-11-28 | Initial readiness review, setup summary and remaining-work plan | Deliverable 2, Part E (Issue #60) |
 | 1.1 | 2026-12-10 | Status text for F-10 to F-13 and the R-04 code part updated: implemented, tested and on `main` (`36f28c4`). Other content still describes the review at `dad286b` | Align with `docs/srs.md` 1.16 and `docs/system-sds.md` 1.15 |
+| 1.2 | 2026-12-10 | F-09 status updated to released on `main` (`36f28c4`, PR #103); §4.4 lists all three migrations | Align with `docs/srs.md` 1.16 and `docs/system-sds.md` 1.15 |
 
 ## 1. Release candidate scope
 
@@ -20,7 +21,7 @@
 |---|---|---|
 | F-01 to F-04 (Sprint 1) | accepted (`sprint-1-v1.0`) | Re-run at `dad286b` |
 | F-05 to F-08, R-05 (Sprint 2) | accepted (`sprint-2-v2.0`, `2f6cc46`) | Re-run at `dad286b`; CHECK-01 on `2f6cc46` only |
-| F-09 Order rejection with reason | tested, on staging; **not released** | `15ea606`; re-run at `dad286b` |
+| F-09 Order rejection with reason | tested; released on `main` (`36f28c4`, PR #103) | `15ea606`; re-run at `dad286b` |
 | F-10 Search and filter | implemented and tested; on `main` (`36f28c4`) | `efe7767` |
 | F-11 Sales summary | implemented and tested; on `main` (`36f28c4`) | `f086136` |
 | F-12 Operator cancel and refund | implemented and tested; on `main` (`36f28c4`) | `f7c11f6` |
@@ -175,7 +176,7 @@ Full stack in containers: `docker compose up --build -d`, then open `http://loca
 
 ### 4.4 Migration and seed
 
-- `npm run db:migrate` runs `prisma migrate deploy`. There are two migrations: `0001_init`, `0002_index_hygiene`.
+- `npm run db:migrate` runs `prisma migrate deploy`. There are three Prisma migrations: `0001_init`, `0002_index_hygiene`, `20261209120000_0003_login_throttle`.
 - `npm run db:seed` is **create-only**: it never changes an existing user (including the password) or menu item. Changing a seed password in `.env` and re-seeding does **not** change an account that already exists. For a local database only, `npm run db:reset` drops, migrates and seeds again.
 - In the cloud, the job `toktickit-migrate` runs migration and seed on every normal release.
 
