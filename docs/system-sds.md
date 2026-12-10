@@ -3,8 +3,8 @@
 | Item | Value |
 |---|---|
 | Document | `docs/system-sds.md` |
-| Version | 1.14 |
-| Date | 2026-12-09 |
+| Version | 1.15 |
+| Date | 2026-12-10 |
 | Related | `docs/srs.md`, `docs/features.md`, `docs/sprints/sprint-1/features.md`, `docs/sprints/sprint-2/features.md`, `docs/sprints/sprint-3/features.md`, `docs/sprints/plan.md`, `docs/change-register.md` |
 
 ### Revision history
@@ -25,6 +25,7 @@
 | 1.12 | 2026-11-28 | New §9: CR-01 stock-aware per-line cap (old and new rule, reservation design, menu field, error code, database constraint), **proposed, not implemented**. Pointers added in §1.4, §3.2 and §4. Correction in §1.4: the BR-05 row said conditional `updateMany`; the code reserves stock with a raw conditional `UPDATE … RETURNING` (as §1.3 already says) | CR-01 contract revision (Issue #77) |
 | 1.13 | 2026-12-09 | `POST /api/orders/:id/operator-cancel`, the `ACCEPTED` → `CANCELLED` transition, the `PAID` → `REFUNDED` payment change and the BR-10 operator path are marked implemented | F-12 (Issue #86) |
 | 1.14 | 2026-12-09 | `LoginThrottle` added to the data model (migration `0003_login_throttle`); `POST /api/auth/login` 429 `TOO_MANY_ATTEMPTS` marked implemented; §6 login design notes the throttle | F-13 (Issue #89) |
+| 1.15 | 2026-12-10 | Update §9 (CR-01) status and §1.4/§3.2 pointers from "proposed, not implemented" to released (`sprint-3-rc2`) | Status refresh after Sprint 3 implementation (Issue #102) |
 
 ---
 
@@ -72,8 +73,8 @@ The browser and API communicate only through JSON over HTTP. In development Vite
 ### 1.4 Where each rule is enforced
 | Rule | Service | DB constraint | Notes |
 |---|---|---|---|
-| BR-01 quantity and line limits | Yes | CHECK `quantity BETWEEN 1 AND 10`; UNIQUE `(orderId, menuItemId)` | zod also rejects first. CR-01 revision proposed: §9 |
-| BR-02 availability | Yes (inside transaction) | — | Whole order rolls back on failure. CR-01 revision proposed: §9 |
+| BR-01 quantity and line limits | Yes | CHECK `quantity BETWEEN 1 AND 10`; UNIQUE `(orderId, menuItemId)` | zod also rejects first. CR-01 revision released: §9 |
+| BR-02 availability | Yes (inside transaction) | — | Whole order rolls back on failure. CR-01 revision released: §9 |
 | BR-03 total | Yes (`calculateOrderTotal`) | — | Client fields rejected (DEC-07) |
 | BR-04 price snapshot | Yes | `OrderItem.unitPriceSatang` stored | |
 | BR-05 stock atomic | One raw conditional `UPDATE … RETURNING` where `stockQty >= qty` | CHECK `stockQty >= 0` | Race-safe |
@@ -229,7 +230,7 @@ Header: shop name, links by role, display name and role badge, Logout button. Af
 | Loading | Spinner or "Loading…" text while a request is pending; buttons disabled during submit |
 | Empty | Explicit text, for example "You have no orders yet." |
 | Error | Alert box showing the API `error.message`; a generic message for network or 500 errors |
-| Validation | Client checks (quantity 1–10, note length) for convenience only; the server is authoritative. CR-01 revision of the quantity check proposed: §9 |
+| Validation | Client checks (quantity 1–10, note length) for convenience only; the server is authoritative. CR-01 revision of the quantity check released: §9 |
 | Money | Formatted from satang to `฿` with 2 decimals |
 | Status | Colored badge per status |
 | Route guards | Redirect to `/login` if not logged in; show an in-place 403 Forbidden alert from `ProtectedRoute` ("403 Forbidden: You have no access to this page.") and suppress role content on a wrong-role route. **This is navigation only, not authorization.** |
@@ -420,7 +421,7 @@ Git workflow: Issue → feature branch from the sprint staging branch (`sprint-1
 
 ## 9. Revision 1.12 (CR-01): stock-aware per-line quantity cap
 
-**Status: proposed, not implemented.** CHG-07; team approval and teammate review pending. §1 to §8 describe the current code, apart from the rows that point here. Decisions DEC-58 to DEC-66 are in `docs/srs.md` §9.3; criteria and tests are in `docs/sprints/sprint-1/features.md` (F-02 and F-03, Revision 1.4).
+**Status: approved and released in `sprint-3-rc2` (`73dd8fe`, PR #83).** CHG-07; team approval is recorded on Issue #76 and contract review in PR #80 (`ed33ac0`). §1 to §8 describe the current code, apart from the rows that point here. Decisions DEC-58 to DEC-66 are in `docs/srs.md` §9.3; criteria and tests are in `docs/sprints/sprint-1/features.md` (F-02 and F-03, Revision 1.4).
 
 ### 9.1 Old and new rule
 

@@ -3,7 +3,7 @@
 | Item | Value |
 |---|---|
 | Document | `docs/traceability.md` |
-| Version | 1.37 |
+| Version | 1.38 |
 | Date | 2026-12-10 |
 | Related | `docs/srs.md`, `docs/features.md`, `docs/sprints/sprint-1/features.md`, `docs/sprints/sprint-2/features.md`, `docs/sprints/sprint-3/features.md`, `docs/change-register.md` |
 
@@ -48,6 +48,7 @@
 | 1.35 | 2026-12-09 | F-12 implemented and verified (TEST-124 to TEST-135) against contract 1.2 (revision 1.1 is PR #95): FR-17 `PASS`; BR-05, BR-06, BR-10 and BR-15 add their F-12 tests and read `PASS` for it; BR-08 adds TEST-132 (TEST-121 of F-11 stays `NOT RUN`); NFR-01 and NFR-02 note 15 protected routes (F-11 is not merged, so the contract's 16 is not reached); §4.4 and §7 record AC-124 to AC-135; red at `e98d7fc`, implementation and full green run at `f7c11f6` (backend 339, frontend 112, Playwright 12 passed; 0 failed, 0 skipped); CHG-04 adds TEST-87 | F-12 Operator cancellation and refund (Issue #86) |
 | 1.36 | 2026-12-09 | F-13 implemented and verified (TEST-136 to TEST-143) against contract 1.1: NFR-11 `PASS`; §4.4, §5.1 and §7 record AC-136 to AC-143; the F-13 route count is unchanged (F-13 adds no route); red at `f7810e2`, implementation and full green run at `e3edaf9` (backend 390, frontend 115, Playwright 13 passed; 0 failed, 0 skipped); TEST-139 and TEST-143 have no red run (see §4.4) | F-13 Login throttling (Issue #89) |
 | 1.37 | 2026-12-10 | R-04 code part verified against contract 1.1: TEST-145 and TEST-147 `PASS` (AC-145, AC-147), closing FND-01; NFR-09 stays `INCOMPLETE` because TEST-146 (UI-CHECK-01) is `NOT RUN (post-deployment)`; TEST-144 (LOAD-02) is `NOT RUN (post-deployment)` and the NFR-05 Sprint 1 baseline is unchanged; §4.4, §5.1 and §7 updated; R-04 adds no route; red at `6058ef2`, green at `9a4550b` (backend 398, frontend 142, Playwright 15 passed; 0 failed, 0 skipped); 22 of the 26 TEST-145 cases have no red run (see §4.4) | R-04 Performance and final usability, code part (Issue #91) |
+| 1.38 | 2026-12-10 | Update §7 totals table (158 implemented, run and passed; 2 post-deployment checks `NOT RUN`: AC-144 and AC-146) to match the §7 rows | Status refresh after Sprint 3 implementation (Issue #102) |
 
 ### How to use this file
 - Sprint 1 test IDs follow the rule **TEST-nn verifies AC-nn** (for example TEST-24 verifies AC-24).
@@ -558,7 +559,7 @@ Status of AC-01 to AC-160 on 2026-11-29. **Implemented** = the behaviour exists 
 | Total | Count |
 |---|---|
 | Acceptance criteria | 160 |
-| Implemented, run and passed | 117 (AC-01 to AC-104, AC-148 to AC-160) |
-| Not implemented, `NOT RUN` | 43 (AC-105 to AC-147) |
+| Implemented, run and passed | 158 (AC-01 to AC-143, AC-145, AC-147, AC-148 to AC-160) |
+| Post-deployment checks, `NOT RUN` | 2 (AC-144, AC-146) |
 
 R-04 note: AC-145 and AC-147 pass at `9a4550b`. AC-144 and AC-146 are post-deployment checks and are NOT RUN; the Sprint 1 NFR-05 baseline does not satisfy AC-144.
