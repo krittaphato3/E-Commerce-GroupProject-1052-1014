@@ -29,10 +29,10 @@ Result values: `PASS`, `FAIL`, or `NOT PRODUCED` (give the reason under Notes). 
 
 | # | Screen | State | How to trigger | Expected | Result | Screenshot file |
 |---|---|---|---|---|---|---|
-| 1 | `/menu` | Loading | Slow; open `<site>/menu` | "Loading menu…" | PASS | — |
+| 1 | `/menu` | Loading | Slow; open `<site>/menu` | "Loading menu…" | PASS | `UI-CHECK-01-row-01.png` |
 | 2 | `/menu` | Empty | Override `/api/menu` with `{"items":[]}` | "The menu is empty." | PASS | — |
 | 3 | `/menu` | Error | Block `*/api/menu`; then unblock and press Retry | Alert "Could not load the menu. Please try again." with Retry; Retry shows the menu | PASS | — |
-| 4 | `/orders` | Loading | Log in as customer; Slow; open `<site>/orders` | "Loading…" | PASS | — |
+| 4 | `/orders` | Loading | Log in as customer; Slow; open `<site>/orders` | "Loading…" | PASS | `UI-CHECK-01-row-04.png` |
 | 5 | `/orders` | Empty, no filter | Override `/api/orders/mine` with `{"orders":[],"page":1,"pageSize":20,"total":0}` (or use a customer with no orders) | "You have no orders yet." | PASS | — |
 | 6 | `/orders` | Empty, filtered | Filter by a date range with no orders, e.g. 2020-01-01 to 2020-01-02 | "No orders match these filters." | PASS | — |
 | 7 | `/orders` | Error | Block `*/api/orders/mine*`; then unblock and press Retry | Alert "Could not load your orders. Please try again." with Retry; Retry shows the list | PASS | — |
@@ -89,5 +89,7 @@ AAAAAAAAAABBBBBBBBBBCCCCCCCCCCDDDDDDDDDDEEEEEEEEEEFFFFFFFFFFGGGGGGGGGGHHHHHHHHHH
 | 27, 28 | Measured at 375 px in a same-origin iframe. Document width was 371 px after the scrollbar, with no horizontal overflow. |
 
 Row 20: after Retry the report shows "No orders in this period." because the default range is today. A real range (2026-11-01 to 2026-12-10) shows data.
+
+Row 24 was retaken because the earlier image showed the row 4 state (customer header visible, orders list loading) instead of the session check.
 
 No state was left unproduced.
