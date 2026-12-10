@@ -90,3 +90,72 @@ expect(anonymous.status).toBe(401);
 - TEST-43 (`backend/tests/routes.access.test.ts`) repeats the 401/403 table over every registered route, so a new endpoint that forgets its guard fails the suite.
 - TEST-40 (`backend/tests/orders.operator.test.ts`) applies the same concurrency idea to operator acceptance, with a synchronisation barrier across ten runs.
 - Raw terminal output for both features is in `docs/evidence/` and indexed in `docs/evidence/README.md`.
+
+## 4. Domain rule — TEST-80, an unpaid order cannot start preparation
+
+Added 2026-12-10. Source: `backend/tests/orders.fulfilment.test.ts` (TEST-80), asserted against AC-80.
+
+```ts
+it("TEST-80: starting an ACCEPTED, UNPAID order is 409 and nothing changes", async () => {
+  const { id: orderId } = await createAcceptedOrder();
+  const orderBefore = await readOrder(orderId);
+  expect(orderBefore).toMatchObject({ status: "ACCEPTED", paymentStatus: "UNPAID" });
+  const stockBefore = await stockSnapshot();
+
+  // A body claiming the order is paid is ignored.
+  const res = await transition("start", orderId, operatorCookie).send({ paymentStatus: "PAID" });
+
+  expect(res.status).toBe(409);
+  expect(res.body).toEqual({
+    error: {
+      code: "INVALID_TRANSITION",
+      message: UNPAID_MESSAGE,
+      details: { from: "ACCEPTED", to: "PREPARING", paymentStatus: "UNPAID" },
+    },
+  });
+  expect(await readOrder(orderId)).toEqual(orderBefore);
+  expect(await stockSnapshot()).toEqual(stockBefore);
+});
+```
+
+**What it proves.** Starting an `ACCEPTED`, `UNPAID` order answers `409 INVALID_TRANSITION` with the reason, even when the request body claims the order is paid. The order and the stock are read before and after and are unchanged.
+
+Passing run: `docs/evidence/F-08-green-7571373.txt` (`orders.fulfilment.test.ts`, 7 tests); re-run in `docs/evidence/R-04-green-9a4550b.txt`.
+
+## 5. Access restriction — TEST-92, every protected route is guarded
+
+Added 2026-12-10. Source: `backend/tests/routes.access.test.ts` (TEST-92), asserted against AC-92. Two fragments of the test: the sweep over all protected routes, and the final check that no data changed.
+
+```ts
+let swept = 0;
+for (const entry of protectedRoutes) {
+  const key = formatRoute(entry);
+  const path = concretePath(entry.path, targetOrderId(entry.path), menuItem1Id);
+  const call = (cookie?: string) => {
+    const pending = requestApp(entry.method, path, cookie);
+    return validBodies[key] ? pending.send(validBodies[key]) : pending;
+  };
+
+  const anonymous = await call();
+  expect(anonymous.status, `${key} anonymous`).toBe(401);
+  expect(anonymous.body.error.code, `${key} anonymous`).toBe("UNAUTHENTICATED");
+  assertNoPrivateData(anonymous, `${key} anonymous`);
+
+  for (const role of ALL_ROLES.filter((candidate) => !entry.roles.includes(candidate))) {
+    const forbidden = await call(cookies[role]);
+    expect(forbidden.status, `${key} as ${role}`).toBe(403);
+    expect(forbidden.body.error.code, `${key} as ${role}`).toBe("FORBIDDEN");
+    assertNoPrivateData(forbidden, `${key} as ${role}`);
+  }
+  swept += 1;
+}
+expect(swept).toBe(16);
+```
+
+```ts
+expect(await snapshot()).toEqual(before);
+```
+
+**What it proves.** Each of the 16 protected routes answers `401` to an anonymous caller and `403` to every role that is not allowed, with no private data in the response. The database snapshot after all these calls equals the one taken before them.
+
+Passing run: `docs/evidence/R-04-green-9a4550b.txt` (`routes.access.test.ts`, 3 tests). The earlier run in `docs/evidence/R-05-green-c15965e.txt` predates the routes added in Sprint 3.
