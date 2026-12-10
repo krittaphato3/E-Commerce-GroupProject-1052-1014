@@ -25,7 +25,7 @@
 | 1.12 | 2026-11-28 | New §9: CR-01 stock-aware per-line cap (old and new rule, reservation design, menu field, error code, database constraint), **proposed, not implemented**. Pointers added in §1.4, §3.2 and §4. Correction in §1.4: the BR-05 row said conditional `updateMany`; the code reserves stock with a raw conditional `UPDATE … RETURNING` (as §1.3 already says) | CR-01 contract revision (Issue #77) |
 | 1.13 | 2026-12-09 | `POST /api/orders/:id/operator-cancel`, the `ACCEPTED` → `CANCELLED` transition, the `PAID` → `REFUNDED` payment change and the BR-10 operator path are marked implemented | F-12 (Issue #86) |
 | 1.14 | 2026-12-09 | `LoginThrottle` added to the data model (migration `0003_login_throttle`); `POST /api/auth/login` 429 `TOO_MANY_ATTEMPTS` marked implemented; §6 login design notes the throttle | F-13 (Issue #89) |
-| 1.15 | 2026-12-10 | Update §2.3, §3.1, §3.2, §4, §5, §6, §7.2 and §9 (CR-01) status text to match the merged and deployed Sprint 3 implementation (`36f28c4`) | Status refresh after Sprint 3 implementation (Issue #102) |
+| 1.15 | 2026-12-10 | Update §1.4, §2.3, §2.4, §3.1, §3.2, §4, §5, §6, §7.2, §8 and §9 (CR-01) status text to match the merged and deployed Sprint 3 implementation (`36f28c4`) | Status refresh after Sprint 3 implementation (Issue #102) |
 
 ---
 
@@ -200,11 +200,11 @@ Order status (`backend/src/services/orderStateMachine.ts`). Every pair not liste
 | — | `PENDING` | `POST /api/orders` | Customer | Stock reserved; history | Released |
 | `PENDING` | `ACCEPTED` | `…/accept` | Operator | History | Released |
 | `PENDING` | `CANCELLED` | `…/cancel` | Customer (owner) | Stock restored; history | Released |
-| `PENDING` | `REJECTED` | `…/reject` | Operator | Stock restored; history with `note` | Implemented, on staging |
+| `PENDING` | `REJECTED` | `…/reject` | Operator | Stock restored; history with `note` | Released |
 | `ACCEPTED` | `PREPARING` | `…/start` | Operator | Requires `PAID`; history | Released |
 | `PREPARING` | `READY` | `…/ready` | Operator | History | Released |
 | `READY` | `COMPLETED` | `…/complete` | Operator | History | Released |
-| `ACCEPTED` | `CANCELLED` | `…/operator-cancel` | Operator | Stock restored; `PAID` → `REFUNDED` | Implemented (F-12) |
+| `ACCEPTED` | `CANCELLED` | `…/operator-cancel` | Operator | Stock restored; `PAID` → `REFUNDED` | Released |
 
 Payment status: `UNPAID` → `PAID` through `…/pay` (owner, `ACCEPTED`, exact amount, once; released). `PAID` → `REFUNDED` is implemented with F-12: one atomic statement in the operator cancel sets it together with `CANCELLED`.
 
@@ -230,7 +230,7 @@ Header: shop name, links by role, display name and role badge, Logout button. Af
 | Loading | Spinner or "Loading…" text while a request is pending; buttons disabled during submit |
 | Empty | Explicit text, for example "You have no orders yet." |
 | Error | Alert box showing the API `error.message`; a generic message for network or 500 errors |
-| Validation | Client checks (quantity 1–10, note length) for convenience only; the server is authoritative. CR-01 revision of the quantity check released: §9 |
+| Validation | Client checks (quantity 1 to `maxOrderQuantity`, max 5; note length) for convenience only; the server is authoritative (§9) |
 | Money | Formatted from satang to `฿` with 2 decimals |
 | Status | Colored badge per status |
 | Route guards | Redirect to `/login` if not logged in; show an in-place 403 Forbidden alert from `ProtectedRoute` ("403 Forbidden: You have no access to this page.") and suppress role content on a wrong-role route. **This is navigation only, not authorization.** |
@@ -416,7 +416,7 @@ Dockerfile, docker-compose.yml, backend/.env.example, README.md
 
 Backend unit and API tests and Playwright share `campusbites_test`, so they run one after another (DEC-26).
 
-Git workflow: Issue → feature branch from the sprint staging branch (`sprint-1-staging`, `sprint-2-staging`, `sprint-3-staging`) → PR to staging with teammate review → staging checks → release PR to `main` → deploy → tag (`sprint-1-v1.0`, `sprint-2-v2.0`; planned `sprint-3-rc1`, `sprint-3-v3.0`). For each feature: contract first, failing tests (red), implementation (green); exceptions are disclosed in `docs/traceability.md` (retroactive red runs).
+Git workflow: Issue → feature branch from the sprint staging branch (`sprint-1-staging`, `sprint-2-staging`, `sprint-3-staging`) → PR to staging with teammate review → staging checks → release PR to `main` → deploy → tag (`sprint-1-v1.0`, `sprint-2-v2.0`, `sprint-3-rc2`; planned `sprint-3-v3.0`). For each feature: contract first, failing tests (red), implementation (green); exceptions are disclosed in `docs/traceability.md` (retroactive red runs).
 
 ## 9. Revision 1.12 (CR-01): stock-aware per-line quantity cap
 

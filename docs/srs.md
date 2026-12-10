@@ -29,7 +29,7 @@
 | 1.13 | 2026-11-28 | Both | Deliverable 2 update: new §1.1 implementation status; §7 states which transitions and payment changes are implemented; A-05 restated now that catalog management is released; new §9.2 references DEC-28 to DEC-57 and open questions OQ-01 to OQ-10; new §11 points to the approved baseline revisions CHG-03 to CHG-06. No FR, BR or NFR wording changed | Align the SRS with the product at `dad286b` (Issue #60) |
 | 1.14 | 2026-11-28 | Both | CR-01 (CHG-07): BR-01 and BR-02 text revised for the stock-aware per-line cap, with old and new values in new §11.1; new §9.3 decisions DEC-58 to DEC-66; §1.1 status row. **Proposed: team approval and teammate review pending; not implemented.** No FR or NFR wording changed (FR-05 states no quantity limit) | Lab 7 change request: stop one customer from taking most of a low-stock item (Issues #76, #77) |
 | 1.15 | 2026-12-09 | Both | F-12 implemented: §1.1 status row, the `ACCEPTED` cancel transition and the `PAID` → `REFUNDED` note in §7, and CHG-03 now say implemented and tested | F-12 (Issue #86) |
-| 1.16 | 2026-12-10 | Both | Update stale status text in §1.1, §5, §9.3, §11 and §11.1 for F-10, F-11, F-13, R-04 (code part) and CR-01 | Status refresh after Sprint 3 implementation (Issue #102) |
+| 1.16 | 2026-12-10 | Both | Update stale status text in §1.1, §5, §7, §9.2, §9.3, §11 and §11.1 for F-09..F-13, R-04 (code part), OQ-08 and CR-01 | Status refresh after Sprint 3 implementation (Issue #102) |
 
 ---
 
@@ -152,7 +152,7 @@ stateDiagram-v2
     COMPLETED --> [*]
 ```
 
-| From | Action | To | Who | Extra precondition | Sprint | Status (2026-11-28) |
+| From | Action | To | Who | Extra precondition | Sprint | Status (2026-12-10) |
 |---|---|---|---|---|---|---|
 | (none) | submit | PENDING | Customer | BR-01..BR-05 satisfied | 1 | Released |
 | PENDING | accept | ACCEPTED | Operator | none | 1 | Released |
@@ -161,7 +161,7 @@ stateDiagram-v2
 | PREPARING | ready | READY | Operator | none | 2 | Released |
 | READY | complete | COMPLETED | Operator | none | 2 | Released |
 | PENDING | reject | REJECTED | Operator | reason, stock restored | 3 | Released on `main` (`36f28c4`) |
-| ACCEPTED | cancel | CANCELLED | Operator | stock restored; PAID becomes REFUNDED | 3 | Implemented (F-12) |
+| ACCEPTED | cancel | CANCELLED | Operator | stock restored; PAID becomes REFUNDED | 3 | Released on `main` (`36f28c4`) |
 
 Payment status: `UNPAID` → `PAID` (Customer pays an `ACCEPTED` order, Sprint 2) → `REFUNDED` (operator cancels a paid order, Sprint 3). Terminal order statuses: `REJECTED`, `CANCELLED`, `COMPLETED`.
 
@@ -236,7 +236,7 @@ These continue the §9 numbering. The decision text lives in the sprint contract
 | DEC-46 to DEC-53 | F-10 to F-13 designs (implemented and tested) | same | PR #71 |
 | DEC-54 to DEC-57 | R-04 load test, cloud data, FND-01 fix, CI for `sprint-3-staging` (code & CI done; LOAD-02 pending) | same | PR #71 |
 
-Open questions: OQ-01 to OQ-05 are in the Sprint 2 contract §12, each with the default the contract applies. For Sprint 3 (contract revision 1.2): OQ-06 yes; OQ-07 yes, recorded as a known limitation; OQ-08 (data left by the load test) deferred to R-04 and **still open**; OQ-09 left to the release; OQ-10 (owners and dates) has a proposal in `docs/sprints/sprint-3/release-readiness.md` that the team still has to confirm.
+Open questions: OQ-01 to OQ-05 are in the Sprint 2 contract §12, each with the default the contract applies. For Sprint 3 (contract revision 1.2): OQ-06 yes; OQ-07 yes, recorded as a known limitation; OQ-08 resolved (Option A per DEC-55: keep generated orders in Cloud SQL and disable the order-test item afterwards); OQ-09 left to the release; OQ-10 (owners and dates) has a proposal in `docs/sprints/sprint-3/release-readiness.md` that the team still has to confirm.
 
 ### 9.3 CR-01 decisions (DEC-58 to DEC-66)
 
