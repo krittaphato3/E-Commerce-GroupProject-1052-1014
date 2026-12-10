@@ -255,7 +255,10 @@ export function OperatorMenu() {
 
   if (loadError) {
     return (
-      <div className="alert alert-danger d-flex align-items-center justify-content-between">
+      <div
+        className="alert alert-danger d-flex align-items-center justify-content-between"
+        role="alert"
+      >
         <span>{loadError}</span>
         <button
           type="button"
@@ -277,14 +280,18 @@ export function OperatorMenu() {
         </button>
       </div>
 
-      {actionError && <div className="alert alert-danger">{actionError}</div>}
+      {actionError && (
+        <div className="alert alert-danger" role="alert">
+          {actionError}
+        </div>
+      )}
 
       {mode !== "closed" && (
         <form onSubmit={handleSubmit} className="card p-3 mb-4">
           <h2 className="h5 mb-3">{mode === "create" ? "New item" : "Edit item"}</h2>
 
           {formError && (
-            <div className="alert alert-danger">
+            <div className="alert alert-danger" role="alert">
               <div>{formError}</div>
               {fieldErrors.length > 0 && (
                 <ul className="mb-0 mt-1">

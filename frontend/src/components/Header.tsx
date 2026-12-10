@@ -25,6 +25,9 @@ function renderRoleNav(role: Role) {
           <Link to="/operator/menu" className="link-secondary text-decoration-none">
             Menu management
           </Link>
+          <Link to="/operator/reports" className="link-secondary text-decoration-none">
+            Sales report
+          </Link>
         </>
       );
     default: {

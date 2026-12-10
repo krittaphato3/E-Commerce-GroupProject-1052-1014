@@ -535,3 +535,50 @@ describe("OrderDetail rejection reason (AC-103)", () => {
     expect(screen.queryByText("Reason for rejection:")).toBeNull();
   });
 });
+
+describe("OrderDetail operator-cancelled order (AC-134)", () => {
+  const CANCELLED_REFUNDED_ORDER: Order = {
+    ...SAMPLE_ORDER,
+    status: "CANCELLED",
+    paymentStatus: "REFUNDED",
+    history: [
+      ...SAMPLE_ORDER.history,
+      {
+        fromStatus: "PENDING",
+        toStatus: "ACCEPTED",
+        actorRole: "OPERATOR",
+        createdAt: "2026-11-05T05:05:00.000Z",
+        note: null,
+      },
+      {
+        fromStatus: "ACCEPTED",
+        toStatus: "CANCELLED",
+        actorRole: "OPERATOR",
+        createdAt: "2026-11-05T05:10:00.000Z",
+        note: null,
+      },
+    ],
+  };
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  it.each([
+    ["Customer", CUSTOMER_USER],
+    ["Operator", OPERATOR_USER],
+  ])("TEST-134: the %s sees the Cancelled and Refunded badges and the history entry, with no control", async (_role, user) => {
+    mockedFetchOrder.mockResolvedValue({ order: CANCELLED_REFUNDED_ORDER });
+    renderOrderDetail(user);
+
+    expect(await screen.findByText("Cancelled", { exact: true })).toBeTruthy();
+    expect(screen.getByText("Refunded", { exact: true }).className).toContain("badge");
+    expect(screen.getByText(/Accepted → Cancelled/)).toBeTruthy();
+    expect(screen.queryByText("Reason for rejection:")).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+});

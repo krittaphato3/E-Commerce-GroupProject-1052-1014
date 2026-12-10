@@ -3,8 +3,8 @@
 | Item | Value |
 |---|---|
 | Document | `docs/traceability.md` |
-| Version | 1.33 |
-| Date | 2026-11-29 |
+| Version | 1.37 |
+| Date | 2026-12-10 |
 | Related | `docs/srs.md`, `docs/features.md`, `docs/sprints/sprint-1/features.md`, `docs/sprints/sprint-2/features.md`, `docs/sprints/sprint-3/features.md`, `docs/change-register.md` |
 
 ### Revision history
@@ -44,6 +44,10 @@
 | 1.31 | 2026-11-28 | Pre-release regression at `dad286b` recorded (backend 242, frontend 89, Playwright 11 passed; 0 failed, 0 skipped). BR-05, BR-07, BR-08 and BR-15 rows now cite the later-sprint AC that the contracts already allocate to them (AC-55, 58, 59, 65, 94 `PASS`; AC-110, 121, 124, 126, 132 `NOT RUN`). NFR-10 and AC-88 change from `PASS (pre-release)` to `PASS` on the CI run for release `2f6cc46`. §5 rewritten to list every open verification; §6 adds CHG-03 to CHG-06; new §7 gives the status of AC-01 to AC-147. No AC, test or requirement wording changed | Deliverable 2 traceability update (Issue #60) |
 | 1.32 | 2026-11-28 | CR-01 contract revision (proposed, not implemented): BR-01 and BR-02 marked revision in progress; BR-05 names the planned AC-154; new §4.5 maps AC-148 to AC-160; §5.1 and §7 list them, all `NOT RUN`; AC-10 and AC-18 notes that their passes are for the earlier wording. No test was run | CR-01 contract revision (Issue #77) |
 | 1.33 | 2026-11-29 | CR-01 implemented and verified on `maint/CR-01-quantity-cap` (not merged or released): AC-148 to AC-160 and the revised AC-10 and AC-18 `PASS`; BR-01 and BR-02 `PASS` for the revised wording; BR-05 adds TEST-154; red at `e3da047`, implementation and full green run at `f88014f` (backend 308, frontend 99, Playwright 11 passed; 0 failed, 0 skipped); §4.5, §5 and §7 updated | CR-01 implementation (Issue #78) |
+| 1.34 | 2026-11-29 | CR-01 released in `sprint-3-rc2` at `73dd8fe` (PR #83) and deployed as `toktickit-00014-vlm`; post-deployment checks C1 to C5 and P1 to P4 `PASS`; footnote, §4.5, §5.2 and the §7 introduction updated. No AC, test or requirement wording changed, and no AC result changed | CR-01 release and post-deployment check (Issue #78) |
+| 1.35 | 2026-12-09 | F-12 implemented and verified (TEST-124 to TEST-135) against contract 1.2 (revision 1.1 is PR #95): FR-17 `PASS`; BR-05, BR-06, BR-10 and BR-15 add their F-12 tests and read `PASS` for it; BR-08 adds TEST-132 (TEST-121 of F-11 stays `NOT RUN`); NFR-01 and NFR-02 note 15 protected routes (F-11 is not merged, so the contract's 16 is not reached); §4.4 and §7 record AC-124 to AC-135; red at `e98d7fc`, implementation and full green run at `f7c11f6` (backend 339, frontend 112, Playwright 12 passed; 0 failed, 0 skipped); CHG-04 adds TEST-87 | F-12 Operator cancellation and refund (Issue #86) |
+| 1.36 | 2026-12-09 | F-13 implemented and verified (TEST-136 to TEST-143) against contract 1.1: NFR-11 `PASS`; §4.4, §5.1 and §7 record AC-136 to AC-143; the F-13 route count is unchanged (F-13 adds no route); red at `f7810e2`, implementation and full green run at `e3edaf9` (backend 390, frontend 115, Playwright 13 passed; 0 failed, 0 skipped); TEST-139 and TEST-143 have no red run (see §4.4) | F-13 Login throttling (Issue #89) |
+| 1.37 | 2026-12-10 | R-04 code part verified against contract 1.1: TEST-145 and TEST-147 `PASS` (AC-145, AC-147), closing FND-01; NFR-09 stays `INCOMPLETE` because TEST-146 (UI-CHECK-01) is `NOT RUN (post-deployment)`; TEST-144 (LOAD-02) is `NOT RUN (post-deployment)` and the NFR-05 Sprint 1 baseline is unchanged; §4.4, §5.1 and §7 updated; R-04 adds no route; red at `6058ef2`, green at `9a4550b` (backend 398, frontend 142, Playwright 15 passed; 0 failed, 0 skipped); 22 of the 26 TEST-145 cases have no red run (see §4.4) | R-04 Performance and final usability, code part (Issue #91) |
 
 ### How to use this file
 - Sprint 1 test IDs follow the rule **TEST-nn verifies AC-nn** (for example TEST-24 verifies AC-24).
@@ -71,9 +75,9 @@
 | FR-12 | F-08 | 2 | AC-77, AC-78, AC-79, AC-80, AC-81, AC-82, AC-83, AC-84, AC-85, AC-86, AC-87 | TEST-77 to TEST-87 | backend/tests/orders.fulfilment.test.ts::TEST-77, ::TEST-78, ::TEST-79, ::TEST-80; backend/src/services/orderStateMachine.test.ts::TEST-81; backend/tests/orders.fulfilment.test.ts::TEST-82, ::TEST-83, ::TEST-84; backend/tests/orders.journey.test.ts::TEST-85; frontend/src/pages/OperatorOrders.test.tsx::TEST-86; frontend/src/pages/OrderDetail.test.tsx::TEST-86; frontend/e2e/fulfilment.spec.ts::TEST-87 | PASS | fc72fd4 (red); 7571373 (green) |
 | FR-13 | F-07 | 2 | AC-68, AC-69, AC-70, AC-71, AC-72, AC-73, AC-74, AC-75, AC-76 | TEST-68 to TEST-76 | backend/tests/orders.pay.test.ts::TEST-68, ::TEST-69, ::TEST-70, ::TEST-71, ::TEST-72, ::TEST-73, ::TEST-74; backend/src/services/paymentRules.test.ts::TEST-69; backend/src/middleware/paymentSchema.test.ts::TEST-70; frontend/src/pages/OrderDetail.test.tsx::TEST-75; frontend/e2e/payment.spec.ts::TEST-76 | PASS | a221cba (red); c46b3bb (green) |
 | FR-14 | F-09 | 3 | AC-93, AC-94, AC-95, AC-96, AC-97, AC-98, AC-99, AC-100, AC-101, AC-102, AC-103, AC-104 | TEST-93 to TEST-104 | backend/tests/orders.reject.test.ts::TEST-93, ::TEST-94; backend/src/services/orderStateMachine.test.ts::TEST-95; backend/src/middleware/orderRejectSchema.test.ts::TEST-96; backend/tests/orders.reject.test.ts::TEST-97, ::TEST-98, ::TEST-99, ::TEST-100, ::TEST-101; frontend/src/pages/OperatorOrders.test.tsx::TEST-102; frontend/src/pages/OrderDetail.test.tsx::TEST-103; frontend/e2e/reject.spec.ts::TEST-104 | PASS | 70096cd (red); 15ea606 (green) |
-| FR-15 | F-10 | 3 | AC-105, AC-106, AC-107, AC-108, AC-109, AC-110, AC-111, AC-112, AC-113, AC-114, AC-115 | TEST-105 to TEST-115 | | NOT RUN | |
-| FR-16 | F-11 | 3 | AC-116, AC-117, AC-118, AC-119, AC-120, AC-121, AC-122, AC-123 | TEST-116 to TEST-123 | | NOT RUN | |
-| FR-17 | F-12 | 3 | AC-124, AC-125, AC-126, AC-127, AC-128, AC-129, AC-130, AC-131, AC-132, AC-133, AC-134, AC-135 | TEST-124 to TEST-135 | | NOT RUN | |
+| FR-15 | F-10 | 3 | AC-105, AC-106, AC-107, AC-108, AC-109, AC-110, AC-111, AC-112, AC-113, AC-114, AC-115 | TEST-105 to TEST-115 | `backend/tests/orders.search.test.ts`, `orderListQuerySchema.test.ts`, `orderRules.test.ts`, `OperatorOrders.test.tsx`, `MyOrders.test.tsx`, `frontend/e2e/search.spec.ts` | PASS | `c3b43ed` (red), `efe7767` (green); `docs/evidence/F-10-red-c3b43ed.txt`, `docs/evidence/F-10-green-efe7767.txt`, `F-10-customer-search.png`, `F-10-operator-search.png` (Issue #88) |
+| FR-16 | F-11 | 3 | AC-116, AC-117, AC-118, AC-119, AC-120, AC-121, AC-122, AC-123 | TEST-116 to TEST-123 | `backend/tests/reports.sales.test.ts`, `salesReportQuerySchema.test.ts`, `frontend/src/pages/OperatorReports.test.tsx`, `frontend/e2e/report.spec.ts` | PASS | `e7d8814` (red, verified before implementation; 42s before `f086136`), `f086136` (green); `docs/evidence/F-11-red-e7d8814.txt`, `docs/evidence/F-11-green-f086136.txt`, `F-11-sales-report.png` (Issue #90) |
+| FR-17 | F-12 | 3 | AC-124, AC-125, AC-126, AC-127, AC-128, AC-129, AC-130, AC-131, AC-132, AC-133, AC-134, AC-135 | TEST-124 to TEST-135 | backend/tests/orders.operatorCancel.test.ts::TEST-124, ::TEST-125, ::TEST-126; backend/src/services/orderStateMachine.test.ts::TEST-127; backend/tests/orders.operatorCancel.test.ts::TEST-128, ::TEST-129, ::TEST-130, ::TEST-131, ::TEST-132, ::TEST-133; frontend/src/pages/OperatorOrders.test.tsx::TEST-134; frontend/src/pages/OrderDetail.test.tsx::TEST-134; frontend/e2e/operator-cancel.spec.ts::TEST-135 | PASS | e98d7fc (red); f7c11f6 (green) |
 
 ## 2. Business rules
 
@@ -83,39 +87,39 @@
 | BR-02 | F-02 (defines), F-03 (enforces) | 1 | AC-11, AC-21, AC-22; CR-01: AC-10 (revised), AC-152, AC-153, AC-157 to AC-159 | TEST-11, 21, 22; CR-01: TEST-10 (revised), TEST-152, 153, 157 to 159 | backend/src/services/menuRules.test.ts::TEST-11; backend/tests/orders.create.test.ts::TEST-21, ::TEST-22; CR-01: backend/tests/menu.test.ts::TEST-10, ::TEST-158; backend/tests/orders.quantityCap.test.ts::TEST-152, ::TEST-153, ::TEST-157; frontend/src/pages/Menu.test.tsx::TEST-159 | PASS (revised, CR-01)[^cr01] | 140c030 (red), 0f3c649 (green) (wording before CR-01); e3da047 (CR-01 red), f88014f (CR-01 green) |
 | BR-03 | F-03 | 1 | AC-15, AC-16 | TEST-15, 16 | backend/src/services/orderRules.test.ts::TEST-15; backend/tests/orders.create.test.ts::TEST-15, ::TEST-16 | PASS | 140c030 (red), 0f3c649 (green) |
 | BR-04 | F-03, F-05 | 1 (F-03), 2 (F-05) | AC-17 (S1); AC-50 (S2 catalog edits) | TEST-17; TEST-50 (S2) | backend/tests/orders.create.test.ts::TEST-17; backend/tests/menuItems.test.ts::TEST-50 | PASS | 140c030 (S1 red), 0f3c649 (S1 green); 56fe6f6 (S2 retroactive red), 2639138 (S2 green), 0a339a1 (full green) |
-| BR-05 | F-03, F-06, F-09, F-12 | 1; 2 (F-06); 3 (F-09, F-12) | AC-23, AC-24, AC-46; S2 (F-06): AC-59; S3: AC-94 (F-09); AC-126 (F-12); CR-01: AC-154 | TEST-23, 24, 46; TEST-59 (S2); TEST-94 (S3 F-09); TEST-126 (S3 F-12): NOT RUN; TEST-154 (CR-01) | backend/tests/orders.create.test.ts::TEST-23, ::TEST-24; backend/tests/constraints.test.ts::TEST-46; backend/tests/orders.cancel.test.ts::TEST-59; backend/tests/orders.reject.test.ts::TEST-94; backend/tests/orders.quantityCap.test.ts::TEST-154 | PASS (S1, F-06, F-09 and CR-01) | 140c030 (red), 0f3c649 (green); ae84e79 (F-06 red), 2998b71 (green); 70096cd (F-09 red), 15ea606 (green); e3da047 (CR-01 red), f88014f (CR-01 green) |
-| BR-06 | F-04, F-06, F-08, F-09, F-12 | 1 (F-04); 2 (F-06, F-08); 3 (F-09, F-12) | AC-35 (S1 transitions); S2: AC-60, AC-61, AC-63, AC-77, AC-78, AC-79, AC-81, AC-82, AC-83; S3: AC-95, AC-97, AC-98, AC-99 (F-09); AC-127, AC-128, AC-129, AC-130, AC-131 (F-12) | TEST-35; TEST-60, 61, 63 (S2 F-06); TEST-77–79, 81–83 (S2 F-08); TEST-95, 97, 98, 99 (S3 F-09); TEST-127–131 (S3 F-12): NOT RUN | backend/src/services/orderStateMachine.test.ts::TEST-35; backend/tests/orders.operator.test.ts::TEST-35; backend/src/services/orderStateMachine.test.ts::TEST-60; backend/tests/orders.cancel.test.ts::TEST-61, ::TEST-63; backend/tests/orders.fulfilment.test.ts::TEST-77, ::TEST-78, ::TEST-79; backend/src/services/orderStateMachine.test.ts::TEST-81; backend/tests/orders.fulfilment.test.ts::TEST-82, ::TEST-83; backend/src/services/orderStateMachine.test.ts::TEST-95; backend/tests/orders.reject.test.ts::TEST-97, ::TEST-98, ::TEST-99 | PASS (S1, S2 and F-09) | c04ca45, a614473 (red); 6d1d2f7, c680623, 8fe7793, 37cf31f (S1 green); ae84e79 (F-06 red); 3f1fedf (F-06 green), 2998b71 (full green); fc72fd4 (F-08 red); 7571373 (F-08 green); 70096cd (F-09 red); 15ea606 (F-09 green) |
-| BR-07 | F-03, F-04, R-01, F-06, F-07, F-10 | 1; 2 (F-06, F-07); 3 (F-10) | AC-27, AC-28, AC-39; S2: AC-65 (F-06), AC-74 (F-07); S3: AC-110 (F-10) | TEST-27, 28, 39; TEST-65, 74 (S2); TEST-110 (S3 F-10): NOT RUN | backend/tests/orders.access.test.ts::TEST-27, ::TEST-28; backend/tests/orders.operator.test.ts::TEST-39; backend/tests/orders.pay.test.ts::TEST-74; backend/tests/orders.cancel.test.ts::TEST-65 | PASS (S1 and S2) | 140c030 (red), 0f3c649 (F-03 green), 6d1d2f7 (F-04 green); a221cba (F-07 red), c46b3bb (F-07 green); ae84e79 (F-06 red), 2998b71 (F-06 green) |
-| BR-08 | F-04, R-01, F-05, F-08, F-11, F-12 | 1; 2 (F-05, F-08); 3 (F-11, F-12) | AC-26, AC-37, AC-38, AC-43; S2 (F-08): AC-84; S2 (F-05): AC-55; S3: AC-121 (F-11), AC-132 (F-12) | TEST-26, 37, 38, 43; TEST-84 (S2 F-08); TEST-55 (S2 F-05); TEST-121, 132 (S3): NOT RUN | backend/tests/orders.access.test.ts::TEST-26; backend/tests/orders.operator.test.ts::TEST-37, ::TEST-38; backend/tests/routes.access.test.ts::TEST-43; backend/tests/orders.fulfilment.test.ts::TEST-84; backend/tests/menuItems.test.ts::TEST-55 | PASS (S1 and S2) | 140c030, c04ca45, d7792c8 (red); 0f3c649, 6d1d2f7, 8f42cbd (green); fc72fd4 (F-08 red), 7571373 (F-08 green); 56fe6f6 (F-05 retroactive red), 0a339a1 (F-05 green) |
+| BR-05 | F-03, F-06, F-09, F-12 | 1; 2 (F-06); 3 (F-09, F-12) | AC-23, AC-24, AC-46; S2 (F-06): AC-59; S3: AC-94 (F-09); AC-126 (F-12); CR-01: AC-154 | TEST-23, 24, 46; TEST-59 (S2); TEST-94 (S3 F-09); TEST-126 (S3 F-12); TEST-154 (CR-01) | backend/tests/orders.create.test.ts::TEST-23, ::TEST-24; backend/tests/constraints.test.ts::TEST-46; backend/tests/orders.cancel.test.ts::TEST-59; backend/tests/orders.reject.test.ts::TEST-94; backend/tests/orders.operatorCancel.test.ts::TEST-126; backend/tests/orders.quantityCap.test.ts::TEST-154 | PASS (S1, F-06, F-09, F-12 and CR-01) | 140c030 (red), 0f3c649 (green); ae84e79 (F-06 red), 2998b71 (green); 70096cd (F-09 red), 15ea606 (green); e98d7fc (F-12 red), f7c11f6 (F-12 green); e3da047 (CR-01 red), f88014f (CR-01 green) |
+| BR-06 | F-04, F-06, F-08, F-09, F-12 | 1 (F-04); 2 (F-06, F-08); 3 (F-09, F-12) | AC-35 (S1 transitions); S2: AC-60, AC-61, AC-63, AC-77, AC-78, AC-79, AC-81, AC-82, AC-83; S3: AC-95, AC-97, AC-98, AC-99 (F-09); AC-127, AC-128, AC-129, AC-130, AC-131 (F-12) | TEST-35; TEST-60, 61, 63 (S2 F-06); TEST-77–79, 81–83 (S2 F-08); TEST-95, 97, 98, 99 (S3 F-09); TEST-127–131 (S3 F-12) | backend/src/services/orderStateMachine.test.ts::TEST-35; backend/tests/orders.operator.test.ts::TEST-35; backend/src/services/orderStateMachine.test.ts::TEST-60; backend/tests/orders.cancel.test.ts::TEST-61, ::TEST-63; backend/tests/orders.fulfilment.test.ts::TEST-77, ::TEST-78, ::TEST-79; backend/src/services/orderStateMachine.test.ts::TEST-81; backend/tests/orders.fulfilment.test.ts::TEST-82, ::TEST-83; backend/src/services/orderStateMachine.test.ts::TEST-95; backend/tests/orders.reject.test.ts::TEST-97, ::TEST-98, ::TEST-99; backend/src/services/orderStateMachine.test.ts::TEST-127; backend/tests/orders.operatorCancel.test.ts::TEST-128, ::TEST-129, ::TEST-130, ::TEST-131 | PASS (S1, S2, F-09 and F-12) | c04ca45, a614473 (red); 6d1d2f7, c680623, 8fe7793, 37cf31f (S1 green); ae84e79 (F-06 red); 3f1fedf (F-06 green), 2998b71 (full green); fc72fd4 (F-08 red); 7571373 (F-08 green); 70096cd (F-09 red); 15ea606 (F-09 green); e98d7fc (F-12 red); f7c11f6 (F-12 green) |
+| BR-07 | F-03, F-04, R-01, F-06, F-07, F-10 | 1; 2 (F-06, F-07); 3 (F-10) | AC-27, AC-28, AC-39; S2: AC-65 (F-06), AC-74 (F-07); S3: AC-110 (F-10) | TEST-27, 28, 39; TEST-65, 74 (S2); TEST-110 (S3 F-10): PASS | backend/tests/orders.access.test.ts::TEST-27, ::TEST-28; backend/tests/orders.operator.test.ts::TEST-39; backend/tests/orders.pay.test.ts::TEST-74; backend/tests/orders.cancel.test.ts::TEST-65; backend/tests/orders.search.test.ts::TEST-110 | PASS (S1, S2, S3 F-10) | 140c030 (red), 0f3c649 (F-03 green), 6d1d2f7 (F-04 green); a221cba (F-07 red), c46b3bb (F-07 green); ae84e79 (F-06 red), 2998b71 (F-06 green); c3b43ed (F-10 red), efe7767 (F-10 green) |
+| BR-08 | F-04, R-01, F-05, F-08, F-11, F-12 | 1; 2 (F-05, F-08); 3 (F-11, F-12) | AC-26, AC-37, AC-38, AC-43; S2 (F-08): AC-84; S2 (F-05): AC-55; S3: AC-121 (F-11), AC-132 (F-12) | TEST-26, 37, 38, 43; TEST-84 (S2 F-08); TEST-55 (S2 F-05); TEST-121 (S3 F-11); TEST-132 (S3 F-12) | backend/tests/orders.access.test.ts::TEST-26; backend/tests/orders.operator.test.ts::TEST-37, ::TEST-38; backend/tests/routes.access.test.ts::TEST-43; backend/tests/orders.fulfilment.test.ts::TEST-84; backend/tests/menuItems.test.ts::TEST-55; backend/tests/reports.sales.test.ts::TEST-121; backend/tests/orders.operatorCancel.test.ts::TEST-132 | PASS | 140c030, c04ca45, d7792c8 (red); 0f3c649, 6d1d2f7, 8f42cbd (green); fc72fd4 (F-08 red), 7571373 (F-08 green); 56fe6f6 (F-05 retroactive red), 0a339a1 (F-05 green); e98d7fc (F-12 red), f7c11f6 (F-12 green); e7d8814 (F-11 red), f086136 (F-11 green) |
 | BR-09 | F-08 | 2 | AC-80, AC-86 | TEST-80, 86 | backend/tests/orders.fulfilment.test.ts::TEST-80; frontend/src/pages/OperatorOrders.test.tsx::TEST-86 | PASS | fc72fd4 (red); 7571373 (green) |
-| BR-10 | F-06, F-12 | 2 (F-06); 3 (F-12) | AC-58, AC-59, AC-60, AC-61, AC-62, AC-63; S3 operator path: AC-127, AC-128, AC-129 | TEST-58 to TEST-63; TEST-127, 128, 129 (S3 F-12): NOT RUN | backend/tests/orders.cancel.test.ts::TEST-58, ::TEST-59; backend/src/services/orderStateMachine.test.ts::TEST-60; backend/tests/orders.cancel.test.ts::TEST-61, ::TEST-62, ::TEST-63 | PASS (S2 only) | ae84e79 (red); 3f1fedf (green), 2998b71 (full green) |
+| BR-10 | F-06, F-12 | 2 (F-06); 3 (F-12) | AC-58, AC-59, AC-60, AC-61, AC-62, AC-63; S3 operator path: AC-127, AC-128, AC-129 | TEST-58 to TEST-63; TEST-127, 128, 129 (S3 F-12) | backend/tests/orders.cancel.test.ts::TEST-58, ::TEST-59; backend/src/services/orderStateMachine.test.ts::TEST-60; backend/tests/orders.cancel.test.ts::TEST-61, ::TEST-62, ::TEST-63; backend/src/services/orderStateMachine.test.ts::TEST-127; backend/tests/orders.operatorCancel.test.ts::TEST-128, ::TEST-129 | PASS (S2 and F-12) | ae84e79 (red); 3f1fedf (green), 2998b71 (full green); e98d7fc (F-12 red), f7c11f6 (F-12 green) |
 | BR-11 | F-07 | 2 | AC-68, AC-69, AC-70, AC-71, AC-72, AC-73, AC-74 | TEST-68 to TEST-74 | backend/tests/orders.pay.test.ts::TEST-68, ::TEST-69; backend/src/services/paymentRules.test.ts::TEST-69; backend/src/middleware/paymentSchema.test.ts::TEST-70; backend/tests/orders.pay.test.ts::TEST-70, ::TEST-71, ::TEST-72, ::TEST-73, ::TEST-74 | PASS | a221cba (red); c46b3bb (green) |
 | BR-12 | F-09 | 3 | AC-93, AC-96, AC-100, AC-102 | TEST-93, 96, 100, 102 | backend/tests/orders.reject.test.ts::TEST-93, ::TEST-100; backend/src/middleware/orderRejectSchema.test.ts::TEST-96; frontend/src/pages/OperatorOrders.test.tsx::TEST-102 | PASS | 70096cd (red); 15ea606 (green) |
 | BR-13 | F-05, R-03 | 1 (DB), 2 (API) | S1: AC-46 (DB constraints). S2: AC-51, AC-52 (API validation) | TEST-46; TEST-51, 52 (S2) | backend/tests/constraints.test.ts::TEST-46; backend/src/middleware/menuItemSchema.test.ts::TEST-51, ::TEST-52; backend/tests/menuItems.test.ts::TEST-51, ::TEST-52 | PASS | c215549 (S1 CHECK + TEST-46); 56fe6f6 (S2 retroactive red), 2639138 (S2 green), 0a339a1 (full green) |
 | BR-14 | F-03 | 1 | AC-14 (order number format) | TEST-14 | backend/tests/orders.create.test.ts::TEST-14; backend/src/services/orderRules.test.ts::TEST-15 | PASS | 140c030 (red), 0f3c649 (green) |
-| BR-15 | F-03, F-04, F-06, F-08, F-09, F-12 | 1; 2 (F-06, F-08); 3 (F-09, F-12) | AC-25, AC-34; S2 (F-08): AC-77, AC-78, AC-79, AC-85; S2 (F-06): AC-58; S3: AC-93 (F-09), AC-124 (F-12) | TEST-25, 34; TEST-77, 78, 79, 85 (S2 F-08); TEST-58 (S2 F-06); TEST-93 (S3 F-09); TEST-124 (S3 F-12): NOT RUN | backend/tests/orders.create.test.ts::TEST-25; backend/tests/orders.operator.test.ts::TEST-34; backend/tests/orders.fulfilment.test.ts::TEST-77, ::TEST-78, ::TEST-79; backend/tests/orders.journey.test.ts::TEST-85; backend/tests/orders.cancel.test.ts::TEST-58; backend/tests/orders.reject.test.ts::TEST-93 | PASS (S1, S2 and F-09) | 140c030 (red), 0f3c649 (F-03 green), 6d1d2f7 (F-04 green); fc72fd4 (F-08 red), 7571373 (F-08 green); ae84e79, 2998b71 (F-06); 70096cd, 15ea606 (F-09) |
+| BR-15 | F-03, F-04, F-06, F-08, F-09, F-12 | 1; 2 (F-06, F-08); 3 (F-09, F-12) | AC-25, AC-34; S2 (F-08): AC-77, AC-78, AC-79, AC-85; S2 (F-06): AC-58; S3: AC-93 (F-09), AC-124 (F-12) | TEST-25, 34; TEST-77, 78, 79, 85 (S2 F-08); TEST-58 (S2 F-06); TEST-93 (S3 F-09); TEST-124 (S3 F-12) | backend/tests/orders.create.test.ts::TEST-25; backend/tests/orders.operator.test.ts::TEST-34; backend/tests/orders.fulfilment.test.ts::TEST-77, ::TEST-78, ::TEST-79; backend/tests/orders.journey.test.ts::TEST-85; backend/tests/orders.cancel.test.ts::TEST-58; backend/tests/orders.reject.test.ts::TEST-93; backend/tests/orders.operatorCancel.test.ts::TEST-124 | PASS (S1, S2, F-09 and F-12) | 140c030 (red), 0f3c649 (F-03 green), 6d1d2f7 (F-04 green); fc72fd4 (F-08 red), 7571373 (F-08 green); ae84e79, 2998b71 (F-06); 70096cd, 15ea606 (F-09); e98d7fc, f7c11f6 (F-12) |
 
-[^cr01]: CR-01 (CHG-07) revises BR-01 and BR-02 (`docs/srs.md` §11.1). The revised wording passed at `f88014f` on `maint/CR-01-quantity-cap`; it is not yet merged, released or deployed, so the released code still follows the earlier wording. Evidence: `docs/evidence/CR-01-RED-e3da047.txt`, `CR-01-GREEN-f88014f.txt`, `CR-01-REGRESSION-f88014f.txt` and `CR-01-TEST-154-mutation-f88014f.txt` (§4.5). The results for the earlier wording stay in the same rows.
+[^cr01]: CR-01 (CHG-07) revises BR-01 and BR-02 (`docs/srs.md` §11.1). The revised wording passed at `f88014f` on `maint/CR-01-quantity-cap`. It is released in `sprint-3-rc2` at `73dd8fe` and deployed as `toktickit-00014-vlm`; the post-deployment checks passed (§4.5.1, `docs/evidence/POSTDEPLOY-CR-01-73dd8fe.txt`). Evidence: `docs/evidence/CR-01-RED-e3da047.txt`, `CR-01-GREEN-f88014f.txt`, `CR-01-REGRESSION-f88014f.txt` and `CR-01-TEST-154-mutation-f88014f.txt` (§4.5). The results for the earlier wording stay in the same rows.
 
 ## 3. Non-functional requirements
 
 | Requirement | Feature / responsibility | Sprint | Target and verification | Planned test | Actual test / measurement | Result | Version |
 |---|---|---|---|---|---|---|---|
-| NFR-01 | R-01 | 1, extended 2 and 3 | 401 without session on every protected route (AC-43; Sprint 2: AC-90 to AC-92) | TEST-43, 90, 91, 92 | backend/tests/routes.access.test.ts::TEST-43, ::TEST-92; backend/tests/routes.registry.test.ts::TEST-90, ::TEST-91; F-09: TEST-43 and TEST-92 sweep 14 protected routes, including reject | PASS | d7792c8 (red), 8f42cbd (green); 6d6f86e (R-05 red: TEST-90, TEST-91), 156eb4d (green), c15965e (full run); 70096cd (F-09 red), 15ea606 (F-09 green) |
-| NFR-02 | R-01 | 1, extended 2 and 3 | 403 for wrong role or non-owner on every protected route (AC-43, AC-27, AC-37, AC-38; Sprint 2: AC-90 to AC-92) | TEST-43, 27, 37, 38, 90, 91, 92 | backend/tests/orders.access.test.ts::TEST-27; backend/tests/orders.operator.test.ts::TEST-37, ::TEST-38; backend/tests/routes.access.test.ts::TEST-43, ::TEST-92; backend/tests/routes.registry.test.ts::TEST-90, ::TEST-91; F-09: TEST-43 and TEST-92 sweep 14 protected routes, including reject | PASS | 140c030, c04ca45, d7792c8 (red); 0f3c649, 6d1d2f7, 8f42cbd (green); 6d6f86e (R-05 red: TEST-90, TEST-91), 156eb4d (green), c15965e (full run); 70096cd (F-09 red), 15ea606 (F-09 green) |
+| NFR-01 | R-01 | 1, extended 2 and 3 | 401 without session on every protected route (AC-43; Sprint 2: AC-90 to AC-92) | TEST-43, 90, 91, 92 | backend/tests/routes.access.test.ts::TEST-43, ::TEST-92; backend/tests/routes.registry.test.ts::TEST-90, ::TEST-91; F-09: TEST-43 and TEST-92 sweep 14 protected routes, including reject; F-12: they sweep 15, including operator-cancel (F-11 is not merged) | PASS | d7792c8 (red), 8f42cbd (green); 6d6f86e (R-05 red: TEST-90, TEST-91), 156eb4d (green), c15965e (full run); 70096cd (F-09 red), 15ea606 (F-09 green); e98d7fc (F-12 red), f7c11f6 (F-12 green) |
+| NFR-02 | R-01 | 1, extended 2 and 3 | 403 for wrong role or non-owner on every protected route (AC-43, AC-27, AC-37, AC-38; Sprint 2: AC-90 to AC-92) | TEST-43, 27, 37, 38, 90, 91, 92 | backend/tests/orders.access.test.ts::TEST-27; backend/tests/orders.operator.test.ts::TEST-37, ::TEST-38; backend/tests/routes.access.test.ts::TEST-43, ::TEST-92; backend/tests/routes.registry.test.ts::TEST-90, ::TEST-91; F-09: TEST-43 and TEST-92 sweep 14 protected routes, including reject; F-12: they sweep 15, including operator-cancel (F-11 is not merged) | PASS | 140c030, c04ca45, d7792c8 (red); 0f3c649, 6d1d2f7, 8f42cbd (green); 6d6f86e (R-05 red: TEST-90, TEST-91), 156eb4d (green), c15965e (full run); 70096cd (F-09 red), 15ea606 (F-09 green); e98d7fc (F-12 red), f7c11f6 (F-12 green) |
 | NFR-03 | F-01 | 1 | bcrypt hash stored; hash never returned (AC-08) | TEST-08 | backend/tests/auth.test.ts::TEST-08; backend/src/services/password.test.ts::TEST-08 | PASS | 8398fe2 (red), f222daa (green), 2022899 (explicit `/me` field projection) |
 | NFR-04 | F-01 | 1 | 8-hour expiry (AC-07); logout invalidates at once (AC-06) | TEST-06, 07 | backend/tests/auth.test.ts::TEST-06, ::TEST-07 | PASS | 8398fe2 (red; TEST-06 reworked in 05a4f08), f222daa (green), 6e68bee (expired session deletion on lookup & startup) |
-| NFR-05 | R-04 | 3 | p95 ≤ 500 ms and zero 5xx responses for `GET /api/menu` and `POST /api/orders`, measured at 20 concurrent connections for 30 s per endpoint, database seeded with 500 orders plus an order-test item with enough stock for the whole run (NFR-05). Sprint 3: deployed re-measurement (AC-144) | LOAD-01: autocannon script, raw output and tested commit saved (Sprint 3 baseline recorded in Sprint 1); S3: TEST-144 (LOAD-02): NOT RUN | LOAD-01: `backend/benchmarks/nfr05-load.js` — 5 runs × 30 s per endpoint at 20 connections; `docs/evidence/nfr05/summary.json`, `raw/` and `run-log-5c3f984.txt`. `GET /api/menu` p50 1 ms / p95 1 ms / p99 3-4 ms at 16,640.3 req/s; `POST /api/orders` p50 10-13 ms / p95 40 ms (run range 37–47 ms) / p99 56-72 ms at 1,255.1 req/s; zero 5xx in both | PASS (S1 baseline)[^nfr05] | 5c3f984 (measured 2026-11-11) |
+| NFR-05 | R-04 | 3 | p95 ≤ 500 ms and zero 5xx responses for `GET /api/menu` and `POST /api/orders`, measured at 20 concurrent connections for 30 s per endpoint, database seeded with 500 orders plus an order-test item with enough stock for the whole run (NFR-05). Sprint 3: deployed re-measurement (AC-144) | LOAD-01: autocannon script, raw output and tested commit saved (Sprint 3 baseline recorded in Sprint 1); S3: TEST-144 (LOAD-02), AC-144: NOT RUN (post-deployment) | LOAD-01: `backend/benchmarks/nfr05-load.js` — 5 runs × 30 s per endpoint at 20 connections; `docs/evidence/nfr05/summary.json`, `raw/` and `run-log-5c3f984.txt`. `GET /api/menu` p50 1 ms / p95 1 ms / p99 3-4 ms at 16,640.3 req/s; `POST /api/orders` p50 10-13 ms / p95 40 ms (run range 37–47 ms) / p99 56-72 ms at 1,255.1 req/s; zero 5xx in both | PASS (S1 baseline)[^nfr05] | 5c3f984 (measured 2026-11-11) |
 | NFR-06 | R-05 | 2 | Order survives restart and redeploy (AC-89) | TEST-89 (CHECK-01) | CHECK-01: `docs/evidence/CHECK-01-2f6cc46.txt` (post-deployment check on release `2f6cc46`) | PASS | 2f6cc46 (release) |
 | NFR-07 | R-02 | 1 | Standard error shape; no stack trace (AC-04, AC-44) | TEST-04, 44 | backend/tests/auth.test.ts::TEST-04; backend/tests/error.test.ts::TEST-44 | PASS | f222daa, 83f0337 (TEST-04); 9de7923 (TEST-44) |
 | NFR-08 | R-03 | 1 | Fresh clone in 8 commands or fewer; seed repeatable (AC-45) | TEST-45 | backend/tests/seed.test.ts::TEST-45; manual fresh-clone check at `0b2f7d5` (`docs/evidence/NFR-08-fresh-clone-0b2f7d5.txt` and `.png`) | PASS | c215549 (seed test); 0b2f7d5 (manual fresh-clone check, 2026-11-12) |
-| NFR-09 | F-02, F-03, R-04 | 1 partial, 3 complete | Loading, empty and error states (AC-13, AC-30, AC-31 in S1; AC-145, AC-146, AC-147 in S3) | TEST-13, 30, 31; S3: TEST-145, TEST-146 (UI-CHECK-01), TEST-147 (NOT RUN) | frontend/src/pages/Menu.test.tsx::TEST-13, ::TEST-30; frontend/src/pages/MyOrders.test.tsx::TEST-31 PASS; the Sprint 1 states are verified, the R-04 final usability pass is Sprint 3 | INCOMPLETE[^nfr09] | 140c030 (red), 0f3c649 (green) |
+| NFR-09 | F-02, F-03, R-04 | 1 partial, 3 complete | Loading, empty and error states (AC-13, AC-30, AC-31 in S1; AC-145, AC-146, AC-147 in S3) | TEST-13, 30, 31; S3: TEST-145, TEST-147; TEST-146 (UI-CHECK-01): NOT RUN (post-deployment) | frontend/src/pages/Menu.test.tsx::TEST-13, ::TEST-30; frontend/src/pages/MyOrders.test.tsx::TEST-31 PASS; frontend/src/pages/screenStates.test.tsx::TEST-145 PASS (AC-145); frontend/e2e/usability.spec.ts::TEST-147 PASS (AC-147); AC-146 / TEST-146: NOT RUN (post-deployment) | INCOMPLETE[^nfr09] | 140c030 (red), 0f3c649 (green); S3: 6058ef2 (red), 9a4550b (green); `R-04-red-6058ef2.txt`, `R-04-green-9a4550b.txt` |
 | NFR-10 | R-05 | 2 | At least 85% service-layer line coverage, enforced in CI (AC-88) | TEST-88 (COV-01) | COV-01: `npm run coverage --workspace=backend` in `.github/workflows/ci.yml` and `ci-docker.yml` (`test-and-docker`). Release commit `2f6cc46`: 97.9% lines, gate passed in `test-and-docker` of run 46130862230 (`docs/evidence/COV-01-release-2f6cc46.txt`). Staging head `dad286b`, local: 97.79% (`RC-pre-release-dad286b.txt`). Earlier pre-release measurement 97.9% (560/572) at `b1d3f33` over all 8 files; gate proof with threshold 99 exits 1 (`COV-01-b1d3f33.txt`, `COV-01-gate-proof-b1d3f33.txt`) | PASS | b1d3f33 (gate and gate proof), 2f6cc46 (release), dad286b (local re-run) |
-| NFR-11 | F-13 | 3 | 429 after 5 failed logins in 15 minutes (AC-136 to AC-143) | TEST-136 to TEST-143 | | NOT RUN | |
+| NFR-11 | F-13 | 3 | 429 after 5 failed logins in 15 minutes (AC-136 to AC-143) | TEST-136 to TEST-143 | backend/tests/auth.throttle.test.ts::TEST-136, ::TEST-137, ::TEST-138, ::TEST-139, ::TEST-140, ::TEST-141, ::TEST-142; backend/src/services/loginThrottleRules.test.ts::TEST-138; frontend/src/pages/Login.test.tsx::TEST-143 | PASS | f7810e2 (red); e3edaf9 (green). TEST-139 and TEST-143 have no red run |
 
 [^nfr05]: The result is a Sprint 1 local baseline, not a deployed measurement: one host, with the API and the load generator on the same machine (Apple M4, macOS) and PostgreSQL 16 in a local Docker container. `docs/evidence/nfr05/README.md` §2 and §5 record the environment and state the single-host limitation. Re-measurement on the deployed build is the Sprint 3 R-04 work.
 
-[^nfr09]: The three Sprint 1 screens (menu, cart/409, my orders) have their loading, empty and error states verified by TEST-13, TEST-30 and TEST-31. The row stays `INCOMPLETE` because NFR-09 also covers the R-04 all-screens usability pass, which is Sprint 3 work.
+[^nfr09]: The three Sprint 1 screens (menu, cart/409, my orders) have their loading, empty and error states verified by TEST-13, TEST-30 and TEST-31. R-04 verifies the states of all screens in its contract table with mocked API calls (TEST-145) and long-text wrapping in a browser (TEST-147). The row stays `INCOMPLETE` because the hand check on the deployed release, TEST-146 (UI-CHECK-01), has not been run.
 
 ## 4. Sprint 1 reverse view: AC to test to feature
 
@@ -228,11 +232,11 @@ Defined in `docs/sprints/sprint-3/features.md`. TEST-nn verifies AC-nn.
 | AC / TEST | Feature | Requirements | Result |
 |---|---|---|---|
 | 93–104 | F-09 | FR-14, BR-06, BR-12 | PASS |
-| 105–115 | F-10 | FR-15 | NOT RUN |
-| 116–123 | F-11 | FR-16 | NOT RUN |
-| 124–135 | F-12 | FR-17, BR-06, BR-10 | NOT RUN |
-| 136–143 | F-13 | NFR-11 | NOT RUN |
-| 144–147 (TEST-144 is LOAD-02, TEST-146 is UI-CHECK-01) | R-04 | NFR-05, NFR-09 | NOT RUN |
+| 105–115 | F-10 | FR-15 | PASS |
+| 116–123 | F-11 | FR-16 | PASS |
+| 124–135 | F-12 | FR-17, BR-06, BR-10 | PASS |
+| 136–143 | F-13 | NFR-11 | PASS |
+| 144–147 (TEST-144 is LOAD-02, TEST-146 is UI-CHECK-01) | R-04 | NFR-05, NFR-09 | 145, 147 PASS; 144, 146 NOT RUN (post-deployment) |
 
 Total Sprint 3 AC and test IDs: 55 each.
 
@@ -255,7 +259,52 @@ Red is the tests-only commit `70096cd`. Green is the implementation commit `15ea
 | AC-103 | `frontend/src/pages/OrderDetail.test.tsx::TEST-103` | PASS | `70096cd` (the 2 rejected-order cases failed; the "no reason line" case already passed) | `15ea606` |
 | AC-104 | `frontend/e2e/reject.spec.ts::TEST-104` | PASS | `70096cd` | `15ea606` |
 
-### 4.5 CR-01 reverse view (implemented; not merged or released)
+#### F-12 results by test
+
+Red is the tests-only commit `e98d7fc`. Green is the implementation commit `f7c11f6`, with the full run recorded at the same commit: backend 339 passed (30 files), frontend 112 passed (9 files), 12 Playwright journeys passed, typecheck and build exit 0, no failures and no skipped tests. Service line coverage is 96.18% (COV-01 gate 85%). At red: backend 35 failed and 304 passed, frontend 12 failed and 100 passed, and 2 Playwright tests failed (TEST-87 and TEST-135). The pinned earlier tests listed in contract §2.1 (TEST-43, TEST-92, TEST-60, TEST-81, TEST-86, TEST-87) also failed at red and pass at green. Contract revision 1.1 (PR #95) added TEST-87 to §2.1 before this work was rebased. Evidence: `F-12-red-e98d7fc.txt` and `F-12-green-f7c11f6.txt` in `docs/evidence/`. Screenshots from the TEST-135 run (`CAPTURE_EVIDENCE=1`, local): `F-12-stock-before.png`, `F-12-cancel-confirm.png`, `F-12-operator-cancelled.png`, `F-12-operator-cancelled-row.png`, `F-12-operator-detail-refunded.png`, `F-12-customer-refunded.png`, `F-12-stock-after.png` in `docs/evidence/`. Not verified: nothing was run on a deployed system.
+
+| AC | Actual test | Result | Red | Green |
+|---|---|---|---|---|
+| AC-124 | `backend/tests/orders.operatorCancel.test.ts::TEST-124` | PASS | `e98d7fc` | `f7c11f6` |
+| AC-125 | `backend/tests/orders.operatorCancel.test.ts::TEST-125` | PASS | `e98d7fc` | `f7c11f6` |
+| AC-126 | `backend/tests/orders.operatorCancel.test.ts::TEST-126` | PASS | `e98d7fc` | `f7c11f6` |
+| AC-127 | `backend/src/services/orderStateMachine.test.ts::TEST-127` | PASS | `e98d7fc` | `f7c11f6` |
+| AC-128 | `backend/tests/orders.operatorCancel.test.ts::TEST-128` | PASS | `e98d7fc` | `f7c11f6` |
+| AC-129 | `backend/tests/orders.operatorCancel.test.ts::TEST-129` | PASS | `e98d7fc` (passed at red on purpose: it guards the existing Customer 409; TEST-61 covers the same rule) | `f7c11f6` |
+| AC-130 | `backend/tests/orders.operatorCancel.test.ts::TEST-130` | PASS | `e98d7fc` | `f7c11f6` |
+| AC-131 | `backend/tests/orders.operatorCancel.test.ts::TEST-131` | PASS | `e98d7fc` | `f7c11f6` |
+| AC-132 | `backend/tests/orders.operatorCancel.test.ts::TEST-132` | PASS | `e98d7fc` | `f7c11f6` |
+| AC-133 | `backend/tests/orders.operatorCancel.test.ts::TEST-133` | PASS | `e98d7fc` | `f7c11f6` |
+| AC-134 | `frontend/src/pages/OperatorOrders.test.tsx::TEST-134`; `frontend/src/pages/OrderDetail.test.tsx::TEST-134` | PASS | `e98d7fc` (the operator cases failed; the order detail case already passed because that page already shows the Cancelled and Refunded badges and the history entry) | `f7c11f6` |
+| AC-135 | `frontend/e2e/operator-cancel.spec.ts::TEST-135` | PASS | `e98d7fc` | `f7c11f6` |
+
+#### F-13 results by test
+
+Red is the tests-only commit `f7810e2`. Green is the implementation commit `e3edaf9`, with the full run recorded at the same commit: backend 390 passed (34 files), frontend 115 passed (10 files), 13 Playwright journeys passed, typecheck and build exit 0, no failures and no skipped tests. Service line coverage is 97.97% (COV-01 gate 85%). Baseline before the work was backend 365, frontend 114 and Playwright 13 passed. At red: backend 10 failed and 368 passed, with `loginThrottleRules.test.ts` unable to load because the module did not exist, and frontend 115 passed. The migration `0003_login_throttle` was applied with `prisma migrate deploy` to a fresh database and to a database at migration 0002 with seeded data; row counts were the same before and after. No route was added, so the TEST-43 and TEST-92 counts are unchanged. Evidence: `F-13-red-f7810e2.txt` and `F-13-green-e3edaf9.txt` in `docs/evidence/`, and the screenshot `F-13-login-429.png` (captured by running the app against the test database; synthetic demo email, masked password). Honest notes: TEST-139 (a success resets the count) and TEST-143 (the screen already shows API messages) passed at red, so they have no red run; the guard cases "4 wrong passwords do not lock" (TEST-136) and "failures spread over time do not lock" (TEST-138) also passed at red on purpose. TEST-136, TEST-137 and TEST-141, the three the contract names for TDD evidence, failed at red and pass at green. Not verified: nothing was run on a deployed system, and the E2E run does not include a throttling journey (the contract plans none).
+
+| AC | Actual test | Result | Red | Green |
+|---|---|---|---|---|
+| AC-136 | `backend/tests/auth.throttle.test.ts::TEST-136` | PASS | `f7810e2` (the lock case failed; the "4 wrong passwords" guard already passed) | `e3edaf9` |
+| AC-137 | `backend/tests/auth.throttle.test.ts::TEST-137` | PASS | `f7810e2` | `e3edaf9` |
+| AC-138 | `backend/src/services/loginThrottleRules.test.ts::TEST-138`; `backend/tests/auth.throttle.test.ts::TEST-138` | PASS | `f7810e2` (the rules file could not load; 2 API cases failed, the "spread" case already passed) | `e3edaf9` |
+| AC-139 | `backend/tests/auth.throttle.test.ts::TEST-139` | PASS | No red run: passes without throttling, and guards the reset | `e3edaf9` |
+| AC-140 | `backend/tests/auth.throttle.test.ts::TEST-140` | PASS | `f7810e2` | `e3edaf9` |
+| AC-141 | `backend/tests/auth.throttle.test.ts::TEST-141` | PASS | `f7810e2` | `e3edaf9` |
+| AC-142 | `backend/tests/auth.throttle.test.ts::TEST-142` | PASS | `f7810e2` | `e3edaf9` |
+| AC-143 | `frontend/src/pages/Login.test.tsx::TEST-143` | PASS | No red run: the screen already shows API error messages (contract §6) | `e3edaf9` |
+
+#### R-04 results by test
+
+Red is the tests-only commit `6058ef2`. Green is the implementation commit `9a4550b`, with the full run recorded at the same commit: backend 398 passed (36 files), frontend 142 passed (12 files), 15 Playwright journeys passed, typecheck, lint and build exit 0, no failures and no skipped tests. Service line coverage is 98.1% (COV-01 gate 85%). Baseline before the work was backend 398, frontend 116 and Playwright 14 passed. At red: backend 398 passed, frontend 4 failed and 138 passed, Playwright 1 failed and 14 passed. No route, API, schema, migration or seed change. Evidence: `R-04-red-6058ef2.txt` and `R-04-green-9a4550b.txt` in `docs/evidence/`, and the screenshot `R-04-wrap-375px.png` (captured by the E2E run against the test database; synthetic data). Honest notes: 22 of the 26 TEST-145 cases passed on their first run because those states already met the contract table, so they have no red run; the 4 that failed at red are the three `/operator/menu` errors and the reject reason length error on `/operator/orders`, which had no `role="alert"`. The rejection reason already wrapped since F-09; TEST-147 failed at red on the pickup note. Not verified: nothing was run on a deployed system.
+
+| AC | Actual test | Result | Red | Green |
+|---|---|---|---|---|
+| AC-144 | TEST-144 (LOAD-02) | NOT RUN (post-deployment) | — | — |
+| AC-145 | `frontend/src/pages/screenStates.test.tsx::TEST-145` | PASS | `6058ef2` (4 cases failed; the other 22 already passed, so they have no red run) | `9a4550b` |
+| AC-146 | TEST-146 (UI-CHECK-01) | NOT RUN (post-deployment) | — | — |
+| AC-147 | `frontend/e2e/usability.spec.ts::TEST-147` | PASS | `6058ef2` | `9a4550b` |
+
+### 4.5 CR-01 reverse view (implemented and released in `sprint-3-rc2`)
 Defined in `docs/sprints/sprint-1/features.md`, F-02 and F-03 "Revision 1.4 (CR-01)". TEST-nn verifies AC-nn.
 
 | AC / TEST | Draft ID | Feature | Requirements | Test file | Result | Red | Green |
@@ -276,6 +325,24 @@ Defined in `docs/sprints/sprint-1/features.md`, F-02 and F-03 "Revision 1.4 (CR-
 
 Total CR-01 new AC and test IDs: 13 each (AC-148 to AC-160), all `PASS` at `f88014f`. TEST-148, 152, 156 and 157 describe behaviour the old code already had, so they are regression protection and not red evidence; some cases of TEST-150, 151, 154, 155 and 160 also passed on the old code (listed in `CR-01-RED-e3da047.txt`). TEST-154 also fails against a read-then-update variant (`CR-01-TEST-154-mutation-f88014f.txt`). Revised: AC-10 / TEST-10 and AC-18 / TEST-18, red at `e3da047` and `PASS` at `f88014f`. AC-19 / TEST-19 is unchanged. The revised `AC-21 / AC-30` E2E journey (DEC-66, starting at stock 30; no TEST ID) passed at `f88014f`; it also passed on the old code.
 
+#### 4.5.1 CR-01 post-deployment result
+
+Release `73dd8fe` (`sprint-3-rc2`), revision `toktickit-00014-vlm`, 2026-11-29 08:32Z. Source: `docs/evidence/POSTDEPLOY-CR-01-73dd8fe.txt`. These checks sample the behaviour on the deployed system; they are not a re-run of TEST-148 to TEST-160, and the AC results above stay tied to `f88014f`.
+
+| Check | Deployed behaviour checked | Requirements | Result |
+|---|---|---|---|
+| C1 | `maxOrderQuantity` on all 9 menu items matches the formula | BR-01, BR-02 | PASS |
+| C2 | Stock 10, quantity 5: 201, stock 5 | BR-01 | PASS |
+| C3 | Stock 4: quantity 3 gives 409 `QUANTITY_LIMIT_EXCEEDED` (`allowedMax` 2), stock unchanged; quantity 2 gives 201 | BR-01 | PASS |
+| C4 | Quantity 6: 400 `VALIDATION_ERROR`, nothing saved | BR-01 | PASS |
+| C5 | Two lines, one over its maximum: whole order rejected, stocks unchanged | BR-02, BR-05 | PASS |
+| P1 | Another customer reading the order: 403 | BR-07 | PASS |
+| P2 | Operator creating an order: 403; anonymous: 401 | BR-08 | PASS |
+| P3 | Quantity above stock: 409 `ITEM_UNAVAILABLE` | BR-02 (TEST-22 precedence) | PASS |
+| P4 | Operator accepts a `PENDING` order | FR-09 | PASS |
+
+Two earlier attempts stopped at sign-in (`customer2`, HTTP 401) before any data change; the cause was not established. Not run on the deployed system: the menu page in a browser and the concurrency case (TEST-154).
+
 ## 5. Coverage gaps
 
 Every baseline requirement has a feature or responsibility and at least one acceptance check. The items below are **not verified**, or verified only in part, as of `dad286b`.
@@ -286,17 +353,11 @@ Every baseline requirement has a feature or responsibility and at least one acce
 |---|---|---|
 | FR-15 | All of it: search, filter, pagination (F-10) | TEST-105 to TEST-115, AC-105 to AC-115 |
 | FR-16 | All of it: sales summary (F-11) | TEST-116 to TEST-123, AC-116 to AC-123 |
-| FR-17 | All of it: operator cancel and refund (F-12) | TEST-124 to TEST-135, AC-124 to AC-135 |
-| NFR-11 | All of it: login throttling (F-13) | TEST-136 to TEST-143, AC-136 to AC-143 |
-| BR-10 | Operator path (cancel only from `ACCEPTED` by an Operator; 409 from later states) | TEST-127, 128, 129 (F-12) |
-| BR-06 | `ACCEPTED → CANCELLED` and its races | TEST-127 to TEST-131 (F-12) |
-| BR-05 | Stock restoration on operator cancel | TEST-126 (F-12) |
 | BR-07 | Ownership under search filters | TEST-110 (F-10) |
-| BR-08 | Operator-only report and operator cancel | TEST-121 (F-11), TEST-132 (F-12) |
-| BR-15 | History row for operator cancel | TEST-124 (F-12) |
-| NFR-01, NFR-02 | The two routes F-11 and F-12 will add | TEST-43 and TEST-92 count updates (Sprint 3 contract §2.1) |
-| NFR-05 | **Deployed re-measurement.** Only the local Sprint 1 baseline exists: `PASS (S1 baseline)`, `GET /api/menu` p95 1 ms and `POST /api/orders` p95 40 ms (run range 37–47 ms), zero 5xx, 20 connections for 30 s per endpoint (`5c3f984`) | TEST-144 (LOAD-02), AC-144; data handling (OQ-08) to be decided first |
-| NFR-09 | **All screens.** Only the Sprint 1 screen states are verified under this requirement; FND-01 is open | TEST-145, TEST-146 (UI-CHECK-01), TEST-147; AC-145 to AC-147 |
+| BR-08 | Operator-only report | TEST-121 (F-11) |
+| NFR-01, NFR-02 | The route F-11 will add. With F-12 applied, TEST-43 and TEST-92 count 15 protected and 20 mounted routes; F-11 will take them to 16 and 21 | TEST-43 and TEST-92 count updates (Sprint 3 contract §2.1) |
+| NFR-05 | **Deployed re-measurement.** Only the local Sprint 1 baseline exists: `PASS (S1 baseline)`, `GET /api/menu` p95 1 ms and `POST /api/orders` p95 40 ms (run range 37–47 ms), zero 5xx, 20 connections for 30 s per endpoint (`5c3f984`) | TEST-144 (LOAD-02), AC-144: NOT RUN (post-deployment); data handling (OQ-08) to be decided first |
+| NFR-09 | **Hand check on the deployed release.** Screen states (TEST-145) and long-text wrapping (TEST-147, closes FND-01) pass locally at `9a4550b`; no screen has been checked on a deployed system | TEST-146 (UI-CHECK-01), AC-146: NOT RUN (post-deployment) |
 
 ### 5.2 Limits of existing verification
 
@@ -308,8 +369,8 @@ Every baseline requirement has a feature or responsibility and at least one acce
 | NFR-10 | Backend services only; frontend coverage is not measured or gated | Disclosed; no change planned |
 | F-05 (TEST-50, TEST-51) | Red evidence is retroactive (`56fe6f6`), produced after the implementation commit | Disclosed |
 | TEST-09, TEST-92 | TEST-09's red run is retroactive (§4.1); TEST-92 has no red run (§4.3) | Disclosed |
-| CR-01 | Verified on a local machine at `f88014f`; not merged, released or deployed. The no-migration conclusion (DEC-64) comes from reading the code: no test stores a quantity of 6 to 10 under the new rule, and deployed data was not queried. Several orders in a row are not limited (DEC-65) | Release, deploy and post-deployment checks (Issue #78) |
-| CI on `sprint-3-staging` | PRs get `ci.yml` only; `ci-docker.yml` does not list the branch (DEC-57) | R-04 / DEF-01 work item in the readiness plan |
+| CR-01 | Released in `sprint-3-rc2` and deployed (`toktickit-00014-vlm`); post-deployment API checks passed (§4.5.1). The deployed menu page was not checked in a browser, and concurrency was verified only locally (TEST-154 at `f88014f`). The no-migration conclusion (DEC-64) comes from reading the code: no test stores a quantity of 6 to 10 under the new rule, and deployed data was not queried for it. Several orders in a row are not limited (DEC-65) | Disclosed |
+| CI on `sprint-3-staging` | Resolved in Issue #87: `sprint-3-staging` added to `ci-docker.yml` (DEC-57) | Verified on PR #94 |
 | UAT | No partner UAT re-test of FND-01 or FND-02 is recorded | UAT re-tests in the remaining-work plan |
 | API error handling | No test covers an oversized body or an unknown `/api` path (System SDS §4) | Team decision |
 
@@ -319,16 +380,16 @@ Every baseline requirement has a feature or responsibility and at least one acce
 |---|---|---|---|---|---|
 | CHG-01 | 2026-11-07 | FR-09 / AC-42 / TEST-42 | In-place 403 Forbidden alert rather than redirect on wrong-role navigation (DEC-23, Option A) | Matches ProtectedRoute behavior established in d7ec1c2 | Team decision |
 | CHG-02 | 2026-11-07 | Cross-cutting display brand | Rename user-facing brand display name and document titles to Omazon while preserving technical identifiers (DEC-25) | Align user-facing branding with team product name | Team decision |
-| CHG-03 | 2026-11-27, 2026-11-28 | BR-10 / F-06, F-12 | Verification split: customer path in Sprint 2 (AC-58 to AC-63, `PASS`), operator path in Sprint 3 (AC-127 to AC-129, `NOT RUN`). Requirement wording unchanged | Operator cancellation is FR-17, Sprint 3 (DEC-33) | PR #61 and PR #71 approvals |
-| CHG-04 | 2026-11-28 | BR-06 / AC-60, AC-81; TEST-43, 60, 81, 86, 92 | Sprint 3 extends facts pinned by earlier tests, each listed with its new value (Sprint 3 contract §2.1) | New transitions, routes and buttons change those facts (DEC-45) | PR #71 and PR #72 approvals |
+| CHG-03 | 2026-11-27, 2026-11-28 | BR-10 / F-06, F-12 | Verification split: customer path in Sprint 2 (AC-58 to AC-63, `PASS`), operator path in Sprint 3 (AC-127 to AC-129, `PASS` at `f7c11f6`). Requirement wording unchanged | Operator cancellation is FR-17, Sprint 3 (DEC-33) | PR #61 and PR #71 approvals |
+| CHG-04 | 2026-11-28 | BR-06 / AC-60, AC-81; TEST-43, 60, 81, 86, 87, 92 | Sprint 3 extends facts pinned by earlier tests, each listed with its new value (Sprint 3 contract §2.1) | New transitions, routes and buttons change those facts (DEC-45) | PR #71 and PR #72 approvals; F-12 addition of TEST-87 (contract revision 1.1) in PR #95 |
 | CHG-05 | 2026-11-28 | F-03, F-04 order detail; FR-14 | Every history entry gains `note` (string or null) | The customer must see the rejection reason (DEC-43) | PR #71 and PR #72 approvals |
-| CHG-06 | 2026-11-28 | FR-07, FR-08 lists | Pagination is to replace the 200-row limit with F-10. **Not implemented** | System SDS already tied pagination to F-10 (DEC-46) | PR #71 approval |
+| CHG-06 | 2026-11-28 | FR-07, FR-08 lists | Pagination replaces the 200-row limit with F-10 (implemented in Issue #88) | System SDS already tied pagination to F-10 (DEC-46) | PR #71 approval |
 
 Rationale, release and re-test status for each change are in `docs/change-register.md`.
 
 ## 7. AC status
 
-Status of AC-01 to AC-160 on 2026-11-29. **Implemented** = the behaviour exists in the code. **Run** = the verification has been executed. **Passed** = its latest recorded execution passed. **Commit** = the commit where the pass was established, then the latest re-run. "re-run `dad286b`" means the named tests passed again on the staging head (every case whose title carries the TEST ID). AC-01 to AC-87 and AC-90 to AC-92 are in released code; AC-93 to AC-104 are on `sprint-3-staging` only. AC-148 to AC-160 and the revised AC-10 and AC-18 (CR-01) passed at `f88014f` on `maint/CR-01-quantity-cap`; they are not yet merged or released.
+Status of AC-01 to AC-160 on 2026-11-29. **Implemented** = the behaviour exists in the code. **Run** = the verification has been executed. **Passed** = its latest recorded execution passed. **Commit** = the commit where the pass was established, then the latest re-run. "re-run `dad286b`" means the named tests passed again on the staging head (every case whose title carries the TEST ID). AC-01 to AC-87 and AC-90 to AC-92 are in released code; AC-93 to AC-104 are on `sprint-3-staging` only. AC-148 to AC-160 and the revised AC-10 and AC-18 (CR-01) passed at `f88014f` on `maint/CR-01-quantity-cap`; they are released in `sprint-3-rc2` (`73dd8fe`) and deployed as `toktickit-00014-vlm` (§4.5.1).
 
 | AC | Feature | Implemented | Verification run | Passed | Actual test or record | Commit |
 |---|---|---|---|---|---|---|
@@ -437,49 +498,49 @@ Status of AC-01 to AC-160 on 2026-11-29. **Implemented** = the behaviour exists 
 | AC-102 | F-09 | yes | yes | yes | `frontend/src/pages/OperatorOrders.test.tsx::TEST-102` | `15ea606`; re-run `dad286b` |
 | AC-103 | F-09 | yes | yes | yes | `frontend/src/pages/OrderDetail.test.tsx::TEST-103` | `15ea606`; re-run `dad286b` |
 | AC-104 | F-09 | yes | yes | yes | `frontend/e2e/reject.spec.ts::TEST-104` | `15ea606`; re-run `dad286b` |
-| AC-105 | F-10 | no | no | — | TEST-105 planned; NOT RUN | — |
-| AC-106 | F-10 | no | no | — | TEST-106 planned; NOT RUN | — |
-| AC-107 | F-10 | no | no | — | TEST-107 planned; NOT RUN | — |
-| AC-108 | F-10 | no | no | — | TEST-108 planned; NOT RUN | — |
-| AC-109 | F-10 | no | no | — | TEST-109 planned; NOT RUN | — |
-| AC-110 | F-10 | no | no | — | TEST-110 planned; NOT RUN | — |
-| AC-111 | F-10 | no | no | — | TEST-111 planned; NOT RUN | — |
-| AC-112 | F-10 | no | no | — | TEST-112 planned; NOT RUN | — |
-| AC-113 | F-10 | no | no | — | TEST-113 planned; NOT RUN | — |
-| AC-114 | F-10 | no | no | — | TEST-114 planned; NOT RUN | — |
-| AC-115 | F-10 | no | no | — | TEST-115 planned; NOT RUN | — |
-| AC-116 | F-11 | no | no | — | TEST-116 planned; NOT RUN | — |
-| AC-117 | F-11 | no | no | — | TEST-117 planned; NOT RUN | — |
-| AC-118 | F-11 | no | no | — | TEST-118 planned; NOT RUN | — |
-| AC-119 | F-11 | no | no | — | TEST-119 planned; NOT RUN | — |
-| AC-120 | F-11 | no | no | — | TEST-120 planned; NOT RUN | — |
-| AC-121 | F-11 | no | no | — | TEST-121 planned; NOT RUN | — |
-| AC-122 | F-11 | no | no | — | TEST-122 planned; NOT RUN | — |
-| AC-123 | F-11 | no | no | — | TEST-123 planned; NOT RUN | — |
-| AC-124 | F-12 | no | no | — | TEST-124 planned; NOT RUN | — |
-| AC-125 | F-12 | no | no | — | TEST-125 planned; NOT RUN | — |
-| AC-126 | F-12 | no | no | — | TEST-126 planned; NOT RUN | — |
-| AC-127 | F-12 | no | no | — | TEST-127 planned; NOT RUN | — |
-| AC-128 | F-12 | no | no | — | TEST-128 planned; NOT RUN | — |
-| AC-129 | F-12 | no | no | — | TEST-129 planned; NOT RUN | — |
-| AC-130 | F-12 | no | no | — | TEST-130 planned; NOT RUN | — |
-| AC-131 | F-12 | no | no | — | TEST-131 planned; NOT RUN | — |
-| AC-132 | F-12 | no | no | — | TEST-132 planned; NOT RUN | — |
-| AC-133 | F-12 | no | no | — | TEST-133 planned; NOT RUN | — |
-| AC-134 | F-12 | no | no | — | TEST-134 planned; NOT RUN | — |
-| AC-135 | F-12 | no | no | — | TEST-135 planned; NOT RUN | — |
-| AC-136 | F-13 | no | no | — | TEST-136 planned; NOT RUN | — |
-| AC-137 | F-13 | no | no | — | TEST-137 planned; NOT RUN | — |
-| AC-138 | F-13 | no | no | — | TEST-138 planned; NOT RUN | — |
-| AC-139 | F-13 | no | no | — | TEST-139 planned; NOT RUN | — |
-| AC-140 | F-13 | no | no | — | TEST-140 planned; NOT RUN | — |
-| AC-141 | F-13 | no | no | — | TEST-141 planned; NOT RUN | — |
-| AC-142 | F-13 | no | no | — | TEST-142 planned; NOT RUN | — |
-| AC-143 | F-13 | no | no | — | TEST-143 planned; NOT RUN | — |
-| AC-144 | R-04 | no | no | — | TEST-144 planned; NOT RUN | — |
-| AC-145 | R-04 | no | no | — | TEST-145 planned; NOT RUN | — |
-| AC-146 | R-04 | no | no | — | TEST-146 planned; NOT RUN | — |
-| AC-147 | R-04 | no | no | — | TEST-147 planned; NOT RUN | — |
+| AC-105 | F-10 | yes | yes | yes | `backend/tests/orders.search.test.ts::TEST-105` | `c3b43ed` (red), `efe7767` (green) |
+| AC-106 | F-10 | yes | yes | yes | `backend/tests/orders.search.test.ts::TEST-106` | `c3b43ed` (red), `efe7767` (green) |
+| AC-107 | F-10 | yes | yes | yes | `backend/src/middleware/orderListQuerySchema.test.ts::TEST-107`; `backend/tests/orders.search.test.ts::TEST-107` | `c3b43ed` (red), `efe7767` (green) |
+| AC-108 | F-10 | yes | yes | yes | `backend/src/services/orderRules.test.ts::TEST-108` | `c3b43ed` (red), `efe7767` (green) |
+| AC-109 | F-10 | yes | yes | yes | `backend/tests/orders.search.test.ts::TEST-109` | `c3b43ed` (red), `efe7767` (green) |
+| AC-110 | F-10 | yes | yes | yes | `backend/tests/orders.search.test.ts::TEST-110` | `c3b43ed` (red), `efe7767` (green) |
+| AC-111 | F-10 | yes | yes | yes | `backend/tests/orders.search.test.ts::TEST-111` | `c3b43ed` (red), `efe7767` (green) |
+| AC-112 | F-10 | yes | yes | yes | `backend/tests/orders.search.test.ts::TEST-112` | `c3b43ed` (red), `efe7767` (green) |
+| AC-113 | F-10 | yes | yes | yes | `frontend/src/pages/OperatorOrders.test.tsx::TEST-113` | `c3b43ed` (red), `efe7767` (green) |
+| AC-114 | F-10 | yes | yes | yes | `frontend/src/pages/MyOrders.test.tsx::TEST-114` | `c3b43ed` (red), `efe7767` (green) |
+| AC-115 | F-10 | yes | yes | yes | `frontend/e2e/search.spec.ts::TEST-115` | `c3b43ed` (red), `efe7767` (green) |
+| AC-116 | F-11 | yes | yes | yes | `backend/tests/reports.sales.test.ts::TEST-116` | `e7d8814` (red), `f086136` (green) |
+| AC-117 | F-11 | yes | yes | yes | `backend/tests/reports.sales.test.ts::TEST-117` | `e7d8814` (red), `f086136` (green) |
+| AC-118 | F-11 | yes | yes | yes | `backend/tests/reports.sales.test.ts::TEST-118` | `e7d8814` (red), `f086136` (green) |
+| AC-119 | F-11 | yes | yes | yes | `backend/src/middleware/salesReportQuerySchema.test.ts::TEST-119`; `backend/tests/reports.sales.test.ts::TEST-119` | `e7d8814` (red), `f086136` (green) |
+| AC-120 | F-11 | yes | yes | yes | `backend/tests/reports.sales.test.ts::TEST-120` | `e7d8814` (red), `f086136` (green) |
+| AC-121 | F-11 | yes | yes | yes | `backend/tests/reports.sales.test.ts::TEST-121` | `e7d8814` (red), `f086136` (green) |
+| AC-122 | F-11 | yes | yes | yes | `frontend/src/pages/OperatorReports.test.tsx::TEST-122` | `e7d8814` (red), `f086136` (green) |
+| AC-123 | F-11 | yes | yes | yes | `frontend/e2e/report.spec.ts::TEST-123` | `e7d8814` (red), `f086136` (green) |
+| AC-124 | F-12 | yes | yes | yes | `backend/tests/orders.operatorCancel.test.ts::TEST-124` | `f7c11f6` |
+| AC-125 | F-12 | yes | yes | yes | `backend/tests/orders.operatorCancel.test.ts::TEST-125` | `f7c11f6` |
+| AC-126 | F-12 | yes | yes | yes | `backend/tests/orders.operatorCancel.test.ts::TEST-126` | `f7c11f6` |
+| AC-127 | F-12 | yes | yes | yes | `backend/src/services/orderStateMachine.test.ts::TEST-127` | `f7c11f6` |
+| AC-128 | F-12 | yes | yes | yes | `backend/tests/orders.operatorCancel.test.ts::TEST-128` | `f7c11f6` |
+| AC-129 | F-12 | yes | yes | yes | `backend/tests/orders.operatorCancel.test.ts::TEST-129` | `f7c11f6` |
+| AC-130 | F-12 | yes | yes | yes | `backend/tests/orders.operatorCancel.test.ts::TEST-130` | `f7c11f6` |
+| AC-131 | F-12 | yes | yes | yes | `backend/tests/orders.operatorCancel.test.ts::TEST-131` | `f7c11f6` |
+| AC-132 | F-12 | yes | yes | yes | `backend/tests/orders.operatorCancel.test.ts::TEST-132` | `f7c11f6` |
+| AC-133 | F-12 | yes | yes | yes | `backend/tests/orders.operatorCancel.test.ts::TEST-133` | `f7c11f6` |
+| AC-134 | F-12 | yes | yes | yes | `frontend/src/pages/OperatorOrders.test.tsx::TEST-134`; `frontend/src/pages/OrderDetail.test.tsx::TEST-134` | `f7c11f6` |
+| AC-135 | F-12 | yes | yes | yes | `frontend/e2e/operator-cancel.spec.ts::TEST-135` | `f7c11f6` |
+| AC-136 | F-13 | yes | yes | yes | `backend/tests/auth.throttle.test.ts::TEST-136` | `e3edaf9` |
+| AC-137 | F-13 | yes | yes | yes | `backend/tests/auth.throttle.test.ts::TEST-137` | `e3edaf9` |
+| AC-138 | F-13 | yes | yes | yes | `backend/src/services/loginThrottleRules.test.ts::TEST-138`; `backend/tests/auth.throttle.test.ts::TEST-138` | `e3edaf9` |
+| AC-139 | F-13 | yes | no | yes | `backend/tests/auth.throttle.test.ts::TEST-139` | `e3edaf9` |
+| AC-140 | F-13 | yes | yes | yes | `backend/tests/auth.throttle.test.ts::TEST-140` | `e3edaf9` |
+| AC-141 | F-13 | yes | yes | yes | `backend/tests/auth.throttle.test.ts::TEST-141` | `e3edaf9` |
+| AC-142 | F-13 | yes | yes | yes | `backend/tests/auth.throttle.test.ts::TEST-142` | `e3edaf9` |
+| AC-143 | F-13 | yes | no | yes | `frontend/src/pages/Login.test.tsx::TEST-143` | `e3edaf9` |
+| AC-144 | R-04 | no | no | — | TEST-144 (LOAD-02): NOT RUN (post-deployment) | — |
+| AC-145 | R-04 | yes | yes | yes | `frontend/src/pages/screenStates.test.tsx::TEST-145` | `9a4550b` |
+| AC-146 | R-04 | no | no | — | TEST-146 (UI-CHECK-01): NOT RUN (post-deployment) | — |
+| AC-147 | R-04 | yes | yes | yes | `frontend/e2e/usability.spec.ts::TEST-147` | `9a4550b` |
 | AC-148 | F-03 (CR-01) | yes | yes | yes | `backend/tests/orders.quantityCap.test.ts::TEST-148` | `f88014f` |
 | AC-149 | F-03 (CR-01) | yes | yes | yes | `backend/tests/orders.quantityCap.test.ts::TEST-149`; `backend/src/services/orderRules.test.ts::TEST-149` | `f88014f` |
 | AC-150 | F-03 (CR-01) | yes | yes | yes | `backend/tests/orders.quantityCap.test.ts::TEST-150` | `f88014f` |
@@ -500,4 +561,4 @@ Status of AC-01 to AC-160 on 2026-11-29. **Implemented** = the behaviour exists 
 | Implemented, run and passed | 117 (AC-01 to AC-104, AC-148 to AC-160) |
 | Not implemented, `NOT RUN` | 43 (AC-105 to AC-147) |
 
-R-04 note: the Sprint 1 NFR-05 baseline and the Sprint 1 screen states do not satisfy AC-144 to AC-147. F-09 already wraps the rejection reason, but AC-147 also covers the pickup note and its test does not exist.
+R-04 note: AC-145 and AC-147 pass at `9a4550b`. AC-144 and AC-146 are post-deployment checks and are NOT RUN; the Sprint 1 NFR-05 baseline does not satisfy AC-144.

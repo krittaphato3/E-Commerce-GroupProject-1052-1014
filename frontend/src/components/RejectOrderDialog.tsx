@@ -78,7 +78,11 @@ export function RejectOrderDialog({
                 }}
               />
               <div id="reject-reason-help">
-                {invalid && <div className="invalid-feedback d-block">{LENGTH_MESSAGE}</div>}
+                {invalid && (
+                  <div className="invalid-feedback d-block" role="alert">
+                    {LENGTH_MESSAGE}
+                  </div>
+                )}
                 <div
                   className={`small text-end ${length > MAX_LENGTH ? "text-danger" : "text-muted"}`}
                 >

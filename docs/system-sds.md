@@ -3,8 +3,8 @@
 | Item | Value |
 |---|---|
 | Document | `docs/system-sds.md` |
-| Version | 1.12 |
-| Date | 2026-11-28 |
+| Version | 1.14 |
+| Date | 2026-12-09 |
 | Related | `docs/srs.md`, `docs/features.md`, `docs/sprints/sprint-1/features.md`, `docs/sprints/sprint-2/features.md`, `docs/sprints/sprint-3/features.md`, `docs/sprints/plan.md`, `docs/change-register.md` |
 
 ### Revision history
@@ -23,6 +23,8 @@
 | 1.10 | 2026-11-28 | `POST /api/orders/:id/reject` and the "Reject order" permission row are marked implemented; the other Sprint 3 rows stay planned | F-09 (Issue #59) |
 | 1.11 | 2026-11-28 | Brought up to date with the code at `dad286b`: F-05 endpoints and permission row marked implemented; `/api/ready` added; data model notes, all CHECK constraints, indexes and the create-only seed; new §2.4 state machines; error handling, route registry (§4.1) and screen table; §7.1 variables; §7.2 replaces the planned deployment with the actual architecture and workflows; §7.3 and §8 describe the real layout, coverage gate and Git flow; §1.3 states where services use Prisma directly | Deliverable 2 update, checked against `backend/src`, `backend/prisma`, `.github/workflows` and `deploy/` (Issue #60) |
 | 1.12 | 2026-11-28 | New §9: CR-01 stock-aware per-line cap (old and new rule, reservation design, menu field, error code, database constraint), **proposed, not implemented**. Pointers added in §1.4, §3.2 and §4. Correction in §1.4: the BR-05 row said conditional `updateMany`; the code reserves stock with a raw conditional `UPDATE … RETURNING` (as §1.3 already says) | CR-01 contract revision (Issue #77) |
+| 1.13 | 2026-12-09 | `POST /api/orders/:id/operator-cancel`, the `ACCEPTED` → `CANCELLED` transition, the `PAID` → `REFUNDED` payment change and the BR-10 operator path are marked implemented | F-12 (Issue #86) |
+| 1.14 | 2026-12-09 | `LoginThrottle` added to the data model (migration `0003_login_throttle`); `POST /api/auth/login` 429 `TOO_MANY_ATTEMPTS` marked implemented; §6 login design notes the throttle | F-13 (Issue #89) |
 
 ---
 
@@ -80,7 +82,7 @@ The browser and API communicate only through JSON over HTTP. In development Vite
 | BR-14 order number | Yes (format from id) | — | |
 | BR-15 history | Yes, same transaction | — | Payment changes no order status and writes no history row (DEC-35) |
 | BR-09 paid before preparing | Yes (`start`) | Conditional update also requires `paymentStatus = PAID` | |
-| BR-10 customer cancel | Yes (ownership, state machine) | Conditional update on `PENDING` | Stock restored once. Operator path planned (F-12) |
+| BR-10 customer cancel | Yes (ownership, state machine) | Conditional update on `PENDING` | Stock restored once. Operator path implemented (F-12) |
 | BR-11 payment | Yes (`assertPaymentAllowed`) | Conditional update on `ACCEPTED`, `UNPAID` and exact total | State is checked before amount (DEC-36) |
 | BR-12 rejection reason | zod: trimmed, 5 to 200 characters | `OrderStatusHistory.note` has no length constraint | Stock restored in the same transaction |
 | BR-13 catalog values | zod on `/api/menu-items` (upper bounds also, DEC-29) | CHECK `priceSatang > 0`, `stockQty >= 0` | |
@@ -103,6 +105,11 @@ erDiagram
         string passwordHash
         enum role "CUSTOMER or OPERATOR"
         datetime createdAt
+    }
+    LoginThrottle {
+        string email PK "normalized email; no relation to User"
+        datetime[] failedAt "at most 5 timestamps"
+        datetime lockedUntil "nullable"
     }
     Session {
         int id PK
@@ -157,6 +164,7 @@ erDiagram
 |---|---|---|
 | User | `email` unique, lowercased; `role` in (`CUSTOMER`, `OPERATOR`); `passwordHash` is a bcrypt hash | Never returned by the API except id, email, displayName, role |
 | Session | `tokenHash` unique (SHA-256 of the random token); `expiresAt` = created + 8 hours; cascade delete with user | Internal only |
+| LoginThrottle | `email` is the primary key (trimmed, lower-cased); `failedAt` holds at most 5 timestamps; `lockedUntil` is null or a time; no foreign key to `User`, so unknown emails are counted too | Internal only |
 | MenuItem | `name` unique; CHECK `priceSatang > 0`; CHECK `stockQty >= 0` | Public read; Operator write (F-05) |
 | Order | FK `customerId`; `status` enum: `PENDING, ACCEPTED, REJECTED, CANCELLED, PREPARING, READY, COMPLETED`; `paymentStatus` enum: `UNPAID, PAID, REFUNDED`; `totalSatang >= 0` | Owner = `customerId`. Customer sees own; Operator sees all |
 | OrderItem | UNIQUE `(orderId, menuItemId)`; CHECK `quantity BETWEEN 1 AND 10`, `unitPriceSatang > 0`, `lineTotalSatang > 0`; price and name snapshot | Follows the order |
@@ -166,7 +174,7 @@ Money is stored as integer satang. The UI formats it as THB (for example `6000` 
 
 **Indexes:** `Session.userId`, `Order.customerId`, `OrderItem.menuItemId`, `OrderStatusHistory.orderId`, plus the unique indexes above. Deleting a user cascades to sessions; deleting an order cascades to its items and history.
 
-**Planned:** F-13 adds a `LoginThrottle` table with migration `0003_login_throttle` (DEC-52). It does not exist yet.
+F-13 adds the `LoginThrottle` table with the additive migration `0003_login_throttle` (DEC-52). Rows for emails that are never tried again stay until the table is cleared (known limitation).
 
 ### 2.3 Database setup, migrations and seed
 - **Migrations:** two Prisma migrations in `backend/prisma/migrations`: `0001_init` (tables, enums, CHECK constraints written as raw SQL) and `0002_index_hygiene` (indexes). Sprint 2 and F-09 added no migration.
@@ -195,9 +203,9 @@ Order status (`backend/src/services/orderStateMachine.ts`). Every pair not liste
 | `ACCEPTED` | `PREPARING` | `…/start` | Operator | Requires `PAID`; history | Released |
 | `PREPARING` | `READY` | `…/ready` | Operator | History | Released |
 | `READY` | `COMPLETED` | `…/complete` | Operator | History | Released |
-| `ACCEPTED` | `CANCELLED` | `…/operator-cancel` | Operator | Stock restored; `PAID` → `REFUNDED` | **Planned (F-12)**; rejected today |
+| `ACCEPTED` | `CANCELLED` | `…/operator-cancel` | Operator | Stock restored; `PAID` → `REFUNDED` | Implemented (F-12) |
 
-Payment status: `UNPAID` → `PAID` through `…/pay` (owner, `ACCEPTED`, exact amount, once; released). `PAID` → `REFUNDED` is **planned** with F-12; no code writes `REFUNDED` today.
+Payment status: `UNPAID` → `PAID` through `…/pay` (owner, `ACCEPTED`, exact amount, once; released). `PAID` → `REFUNDED` is implemented with F-12: one atomic statement in the operator cancel sets it together with `CANCELLED`.
 
 
 ## 3. UI conventions
@@ -251,7 +259,7 @@ NFR-09 is **not yet verified for all screens**: loading, empty and error states 
 | 409 | `ITEM_UNAVAILABLE` | Item disabled or stock too low |
 | 409 | `QUANTITY_LIMIT_EXCEEDED` | Quantity within the stock but above the stock-aware line maximum (**planned, CR-01**; not returned today; §9) |
 | 409 | `INVALID_TRANSITION` | Status change not allowed |
-| 429 | `TOO_MANY_ATTEMPTS` | Login throttled (**planned, F-13**; not returned today) |
+| 429 | `TOO_MANY_ATTEMPTS` | Login throttled after 5 failed attempts in 15 minutes (F-13). Message "Too many failed login attempts. Try again later."; no `details`, no cookie, no `Retry-After` |
 | 500 | `INTERNAL_ERROR` | Unexpected failure |
 
 `GET /api/ready` does not use the error shape: it answers `{ "status": "ready", "database": "ok" }` (200) or `{ "status": "unavailable", "database": "unreachable" }` (503), with `Cache-Control: no-store` and a 2-second database timeout. Two limits of the current handler (from reading `middleware/error.ts` and `app.ts`; no test covers them): body-parser errors other than malformed JSON (for example an oversized body) fall through to 500, and an unknown `/api` path gets the framework's default 404 page, not the JSON shape.
@@ -283,8 +291,8 @@ Checked against `backend/src/routes/` at `dad286b`: 5 public and 14 protected ro
 | `POST /api/orders/:id/reject` | Operator | F-09 | 3 | Implemented, on staging |
 | `GET /api/orders/mine`, `GET /api/orders` with filter, search and pagination parameters (change) | Customer (own), Operator | F-10 | 3 | **Planned** |
 | `GET /api/reports/sales` | Operator | F-11 | 3 | **Planned** |
-| `POST /api/orders/:id/operator-cancel` | Operator | F-12 | 3 | **Planned** |
-| `POST /api/auth/login` answers 429 when throttled (change) | Anonymous | F-13 | 3 | **Planned** |
+| `POST /api/orders/:id/operator-cancel` | Operator | F-12 | 3 | Implemented |
+| `POST /api/auth/login` answers 429 when throttled (change) | Anonymous | F-13 | 3 | Implemented |
 
 ### 4.1 Route registry
 `backend/src/routes/registry.ts` lists every public route and every protected route with its roles (DEC-24, DEC-41). Routers take their guards from `guardsFor`, which throws at startup for an unregistered protected route. `mountRouter` accepts the application or a parent router and records every prefix, so `extractExpressRoutes` reports nested and twice-mounted routers. `findUnregisteredRoutes` must return nothing (TEST-43, TEST-90 to TEST-92).
@@ -325,6 +333,7 @@ A hidden button is not authorization. All implemented rows are enforced by backe
 | Login | Look up user, compare hash. On success create a random 32-byte token, store its SHA-256 hash in `Session` with `expiresAt = now + 8h`, send the raw token in cookie `cb_session` |
 | Cookie | `HttpOnly; SameSite=Lax; Path=/`; `Max-Age` is derived from `SESSION_TTL_HOURS` (28800 s at the default 8 h); `Secure` in production |
 | Failed login | Same `401 INVALID_CREDENTIALS` and same message for unknown email and wrong password |
+| Login throttling (F-13) | Each attempt is counted per normalized email in `LoginThrottle` before the password is checked, in a short transaction that locks the email's row (`SELECT ... FOR UPDATE`); the 5th failure within 15 minutes still answers 401 and sets `lockedUntil` to 15 minutes later; while locked, the answer is `429 TOO_MANY_ATTEMPTS`, the password is not checked and nothing is recorded; a successful login deletes the row. Unknown emails are counted the same way, so 429 does not reveal whether an account exists. The application clock is used, not the database clock. No new route |
 | Current user | Middleware reads the cookie, hashes it, finds a non-expired `Session`, loads the user. Role is read from the database, never from the client |
 | Expiry | Expired sessions are rejected with 401 and may be deleted |
 | Logout | Delete the `Session` row and clear the cookie. The old token returns 401 immediately |
@@ -352,7 +361,7 @@ A hidden button is not authorization. All implemented rows are enforced by backe
 | `SEED_CUSTOMER_PASSWORD` | Demo customer password | `change-me-local` | Yes (do not reuse) |
 | `SEED_OPERATOR_PASSWORD` | Demo operator password | `change-me-local` | Yes (do not reuse) |
 
-Real values live only in a local `.env` (git-ignored) and, in production, in GCP Secret Manager. `.env.example` contains placeholders only. Safe test accounts are given to graders through the private course handoff. A Secret Manager value is not necessarily the stored password of an existing account (DEF-01). E2E and benchmark overrides are listed in `docs/labs/lab-05/deployment.md` §2.
+Real values live only in a local `.env` (git-ignored) and, in production, in GCP Secret Manager. `.env.example` contains placeholders only. Safe test accounts are given to graders through the private course handoff (demo account hashes were reconciled with Secret Manager on 2026-12-09, `docs/evidence/DEF-01-73dd8fe.txt`, resolving DEF-01). E2E and benchmark overrides are listed in `docs/labs/lab-05/deployment.md` §2.
 
 ### 7.2 Deployment architecture (delivered in Lab 5, extended by R-05)
 
@@ -377,7 +386,7 @@ flowchart LR
 | Secrets | Secret Manager: `toktickit-database-url`, `toktickit-admin-password`, `toktickit-demo-password` |
 | Identity | Workload Identity Federation; no service-account key |
 | `ci.yml` | Pull requests and pushes to `main`: coverage gate (all backend tests), frontend tests, Playwright; uploads `backend-coverage` |
-| `ci-docker.yml` (`test-and-docker`) | Pull requests into `main`, `staging`, `lab5-staging`, `sprint-2-staging`; manual; and called by `deploy.yml`. Deploy-script tests, coverage gate, frontend tests and build, Docker build. **`sprint-3-staging` is not in its list yet** (DEC-57, planned). It runs no Playwright |
+| `ci-docker.yml` (`test-and-docker`) | Pull requests into `main`, `staging`, `lab5-staging`, `sprint-2-staging`, `sprint-3-staging` (DEC-57); manual; and called by `deploy.yml`. Deploy-script tests, coverage gate, frontend tests and build, Docker build. It runs no Playwright |
 | `deploy.yml` (Deploy demo) | Push to `main`, or manual with `rollback` and `image_tag`: `test-and-docker`, image push, `deploy/release.sh`, `deploy/smoke_test.py` |
 | Merge gate | `main` requires `test-and-docker` and one approval (`docs/labs/lab-05/deployment.md` §6) |
 | Release identification | Git tag, and the short commit SHA in `GET /api/health` and the UI footer. Cloud checks: `deployment.md` §7 |

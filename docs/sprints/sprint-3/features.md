@@ -7,8 +7,8 @@
 | Staging branch | `sprint-3-staging` |
 | Release candidate tag (planned) | `sprint-3-rc1` (Deliverable 2) |
 | Release tag (planned) | `sprint-3-v3.0` (13 Dec 2026) |
-| Version | 1.2 |
-| Date | 2026-11-28 |
+| Version | 1.3 |
+| Date | 2026-12-09 |
 | Related | `docs/srs.md`, `docs/features.md` (whole-product inventory), `docs/traceability.md`, `docs/sprints/plan.md`, `docs/system-sds.md`, `docs/sprints/sprint-2/features.md`, `docs/evidence/nfr05/README.md` |
 
 ## Revision history (contract set)
@@ -17,10 +17,11 @@
 | 1.0 | 2026-11-28 | Initial contracts F-09 to F-13 and cross-cutting R-04 (AC-93 to AC-147, DEC-43 to DEC-57) | Written before implementation (Issue #59) |
 | 1.1 | 2026-11-28 | §2.1 adds a type-only change to the history sample data in `OrderDetail.test.tsx`; F-09 contract 1.1, status in progress. No AC or STS changed | Found while preparing the F-09 tests: the frontend type check includes test files, and history entries gain a required `note` (§7.2) (Issue #59) |
 | 1.2 | 2026-11-28 | F-09 status tested (contract 1.2). Team answers recorded: OQ-06 yes (DEC-49 sales definition confirmed); OQ-07 yes, recorded as a known limitation (§11, "Known limitations": anyone who knows an email can lock it for 15 minutes, and there is no per-IP limit); OQ-08 deferred to R-04, with no load test before 29 Nov; OQ-09 at release; OQ-10 will be set in the Deliverable 2 remaining-work plan (Issue #60). No AC, STS or decision text changed | F-09 green at `15ea606`; the team answered the open questions after the contracts merged (Issue #59) |
+| 1.3 | 2026-12-09 | §2.1 adds one row: the E2E test TEST-87 (`frontend/e2e/fulfilment.spec.ts`) no longer expects an unpaid `ACCEPTED` row to have no buttons; it expects exactly one, `Cancel order`. F-12 contract 1.1. No AC, STS or decision changed | Found while implementing F-12 (Issue #86): the full run failed only on that assertion, because the row now carries the `Cancel order` button that the TEST-86 (operator) row in §2.1 already requires |
 
 Each contract below keeps its own revision history and a **Status** line with exactly one of: planned, in progress, implemented, tested, accepted. Log every change there with a reason; do not rewrite earlier entries.
 
-F-09 is implemented and tested. F-10 to F-13 and R-04 are not implemented, and their tests are `NOT RUN` in `docs/traceability.md`.
+F-09 and F-12 are implemented and tested. F-10, F-11, F-13 and R-04 are not implemented, and their tests are `NOT RUN` in `docs/traceability.md`.
 
 ## 1. Contract index
 
@@ -70,6 +71,7 @@ Some Sprint 1 and Sprint 2 tests pin the exact route list, transition table or r
 | TEST-60 | F-12 | The `ACCEPTED → CANCELLED` case becomes allowed in the state machine. TEST-61 is unchanged and still proves that the **Customer** gets 409 from `ACCEPTED` |
 | TEST-81 | F-12 | Allowed pairs gain `ACCEPTED → CANCELLED`: 6 → 7 allowed, the other 42 rejected |
 | TEST-86 (operator) | F-12 | An `ACCEPTED` row also expects `Cancel order`: `Start preparing`, `Cancel order` when paid; `Cancel order` (with "Awaiting payment") when unpaid |
+| TEST-87 (E2E) | F-12 | In `frontend/e2e/fulfilment.spec.ts` the unpaid `ACCEPTED` row shows "Awaiting payment" and now expects exactly one button, `Cancel order`, in place of the line that expected no button. The assertion becomes stricter, not weaker (DEC-45). Every other assertion in the test is unchanged |
 
 AC-60 and AC-81 (Sprint 2) describe the transitions that existed in Sprint 2. AC-95 and AC-127 extend them (F-12 makes `ACCEPTED → CANCELLED` possible for an Operator only); the Sprint 2 contract is not rewritten.
 
@@ -316,14 +318,15 @@ In addition to the Product Definition of Done:
 | Requirements | FR-15, BR-07 |
 | Sprint | 3 |
 | Depends on | F-03, F-04 |
-| Contract version | 1.0 (2026-11-28) |
-| Status | planned |
-| Issue / branch | issue to be opened / `feature/F-10-search-filter` |
+| Contract version | 1.1 (2026-12-09) |
+| Status | tested |
+| Issue / branch | #88 / `feature/F-10-search-filter` |
 
 ### Revision history
 | Version | Date | Change | Reason |
 |---|---|---|---|
 | 1.0 | 2026-11-28 | Initial contract, status planned | Before implementation |
+| 1.1 | 2026-12-09 | Status set to tested; TDD red `c3b43ed`, green `efe7767`, screenshots and traceability recorded | F-10 implemented and verified (Issue #88) |
 
 ### 1. Feature design
 
@@ -441,14 +444,15 @@ In addition to the Product Definition of Done:
 | Requirements | FR-16, BR-08 |
 | Sprint | 3 |
 | Depends on | F-08 |
-| Contract version | 1.0 (2026-11-28) |
-| Status | planned |
-| Issue / branch | issue to be opened / `feature/F-11-sales-summary` |
+| Contract version | 1.1 (2026-12-09) |
+| Status | tested |
+| Issue / branch | #90 / `feature/F-11-sales-summary` |
 
 ### Revision history
 | Version | Date | Change | Reason |
 |---|---|---|---|
 | 1.0 | 2026-11-28 | Initial contract, status planned | Before implementation |
+| 1.1 | 2026-12-09 | Status set to tested; TDD red `e7d8814`, green `f086136`, screenshot and traceability recorded | F-11 implemented and verified (Issue #90) |
 
 ### 1. Feature design
 
@@ -541,14 +545,16 @@ In addition to the Product Definition of Done:
 | Requirements | FR-17, BR-06, BR-10, BR-05, BR-15 |
 | Sprint | 3 |
 | Depends on | F-07, F-08 |
-| Contract version | 1.0 (2026-11-28) |
-| Status | planned |
-| Issue / branch | issue to be opened / `feature/F-12-operator-cancel` |
+| Contract version | 1.2 (2026-12-09) |
+| Status | tested |
+| Issue / branch | #86 / `feature/F-12-operator-cancel` |
 
 ### Revision history
 | Version | Date | Change | Reason |
 |---|---|---|---|
 | 1.0 | 2026-11-28 | Initial contract, status planned | Before implementation |
+| 1.1 | 2026-12-09 | §2.1 lists the E2E test TEST-87 (`fulfilment.spec.ts`): an unpaid `ACCEPTED` row expects the single button `Cancel order` instead of no button. No AC or STS changed | The operator row now carries `Cancel order` (§3), so the existing no-button assertion fails (Issue #86) |
+| 1.2 | 2026-12-09 | Status tested: red at `e98d7fc`, green and full run at `f7c11f6`. No AC, STS or decision changed | F-12 green (Issue #86) |
 
 ### 1. Feature design
 
@@ -673,14 +679,15 @@ In addition to the Product Definition of Done:
 | Requirements | NFR-11 |
 | Sprint | 3 |
 | Depends on | F-01 |
-| Contract version | 1.0 (2026-11-28) |
-| Status | planned |
-| Issue / branch | issue to be opened / `feature/F-13-login-throttling` |
+| Contract version | 1.1 (2026-12-09) |
+| Status | tested |
+| Issue / branch | #89 / `feature/F-13-login-throttling` |
 
 ### Revision history
 | Version | Date | Change | Reason |
 |---|---|---|---|
 | 1.0 | 2026-11-28 | Initial contract, status planned | Before implementation |
+| 1.1 | 2026-12-09 | Status tested. No AC, STS or decision text changed | TEST-136 to TEST-143 implemented and passing: red at `f7810e2` (TEST-139 and TEST-143 have no red run), green at `e3edaf9`; evidence in `docs/evidence/F-13-red-f7810e2.txt` and `F-13-green-e3edaf9.txt` (Issue #89) |
 
 ### 1. Feature design
 
@@ -780,14 +787,15 @@ In addition to the Product Definition of Done:
 | Requirements | NFR-05, NFR-09 (includes enhancement FND-01, Issue #50) |
 | Sprint | 3 |
 | Depends on | F-09 to F-13 (runs against the final build) |
-| Contract version | 1.0 (2026-11-28) |
-| Status | planned |
-| Issue / branch | issue to be opened / `chore/R-04-performance-usability` |
+| Contract version | 1.1 (2026-12-10) |
+| Status | in progress |
+| Issue / branch | #91 / `chore/R-04-performance-usability` |
 
 ### Revision history
 | Version | Date | Change | Reason |
 |---|---|---|---|
 | 1.0 | 2026-11-28 | Initial contract, status planned | Before implementation |
+| 1.1 | 2026-12-10 | Status in progress; Issue and branch recorded. TEST-145 and TEST-147 pass (red `6058ef2`, green `9a4550b`). TEST-144 and TEST-146 are post-deployment and not run. No AC, STS or decision changed | Code part of R-04 implemented (Issue #91) |
 
 ### 1. Feature design
 

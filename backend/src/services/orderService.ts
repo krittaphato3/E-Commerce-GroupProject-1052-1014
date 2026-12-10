@@ -1,11 +1,12 @@
 import type { OrderStatus, PaymentStatus, Prisma, Role } from "@prisma/client";
 import { prisma } from "../db/prisma.js";
 import { AppError } from "../middleware/error.js";
+import type { OrderListQuery } from "../middleware/orderListQuerySchema.js";
 import type { OrderCreateBody } from "../middleware/validate.js";
 import { orderRepository } from "../repositories/orderRepository.js";
 import { isOrderable, maxLineQuantity } from "./menuRules.js";
 import { calculateOrderTotal, formatOrderNumber } from "./orderRules.js";
-import { assertTransition } from "./orderStateMachine.js";
+import { assertCustomerCancel, assertOperatorCancel, assertTransition } from "./orderStateMachine.js";
 import { assertPaymentAllowed, paymentTransitionError } from "./paymentRules.js";
 
 interface StockRow {
@@ -360,38 +361,53 @@ export const orderService = {
     return toDetailView(order);
   },
 
-  /** FR-07: the caller's own orders, newest first (at most 200). */
-  async listMine(customerId: number): Promise<OrderSummaryView[]> {
-    const orders = await orderRepository.findRecentByCustomer(customerId);
+  /** FR-07/FR-15: the caller's own orders, newest first, filtered and paginated. */
+  async listMine(
+    customerId: number,
+    query: OrderListQuery
+  ): Promise<{ orders: OrderSummaryView[]; page: number; pageSize: number; total: number }> {
+    const { orders, total } = await orderRepository.findRecentByCustomer(customerId, query);
 
-    return orders.map((order) => ({
-      id: order.id,
-      orderNumber: formatOrderNumber(order.id),
-      status: order.status,
-      paymentStatus: order.paymentStatus,
-      totalSatang: order.totalSatang,
-      itemCount: order._count.items,
-      createdAt: order.createdAt.toISOString(),
-    }));
+    return {
+      orders: orders.map((order) => ({
+        id: order.id,
+        orderNumber: formatOrderNumber(order.id),
+        status: order.status,
+        paymentStatus: order.paymentStatus,
+        totalSatang: order.totalSatang,
+        itemCount: order._count.items,
+        createdAt: order.createdAt.toISOString(),
+      })),
+      page: query.page,
+      pageSize: query.pageSize,
+      total,
+    };
   },
 
-  /** FR-08/AC-32/AC-33: operator order list, oldest first, with optional status filter (at most 200). */
-  async listForOperator(status?: OrderStatus): Promise<OperatorOrderSummaryView[]> {
-    const orders = await orderRepository.findAllForOperator(status);
+  /** FR-08/FR-15: operator order list, oldest first, filtered and paginated. */
+  async listForOperator(
+    query: OrderListQuery
+  ): Promise<{ orders: OperatorOrderSummaryView[]; page: number; pageSize: number; total: number }> {
+    const { orders, total } = await orderRepository.findAllForOperator(query);
 
-    return orders.map((order) => ({
-      id: order.id,
-      orderNumber: formatOrderNumber(order.id),
-      customer: {
-        id: order.customer.id,
-        displayName: order.customer.displayName,
-      },
-      status: order.status,
-      paymentStatus: order.paymentStatus,
-      totalSatang: order.totalSatang,
-      itemCount: order._count.items,
-      createdAt: order.createdAt.toISOString(),
-    }));
+    return {
+      orders: orders.map((order) => ({
+        id: order.id,
+        orderNumber: formatOrderNumber(order.id),
+        customer: {
+          id: order.customer.id,
+          displayName: order.customer.displayName,
+        },
+        status: order.status,
+        paymentStatus: order.paymentStatus,
+        totalSatang: order.totalSatang,
+        itemCount: order._count.items,
+        createdAt: order.createdAt.toISOString(),
+      })),
+      page: query.page,
+      pageSize: query.pageSize,
+      total,
+    };
   },
 
   /** FR-09/BR-06/BR-15/AC-34..37/AC-40: accept a PENDING order with atomic state transition and history. */
@@ -494,6 +510,8 @@ export const orderService = {
       }
 
       await assertTransition(existing.status, "CANCELLED");
+      // The table now also allows ACCEPTED -> CANCELLED, which only an Operator may use (DEC-50).
+      assertCustomerCancel(existing.status);
 
       // Only the request that wins this update may restore stock, so it is restored once.
       const updated = await tx.order.updateMany({
@@ -541,6 +559,90 @@ export const orderService = {
     });
 
     return toDetailView(order);
+  },
+
+  /**
+   * FR-17/BR-05/BR-10/BR-15: an Operator cancels an ACCEPTED order, restoring stock and
+   * refunding a PAID order (simulated) in one transaction (DEC-50, DEC-51).
+   */
+  async operatorCancel(orderId: number, operatorId: number): Promise<OrderDetailView> {
+    const order = await prisma.$transaction(async (tx) => {
+      const existing = await tx.order.findUnique({
+        where: { id: orderId },
+        select: {
+          status: true,
+          items: {
+            select: { menuItemId: true, quantity: true },
+            // The same lock order as order creation.
+            orderBy: { menuItemId: "asc" },
+          },
+        },
+      });
+
+      if (!existing) {
+        throw new AppError(404, "NOT_FOUND", "Order not found");
+      }
+
+      await assertTransition(existing.status, "CANCELLED");
+      assertOperatorCancel(existing.status);
+
+      // One atomic statement: the refund is decided from the payment status at the moment of
+      // this write, not from the read above, because a payment can commit in between (DEC-51).
+      // Of two concurrent calls, only one still matches ACCEPTED, so stock is restored once.
+      const updated = await tx.$executeRaw`
+        UPDATE "Order"
+           SET "status" = 'CANCELLED'::"OrderStatus",
+               "paymentStatus" = CASE
+                 WHEN "paymentStatus" = 'PAID'::"PaymentStatus" THEN 'REFUNDED'::"PaymentStatus"
+                 ELSE "paymentStatus"
+               END,
+               "updatedAt" = NOW()
+         WHERE "id" = ${orderId}::int
+           AND "status" = 'ACCEPTED'::"OrderStatus"
+      `;
+
+      if (updated === 0) {
+        const latest = await tx.order.findUnique({
+          where: { id: orderId },
+          select: { status: true },
+        });
+
+        if (!latest) {
+          throw new AppError(404, "NOT_FOUND", "Order not found");
+        }
+
+        throw new AppError(
+          409,
+          "INVALID_TRANSITION",
+          `Cannot transition order from ${latest.status} to CANCELLED`,
+          { from: latest.status, to: "CANCELLED" }
+        );
+      }
+
+      await restoreStock(tx, existing.items);
+
+      await tx.orderStatusHistory.create({
+        data: {
+          orderId,
+          fromStatus: "ACCEPTED",
+          toStatus: "CANCELLED",
+          actorId: operatorId,
+          actorRole: "OPERATOR",
+          note: null,
+        },
+      });
+
+      return tx.order.findUniqueOrThrow({
+        where: { id: orderId },
+        include: {
+          items: { orderBy: { id: "asc" } },
+          history: { orderBy: { id: "asc" } },
+          customer: { select: { id: true, displayName: true } },
+        },
+      });
+    });
+
+    return toDetailView(order, { includeCustomer: true });
   },
 
   /** FR-14/BR-12/BR-15: reject a PENDING order with a reason, restoring stock in one transaction. */

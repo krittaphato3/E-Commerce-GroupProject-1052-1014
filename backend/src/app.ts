@@ -9,6 +9,7 @@ import { healthRouter, readyRouter } from "./routes/health.js";
 import { menuRouter } from "./routes/menu.js";
 import { menuItemsRouter } from "./routes/menuItems.js";
 import { ordersRouter } from "./routes/orders.js";
+import { reportsRouter } from "./routes/reports.js";
 import { mountRouter } from "./routes/registry.js";
 import { errorHandler } from "./middleware/error.js";
 import { env } from "./config/env.js";
@@ -28,6 +29,7 @@ export function createApp(configureRoutes?: (app: express.Express) => void) {
   mountRouter(app, "/api/menu", menuRouter);
   mountRouter(app, "/api/menu-items", menuItemsRouter);
   mountRouter(app, "/api/orders", ordersRouter);
+  mountRouter(app, "/api/reports", reportsRouter);
 
   // Serve built SPA static files if enabled or in single-container production
   const isProd = process.env.NODE_ENV === "production" || env.NODE_ENV === "production";

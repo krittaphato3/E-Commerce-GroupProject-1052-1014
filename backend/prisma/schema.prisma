@@ -108,3 +108,9 @@ model OrderStatusHistory {
 
   @@index([orderId])
 }
+
+model LoginThrottle {
+  email       String     @id
+  failedAt    DateTime[]
+  lockedUntil DateTime?
+}
