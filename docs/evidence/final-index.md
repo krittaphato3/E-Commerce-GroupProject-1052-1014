@@ -36,13 +36,26 @@ All files are in `docs/evidence/`. "Commit" is the green commit of the feature. 
 | F-12 Operator cancel and refund | AC-124 to AC-135 | `F-12-cancel-confirm.png`, `F-12-operator-cancelled.png`, `F-12-operator-cancelled-row.png`, `F-12-operator-detail-refunded.png`, `F-12-customer-refunded.png`, `F-12-stock-before.png`, `F-12-stock-after.png`; **new:** `F-12-stock-reserved.png` | `F-12-red-e98d7fc.txt`, `F-12-green-f7c11f6.txt`, `F-12-postmerge-a9799c0.txt` | `f7c11f6` | Screenshots: local (new one at `15bc5ed`) |
 | F-13 Login throttling | AC-136 to AC-143 | `F-13-login-429.png` | `F-13-red-f7810e2.txt`, `F-13-green-e3edaf9.txt`, `F-13-postmerge-f651b7f.txt` | `e3edaf9` | Local |
 | R-04 Performance and usability | AC-144 to AC-147 (144 and 146 `NOT RUN`) | `R-04-wrap-375px.png` | `R-04-red-6058ef2.txt`, `R-04-green-9a4550b.txt` | `9a4550b` | Local |
-| CR-01 Stock-aware quantity cap | AC-148 to AC-160, revised AC-10 and AC-18 | **new:** `F-03-cr01-selector-at-maximum.png`, `F-03-cr01-limit-exceeded-alert.png`, `F-02-cr01-unavailable-items.png` | `CR-01-BASELINE-858ef85-d85f1be.txt`, `CR-01-BASELINE-STOCKAWARE-858ef85-d85f1be.txt`, `CR-01-RED-e3da047.txt`, `CR-01-GREEN-f88014f.txt`, `CR-01-REGRESSION-f88014f.txt`, `CR-01-TEST-154-mutation-f88014f.txt`, `CR-01-PRE-RELEASE-a5c4957.txt`, `POSTDEPLOY-CR-01-73dd8fe.txt` | `f88014f`; released `73dd8fe` | Screenshots: local at `15bc5ed`; post-deploy log: deployed `73dd8fe` |
+| CR-01 Stock-aware quantity cap | AC-148 to AC-160, revised AC-10 and AC-18 | `CR-01-instructor-announcement-2026-11-24.png`; **new:** `F-03-cr01-selector-at-maximum.png`, `F-03-cr01-limit-exceeded-alert.png`, `F-02-cr01-unavailable-items.png` | `CR-01-BASELINE-858ef85-d85f1be.txt`, `CR-01-BASELINE-STOCKAWARE-858ef85-d85f1be.txt`, `CR-01-RED-e3da047.txt`, `CR-01-GREEN-f88014f.txt`, `CR-01-REGRESSION-f88014f.txt`, `CR-01-TEST-154-mutation-f88014f.txt`, `CR-01-PRE-RELEASE-a5c4957.txt`, `POSTDEPLOY-CR-01-73dd8fe.txt` | `f88014f`; released `73dd8fe` | Screenshots: local at `15bc5ed`; post-deploy log: deployed `73dd8fe` |
+
+`CR-01-instructor-announcement-2026-11-24.png` is the instructor announcement of 24 Nov, not a screenshot of the app. Converted from the original WebP screenshot to PNG without changing pixels.
 
 ## 3. Known gaps
 
 - **UI-CHECK-01 (AC-146)** is recorded only on a local branch that has not been pushed. It is `NOT RUN` on staging.
 - **LOAD-02 (AC-144)** is `NOT RUN`.
-- **CR-01 instructor announcement image** is not in the repository yet; Napat will add it.
 - **Disabled items on the deployed system** have no screenshot. The new CR-01 image shows the disabled and sold-out states on a local build with seeded data.
 - **Logs to be redacted (Krittaphat, #92).** The CR-01 logs `CR-01-RED-e3da047.txt`, `CR-01-GREEN-f88014f.txt`, `CR-01-REGRESSION-f88014f.txt` and `CR-01-TEST-154-mutation-f88014f.txt` contain throwaway local database credentials. The green logs of F-10, F-11 and F-12 contain local machine paths.
 - **Local paths in other logs.** `F-05-red-retroactive-56fe6f6.txt`, `F-05-green-0a339a1.txt`, `F-10-red-c3b43ed.txt`, `F-12-red-e98d7fc.txt` and some Sprint 1 and release-regression logs also contain local machine paths.
+- Final regression and CI at the commit to be tagged `sprint-3-v3.0` are not recorded yet (Krittaphat, #92). The regression files above are for `15bc5ed`.
+- Synthetic data on the deployed system: orders CB-000023 to CB-000027 were created by CHECK-01 and the post-deployment journey. CB-000023 is still PENDING and holds stock of items 3 and 4. The sales report for 2026-12-10 includes test orders.
+- ANSI colour codes remain in FINAL-REGRESSION-15bc5ed.txt and NFR-08-fresh-clone-15bc5ed.txt (terminal colours, no content effect).
+
+## 4. QA evidence recorded in PR #105
+
+| File | What it shows | Commit | Environment | Recorded (UTC) |
+|---|---|---|---|---|
+| `FINAL-REGRESSION-15bc5ed.txt` | Full backend, frontend, typecheck, build and Playwright regression. Run before PR #106, so Playwright has 15 journeys; the tagged commit will have 25 | `15bc5ed` | Local | 2026-12-10 15:13:58 |
+| `NFR-08-fresh-clone-15bc5ed.txt` | Fresh clone: install, test and build. Migrate, seed and live server start are covered by CI `test-and-docker`, not by this file | `15bc5ed` | Local | 2026-12-10 15:15:33 |
+| `CHECK-01-36f28c4.txt` | Persistence after Cloud Run restart and redeploy | `36f28c4` | Deployed | 2026-12-10 15:17:16 |
+| `POSTDEPLOY-36f28c4.txt` | Post-deployment journey F-07 to F-13, including F-12 operator cancel: UNPAID to CANCELLED, and PAID to REFUNDED | `36f28c4` | Deployed | 2026-12-10 15:25:00 |
