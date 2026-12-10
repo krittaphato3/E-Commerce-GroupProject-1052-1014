@@ -51,7 +51,7 @@ CI: commit `cd823c6` (PR #72 head) has the same Git tree as `dad286b`; its `CI` 
 
 ## 2. Readiness review
 
-**Verdict.** As of 2026-11-29: F-09 on top of the accepted Sprint 2 release passes every automated check that was run. It is a candidate for the Deliverable 2 release, not a complete Sprint 3. It is not yet ready to be called released: the release PR, `test-and-docker` on it, deployment and the post-deployment journey are outstanding.
+**Verdict.** As of 2026-11-28: F-09 on top of the accepted Sprint 2 release passes every automated check that was run. It is a candidate for the Deliverable 2 release, not a complete Sprint 3. It is not yet ready to be called released: the release PR, `test-and-docker` on it, deployment and the post-deployment journey are outstanding.
 
 **Current status (2026-12-10).** F-09 to F-13, the R-04 code part and CR-01 are released on `main` at `36f28c4` (F-09: PR #103). Still open: LOAD-02 (TEST-144); UI-CHECK-01 on staging (the record is on a local branch); the final release PR and tag `sprint-3-v3.0`.
 
