@@ -390,7 +390,7 @@ Rationale, release and re-test status for each change are in `docs/change-regist
 
 ## 7. AC status
 
-Status of AC-01 to AC-160 on 2026-11-29. **Implemented** = the behaviour exists in the code. **Run** = the verification has been executed. **Passed** = its latest recorded execution passed. **Commit** = the commit where the pass was established, then the latest re-run. "re-run `dad286b`" means the named tests passed again on the staging head (every case whose title carries the TEST ID). AC-01 to AC-87 and AC-90 to AC-92 are in released code; AC-93 to AC-104 are on `sprint-3-staging` only. AC-148 to AC-160 and the revised AC-10 and AC-18 (CR-01) passed at `f88014f` on `maint/CR-01-quantity-cap`; they are released in `sprint-3-rc2` (`73dd8fe`) and deployed as `toktickit-00014-vlm` (§4.5.1).
+Status of AC-01 to AC-160 on 2026-12-10. **Implemented** = the behaviour exists in the code. **Run** = the verification has been executed. **Passed** = its latest recorded execution passed. **Commit** = the commit where the pass was established, then the latest re-run. "re-run `dad286b`" means the named tests passed again on the staging head (every case whose title carries the TEST ID). AC-01 to AC-143, AC-145, AC-147 and AC-148 to AC-160 pass on `sprint-3-staging` (deployed on `main` at `36f28c4`); AC-144 (`LOAD-02`) and AC-146 (`UI-CHECK-01`) are post-deployment checks (`NOT RUN`).
 
 | AC | Feature | Implemented | Verification run | Passed | Actual test or record | Commit |
 |---|---|---|---|---|---|---|

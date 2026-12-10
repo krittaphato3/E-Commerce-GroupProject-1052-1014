@@ -25,7 +25,7 @@
 | 1.12 | 2026-11-28 | New §9: CR-01 stock-aware per-line cap (old and new rule, reservation design, menu field, error code, database constraint), **proposed, not implemented**. Pointers added in §1.4, §3.2 and §4. Correction in §1.4: the BR-05 row said conditional `updateMany`; the code reserves stock with a raw conditional `UPDATE … RETURNING` (as §1.3 already says) | CR-01 contract revision (Issue #77) |
 | 1.13 | 2026-12-09 | `POST /api/orders/:id/operator-cancel`, the `ACCEPTED` → `CANCELLED` transition, the `PAID` → `REFUNDED` payment change and the BR-10 operator path are marked implemented | F-12 (Issue #86) |
 | 1.14 | 2026-12-09 | `LoginThrottle` added to the data model (migration `0003_login_throttle`); `POST /api/auth/login` 429 `TOO_MANY_ATTEMPTS` marked implemented; §6 login design notes the throttle | F-13 (Issue #89) |
-| 1.15 | 2026-12-10 | Update §9 (CR-01) status and §1.4/§3.2 pointers from "proposed, not implemented" to released (`sprint-3-rc2`) | Status refresh after Sprint 3 implementation (Issue #102) |
+| 1.15 | 2026-12-10 | Update §2.3, §3.1, §3.2, §4, §5, §6, §7.2 and §9 (CR-01) status text to match the merged and deployed Sprint 3 implementation (`36f28c4`) | Status refresh after Sprint 3 implementation (Issue #102) |
 
 ---
 
@@ -178,7 +178,7 @@ Money is stored as integer satang. The UI formats it as THB (for example `6000` 
 F-13 adds the `LoginThrottle` table with the additive migration `0003_login_throttle` (DEC-52). Rows for emails that are never tried again stay until the table is cleared (known limitation).
 
 ### 2.3 Database setup, migrations and seed
-- **Migrations:** two Prisma migrations in `backend/prisma/migrations`: `0001_init` (tables, enums, CHECK constraints written as raw SQL) and `0002_index_hygiene` (indexes). Sprint 2 and F-09 added no migration.
+- **Migrations:** three Prisma migrations in `backend/prisma/migrations`: `0001_init` (tables, enums, CHECK constraints written as raw SQL), `0002_index_hygiene` (indexes), and `20261209120000_0003_login_throttle` (`LoginThrottle` table for F-13). Sprint 2 and F-09/F-10/F-11/F-12/R-04 added no migration.
 - **Commands:** `npm run db:migrate` (`prisma migrate deploy`), `npm run db:seed`, `npm run db:reset` (drop, migrate, seed — local and test only).
 - **Seed (`backend/prisma/seed.ts`)** creates only synthetic data and is **create-only**: an upsert with an empty update, so an existing user (including the password hash) and an existing menu item are never changed.
 - **Demo data switch:** `SEED_DEMO_DATA` (default on unless `NODE_ENV=production`). With it off, only `operator1` and the first four menu items are created. With it on, all the data below is created.
@@ -220,7 +220,7 @@ Payment status: `UNPAID` → `PAID` through `…/pay` (owner, `ACCEPTED`, exact 
 | `/orders/:id` | Order detail with items, totals, history | Customer (own), Operator (any) | 1 |
 | `/operator/orders` | Incoming orders table with status filter, payment badge, Accept, Reject (dialog) and fulfilment actions | Operator | 1, 2, 3 (F-09) |
 | `/operator/menu` | Catalog management | Operator | 2 |
-| `/operator/reports` | Sales summary (**planned, F-11**; the route does not exist yet) | Operator | 3 |
+| `/operator/reports` | Sales summary (F-11) | Operator | 3 |
 
 Header: shop name, links by role, display name and role badge, Logout button. After login: Customer goes to `/menu`, Operator goes to `/operator/orders`. A footer shows the running version (`VITE_GIT_SHA`, otherwise `GET /api/health`). `/` redirects to `/login`; unknown paths redirect to `/`.
 
@@ -235,7 +235,7 @@ Header: shop name, links by role, display name and role badge, Logout button. Af
 | Status | Colored badge per status |
 | Route guards | Redirect to `/login` if not logged in; show an in-place 403 Forbidden alert from `ProtectedRoute` ("403 Forbidden: You have no access to this page.") and suppress role content on a wrong-role route. **This is navigation only, not authorization.** |
 
-NFR-09 is **not yet verified for all screens**: loading, empty and error states are tested for the Sprint 1 screens; the all-screens check is R-04 (planned). An unbroken 200-character pickup note still overflows on order detail (FND-01); the rejection reason there already wraps.
+NFR-09 automated component checks (`TEST-145`) and the 375 px wrapping check (`TEST-147`, FND-01) pass at `9a4550b` (both the pickup note and rejection reason wrap with `text-break`). Post-deployment verification (`TEST-146` / `UI-CHECK-01`) remains `NOT RUN`.
 
 ## 4. API conventions
 
@@ -245,10 +245,10 @@ NFR-09 is **not yet verified for all screens**: loading, empty and error states 
 | Format | JSON request and response, `Content-Type: application/json`; field names camelCase; timestamps ISO-8601 UTC |
 | Auth | Cookie `cb_session`; no client-supplied user id or role anywhere |
 | Success | `200` read/update, `201` create, `204` no content |
-| Request validation | zod `.strict()` body schemas: unknown fields cause 400. The `status` query on `GET /api/orders` is checked; other query parameters are ignored today (strict query parsing is planned with F-10). Endpoints without a body schema (accept, cancel, start, ready, complete) ignore a body |
+| Request validation | zod `.strict()` body schemas: unknown fields cause 400. Query parameters on `GET /api/orders/mine`, `GET /api/orders`, and `GET /api/reports/sales` use strict query parsers (F-10, F-11). Endpoints without a body schema (accept, cancel, operator-cancel, start, ready, complete) ignore a body |
 | Error shape | `{ "error": { "code": "STRING_CODE", "message": "human text", "details": { } } }` (`details` optional) |
 | Safe errors | 500 returns `INTERNAL_ERROR` with a generic message; details go to server logs only |
-| Lists | No pagination; at most 200 rows (`/orders/mine` newest first, `/orders` oldest first). Pagination is planned with F-10 (CHG-06) |
+| Lists | Page-number pagination (`page`, `pageSize` default 20, max 100) on `/orders/mine` (newest first) and `/orders` (oldest first), implemented in F-10 (CHG-06) |
 
 | HTTP | Code | Meaning |
 |---|---|---|
@@ -258,7 +258,7 @@ NFR-09 is **not yet verified for all screens**: loading, empty and error states 
 | 403 | `FORBIDDEN` | Wrong role or not the owner |
 | 404 | `NOT_FOUND` | Resource does not exist |
 | 409 | `ITEM_UNAVAILABLE` | Item disabled or stock too low |
-| 409 | `QUANTITY_LIMIT_EXCEEDED` | Quantity within the stock but above the stock-aware line maximum (**planned, CR-01**; not returned today; §9) |
+| 409 | `QUANTITY_LIMIT_EXCEEDED` | Quantity within the stock but above the stock-aware line maximum (CR-01, released in `sprint-3-rc2`; §9) |
 | 409 | `INVALID_TRANSITION` | Status change not allowed |
 | 429 | `TOO_MANY_ATTEMPTS` | Login throttled after 5 failed attempts in 15 minutes (F-13). Message "Too many failed login attempts. Try again later."; no `details`, no cookie, no `Retry-After` |
 | 500 | `INTERNAL_ERROR` | Unexpected failure |
@@ -267,7 +267,7 @@ NFR-09 is **not yet verified for all screens**: loading, empty and error states 
 
 ### Endpoint summary (detail is in the feature contracts)
 
-Checked against `backend/src/routes/` at `dad286b`: 5 public and 14 protected routes, 19 mounted. "Released" means in `sprint-2-v2.0`.
+Checked against `backend/src/routes/` at `36f28c4`: 5 public and 16 protected routes, 21 mounted. "Released" means on `main` (`36f28c4`).
 
 | Method and path | Role | Feature | Sprint | Status |
 |---|---|---|---|---|
@@ -289,11 +289,11 @@ Checked against `backend/src/routes/` at `dad286b`: 5 public and 14 protected ro
 | `POST /api/orders/:id/start` | Operator | F-08 | 2 | Released |
 | `POST /api/orders/:id/ready` | Operator | F-08 | 2 | Released |
 | `POST /api/orders/:id/complete` | Operator | F-08 | 2 | Released |
-| `POST /api/orders/:id/reject` | Operator | F-09 | 3 | Implemented, on staging |
-| `GET /api/orders/mine`, `GET /api/orders` with filter, search and pagination parameters (change) | Customer (own), Operator | F-10 | 3 | **Planned** |
-| `GET /api/reports/sales` | Operator | F-11 | 3 | **Planned** |
-| `POST /api/orders/:id/operator-cancel` | Operator | F-12 | 3 | Implemented |
-| `POST /api/auth/login` answers 429 when throttled (change) | Anonymous | F-13 | 3 | Implemented |
+| `POST /api/orders/:id/reject` | Operator | F-09 | 3 | Released |
+| `GET /api/orders/mine`, `GET /api/orders` with filter, search and pagination parameters (change) | Customer (own), Operator | F-10 | 3 | Released |
+| `GET /api/reports/sales` | Operator | F-11 | 3 | Released |
+| `POST /api/orders/:id/operator-cancel` | Operator | F-12 | 3 | Released |
+| `POST /api/auth/login` answers 429 when throttled (change) | Anonymous | F-13 | 3 | Released |
 
 ### 4.1 Route registry
 `backend/src/routes/registry.ts` lists every public route and every protected route with its roles (DEC-24, DEC-41). Routers take their guards from `guardsFor`, which throws at startup for an unregistered protected route. `mountRouter` accepts the application or a parent router and records every prefix, so `extractExpressRoutes` reports nested and twice-mounted routers. `findUnregisteredRoutes` must return nothing (TEST-43, TEST-90 to TEST-92).
@@ -316,14 +316,14 @@ Checked against `backend/src/routes/` at `dad286b`: 5 public and 14 protected ro
 | Accept order | — | — | Y | 1 |
 | Create/edit/enable/disable menu item | — | — | Y | 2 |
 | Cancel own `PENDING` order | — | Own, `PENDING` only | — | 2 |
-| Cancel `ACCEPTED` order | — | — | Any `ACCEPTED` | Sprint 3 — planned |
+| Cancel `ACCEPTED` order | — | — | Any `ACCEPTED` | 3 (implemented, released) |
 | Pay order (simulated) | — | Own, `ACCEPTED` and `UNPAID` | — | 2 |
 | Start / ready / complete | — | — | Y (start needs `PAID`) | 2 |
-| Reject order | — | — | Any `PENDING` | 3 (implemented, on staging) |
-| Sales summary | — | — | Y | Sprint 3 — planned |
-| Search and filter orders | — | Own | Any (also by customer name) | Sprint 3 — planned |
+| Reject order | — | — | Any `PENDING` | 3 (implemented, released) |
+| Sales summary | — | — | Y | 3 (implemented, released) |
+| Search and filter orders | — | Own | Any (also by customer name) | 3 (implemented, released) |
 
-A hidden button is not authorization. All implemented rows are enforced by backend middleware and services; the 14 protected routes are swept by TEST-43 and TEST-92. Rows marked planned are added to the same registry and tests in the PR that adds the endpoint. A role violation by a logged-in user is 403.
+A hidden button is not authorization. All implemented rows are enforced by backend middleware and services; all 16 protected routes are swept by TEST-43 and TEST-92. A role violation by a logged-in user is 403.
 
 ## 6. Authentication design
 
@@ -339,7 +339,6 @@ A hidden button is not authorization. All implemented rows are enforced by backe
 | Expiry | Expired sessions are rejected with 401 and may be deleted |
 | Logout | Delete the `Session` row and clear the cookie. The old token returns 401 immediately |
 | CSRF | `SameSite=Lax` cookie, JSON-only API, CORS restricted to the configured origin |
-| Throttling | **Planned** (Sprint 3, F-13); there is no attempt limit today |
 
 ## 7. Configuration and delivery design
 
@@ -392,7 +391,7 @@ flowchart LR
 | Merge gate | `main` requires `test-and-docker` and one approval (`docs/labs/lab-05/deployment.md` §6) |
 | Release identification | Git tag, and the short commit SHA in `GET /api/health` and the UI footer. Cloud checks: `deployment.md` §7 |
 
-Persistence across restart and redeploy was checked on release `2f6cc46` (CHECK-01, `docs/evidence/CHECK-01-2f6cc46.txt`). F-09 is not deployed yet.
+Persistence across restart and redeploy was checked on release `2f6cc46` (CHECK-01, `docs/evidence/CHECK-01-2f6cc46.txt`). F-09 to F-13 and R-04 code changes are deployed on `main` (`36f28c4`); final CHECK-01 repeat is part of #92.
 
 ### 7.3 Repository layout
 ```
@@ -451,7 +450,7 @@ RETURNING "name", "priceSatang"
 
 - `"stockQty"` is an integer, so `"stockQty" / 2` is integer division, equal to `floor` for the non-negative values allowed by `MenuItem_stockQty_check`.
 - In `WHERE`, `"stockQty"` is the value before the decrement. For stock 0 the formula gives 1, and `"stockQty" >= quantity` still rejects the line.
-- No `SELECT … FOR UPDATE` and no new isolation level. The design relies on PostgreSQL Read Committed behaviour: an `UPDATE` that waits for another transaction's row lock re-checks its `WHERE` condition against the newest committed row. The deployed isolation setting was not checked, and this is **not yet tested** for the new condition (TEST-154).
+- No `SELECT … FOR UPDATE` and no new isolation level. The design relies on PostgreSQL Read Committed behaviour: an `UPDATE` that waits for another transaction's row lock re-checks its `WHERE` condition against the newest committed row. This is verified by `TEST-154` (30 concurrent barrier runs + mutation check, `docs/evidence/CR-01-TEST-154-mutation-f88014f.txt`, PR #81).
 - **Why not read, check, then update:** with no row lock, another order can change the stock between the read and the update. `stockQty >=` would still stop negative stock, but not a quantity above the new maximum.
 
 **Choosing the error after a zero-row update.** The item is read (`name`, `stockQty`, `isAvailable`), then:

@@ -50,7 +50,7 @@ This section reports status; it changes no requirement. Per-requirement and per-
 |---|---|---|
 | Sprint 1 (F-01 to F-04) | FR-01 to FR-09 | Accepted; released as `sprint-1-v1.0` |
 | Sprint 2 (F-05 to F-08, R-05) | FR-10 to FR-13; NFR-06, NFR-10 | Accepted; released as `sprint-2-v2.0` (`2f6cc46`) |
-| Sprint 3, F-09 | FR-14, BR-12 | Tested on `sprint-3-staging` (`15ea606`, merged at `dad286b`); **not yet released to `main`** |
+| Sprint 3, F-09 | FR-14, BR-12 | Released on `main` (`36f28c4`, PR #103) and tested |
 | Sprint 3, F-10, F-11 | FR-15, FR-16 | Implemented and tested (TEST-105 to TEST-123 pass) |
 | Sprint 3, F-12 | FR-17 | Implemented and tested (TEST-124 to TEST-135 pass) |
 | Sprint 3, F-13 | NFR-11 | Implemented and tested (TEST-136 to TEST-143 pass) |
@@ -160,7 +160,7 @@ stateDiagram-v2
 | ACCEPTED | start | PREPARING | Operator | paymentStatus = PAID | 2 | Released |
 | PREPARING | ready | READY | Operator | none | 2 | Released |
 | READY | complete | COMPLETED | Operator | none | 2 | Released |
-| PENDING | reject | REJECTED | Operator | reason, stock restored | 3 | Tested on staging, not released |
+| PENDING | reject | REJECTED | Operator | reason, stock restored | 3 | Released on `main` (`36f28c4`) |
 | ACCEPTED | cancel | CANCELLED | Operator | stock restored; PAID becomes REFUNDED | 3 | Implemented (F-12) |
 
 Payment status: `UNPAID` → `PAID` (Customer pays an `ACCEPTED` order, Sprint 2) → `REFUNDED` (operator cancels a paid order, Sprint 3). Terminal order statuses: `REJECTED`, `CANCELLED`, `COMPLETED`.
@@ -233,8 +233,8 @@ These continue the §9 numbering. The decision text lives in the sprint contract
 | DEC-37, DEC-38 | F-08 action endpoints and UI behavior | same | PR #61 |
 | DEC-39 to DEC-42 | R-05 check names, coverage gate, route registry, persistence check | same | PR #61 |
 | DEC-43 to DEC-45 | F-09 reject endpoint, dialog, and changes to earlier tests | `docs/sprints/sprint-3/features.md` §13 | PR #71 (merged 2026-11-28) |
-| DEC-46 to DEC-53 | F-10 to F-13 designs (planned) | same | PR #71 |
-| DEC-54 to DEC-57 | R-04 load test, cloud data, FND-01 fix, CI for `sprint-3-staging` (planned) | same | PR #71 |
+| DEC-46 to DEC-53 | F-10 to F-13 designs (implemented and tested) | same | PR #71 |
+| DEC-54 to DEC-57 | R-04 load test, cloud data, FND-01 fix, CI for `sprint-3-staging` (code & CI done; LOAD-02 pending) | same | PR #71 |
 
 Open questions: OQ-01 to OQ-05 are in the Sprint 2 contract §12, each with the default the contract applies. For Sprint 3 (contract revision 1.2): OQ-06 yes; OQ-07 yes, recorded as a known limitation; OQ-08 (data left by the load test) deferred to R-04 and **still open**; OQ-09 left to the release; OQ-10 (owners and dates) has a proposal in `docs/sprints/sprint-3/release-readiness.md` that the team still has to confirm.
 
