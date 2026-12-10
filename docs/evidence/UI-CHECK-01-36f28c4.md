@@ -8,8 +8,8 @@
 | Site | https://toktickit-723198115656.asia-southeast1.run.app |
 | Checked by | Napat Kasemweerasan (GitHub: napatsun) |
 | Date | 2026-12-10 |
-| Browser and version | Chrome 156. Rows 24 and 26 were run in the checker's own Chrome (page showed Version: 36f28c4) |
-| Overall result | PASS: 25 rows PASS, 3 not applicable (rows 9, 22, 25), 0 FAIL. No screenshots attached; recorded with notes |
+| Browser and version | Rows 1-23 and 27-28: Chrome 156 embedded in the desktop app. Rows 24 and 26: my own Chrome (version not recorded) |
+| Overall result | PASS: 25 rows PASS, 3 not applicable (rows 9, 22, 25), 0 FAIL. Screenshots attached for rows 24 and 26; other rows recorded with notes |
 
 ## How to run
 
@@ -23,7 +23,7 @@ Use Chrome with DevTools open. `<site>` is the deployed URL. Methods named in th
 
 Turn off throttling, blocking and overrides after each row.
 
-Result values: `PASS`, `FAIL`, or `NOT PRODUCED` (give the reason under Notes).
+Result values: `PASS`, `FAIL`, or `NOT PRODUCED` (give the reason under Notes). Screenshot files are in `docs/evidence/`.
 
 ## Part B — loading, empty and error states
 
@@ -52,9 +52,9 @@ Result values: `PASS`, `FAIL`, or `NOT PRODUCED` (give the reason under Notes).
 | 21 | `/login` | Loading | Log out; Slow; submit valid credentials | Button reads "Logging in…" while submitting | PASS | — |
 | 22 | `/login` | Empty | Not applicable | Not applicable | N/A | — |
 | 23 | `/login` | Error | Log out; Block `*/api/auth/login`; submit the form | Alert with a message ("Something went wrong. Please try again.") | PASS | — |
-| 24 | Protected route session check | Loading | Logged in; Slow; reload `<site>/orders` | "Loading…" | PASS | — |
+| 24 | Protected route session check | Loading | Logged in; Slow; reload `<site>/orders` | "Loading…" | PASS | `UI-CHECK-01-row-24.png` |
 | 25 | Protected route session check | Empty | Not applicable | Not applicable | N/A | — |
-| 26 | Protected route session check | Error | Block `*/api/auth/me`; reload `<site>/orders` | Alert "Failed to verify authentication status. Please refresh or try again later." | PASS | — |
+| 26 | Protected route session check | Error | Block `*/api/auth/me`; reload `<site>/orders` | Alert "Failed to verify authentication status. Please refresh or try again later." | PASS | `UI-CHECK-01-row-26.png` |
 
 ## Part C — long text wrapping at 375 px
 
