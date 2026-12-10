@@ -13,3 +13,4 @@ F-09 orderB (25): create=201, reject=200 (status=REJECTED)
 F-07/F-08 orderC (26): create=201, accept=200, pay=200, start=200, ready=200, complete=200 (status=COMPLETED, payment=PAID)
 F-11 GET /api/reports/sales?from=2026-12-10&to=2026-12-10 -> HTTP 200, totalSalesSatang=6000, salesOrderCount=1
 F-13 throttle probe (qa-throttle-20261210t152458z@campusbites.test): attempt1=401, attempt2=401, attempt3=401, attempt4=401, attempt5=401, attempt6=429
+F-12 paid orderD (27): create=201, accept=200, pay=200, operator-cancel=200 (status=CANCELLED, payment=REFUNDED)

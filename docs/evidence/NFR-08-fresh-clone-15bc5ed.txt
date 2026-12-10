@@ -1,5 +1,7 @@
-﻿NFR-08 Fresh-clone verification on sprint-3-staging (15bc5ed)
+﻿Fresh-clone install + test + build on sprint-3-staging (15bc5ed)
 Date (UTC): 2026-12-10T15:15:33Z
+Scope: clean clone npm ci, Prisma generate, backend tests (36 files), frontend tests (12 files), and frontend production build (db:migrate / db:seed / live server start are covered by CI test-and-docker and local dev runs).
+Note: Lines showing "NativeCommandError" are PowerShell 5.1 wrapping child-process stderr when redirected via 2>&1; all commands exited 0.
 
 git : Cloning into '<fresh-clone>'...
 At line:8 char:1
@@ -421,3 +423,4 @@ computing gzip size...
 [2mdist/[22m[35massets/index-BL5QWnkG.css  [39m[1m[2m231.14 kB[22m[1m[22m[2m │ gzip: 30.69 kB[22m
 [2mdist/[22m[36massets/index-PMUAvzdd.js   [39m[1m[2m215.97 kB[22m[1m[22m[2m │ gzip: 66.06 kB[22m
 [32m✓ built in 696ms[39m
+exit 0
