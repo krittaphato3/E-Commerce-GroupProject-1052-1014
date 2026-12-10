@@ -283,7 +283,7 @@ export function OrderDetail() {
         <tbody>
           {order.items.map((line) => (
             <tr key={line.menuItemId}>
-              <td>{line.itemName}</td>
+              <td className="text-break">{line.itemName}</td>
               <td className="text-end">{formatThb(line.unitPriceSatang)}</td>
               <td className="text-end">{line.quantity}</td>
               <td className="text-end">{formatThb(line.lineTotalSatang)}</td>
@@ -301,7 +301,7 @@ export function OrderDetail() {
       </table>
 
       {order.pickupNote && (
-        <p>
+        <p className="text-break">
           <span className="fw-semibold">Pickup note:</span> {order.pickupNote}
         </p>
       )}
