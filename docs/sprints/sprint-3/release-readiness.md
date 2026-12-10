@@ -3,7 +3,7 @@
 | Item | Value |
 |---|---|
 | Document | `docs/sprints/sprint-3/release-readiness.md` |
-| Version | 1.2 |
+| Version | 1.3 |
 | Date | 2026-12-10 |
 | Evaluated commit | `dad286b` (head of `sprint-3-staging` after PR #72) |
 | Related | `docs/traceability.md`, `docs/change-register.md`, `docs/features.md`, `docs/sprints/sprint-3/features.md`, `docs/labs/lab-05/deployment.md` |
@@ -14,6 +14,7 @@
 | 1.0 | 2026-11-28 | Initial readiness review, setup summary and remaining-work plan | Deliverable 2, Part E (Issue #60) |
 | 1.1 | 2026-12-10 | Status text for F-10 to F-13 and the R-04 code part updated: implemented, tested and on `main` (`36f28c4`). Other content still describes the review at `dad286b` | Align with `docs/srs.md` 1.16 and `docs/system-sds.md` 1.15 |
 | 1.2 | 2026-12-10 | F-09 status updated to released on `main` (`36f28c4`, PR #103); §4.4 lists all three migrations | Align with `docs/srs.md` 1.16 and `docs/system-sds.md` 1.15 |
+| 1.3 | 2026-12-10 | §2 verdict dated and a current status line added; FND-01 marked closed; the Deliverable 2 release recorded as done | Align with the released state and `docs/change-register.md` 1.9 |
 
 ## 1. Release candidate scope
 
@@ -50,13 +51,15 @@ CI: commit `cd823c6` (PR #72 head) has the same Git tree as `dad286b`; its `CI` 
 
 ## 2. Readiness review
 
-**Verdict.** F-09 on top of the accepted Sprint 2 release passes every automated check that was run. It is a candidate for the Deliverable 2 release, not a complete Sprint 3. It is not yet ready to be called released: the release PR, `test-and-docker` on it, deployment and the post-deployment journey are outstanding.
+**Verdict.** As of 2026-11-29: F-09 on top of the accepted Sprint 2 release passes every automated check that was run. It is a candidate for the Deliverable 2 release, not a complete Sprint 3. It is not yet ready to be called released: the release PR, `test-and-docker` on it, deployment and the post-deployment journey are outstanding.
+
+**Current status (2026-12-10).** F-09 to F-13, the R-04 code part and CR-01 are released on `main` at `36f28c4` (F-09: PR #103). Still open: LOAD-02 (TEST-144); UI-CHECK-01 on staging (the record is on a local branch); the final release PR and tag `sprint-3-v3.0`.
 
 ### Known defects and open items
 
 | ID | Summary | Effect | State |
 |---|---|---|---|
-| FND-01 (#50) | An unbroken 200-character pickup note overflows on order detail | Cosmetic. The rejection reason added by F-09 already wraps | open, planned with R-04 |
+| FND-01 (#50) | An unbroken 200-character pickup note overflows on order detail | Cosmetic. The rejection reason added by F-09 already wraps | closed (#50), **resolved**: R-04 (PR #100, `9a4550b`) adds `text-break` to `pickupNote` and line-item names, deployed in `36f28c4` |
 | DEF-01 (#87) | Current Secret Manager values previously returned 401 for `operator1`, `customer1`, `customer2` (and `operator2` on 2026-12-08); original cause unconfirmed | Reconciled in Cloud SQL on 2026-12-09; all four accounts confirmed `HTTP 200` (`docs/evidence/DEF-01-73dd8fe.txt`) | resolved (2026-12-09) |
 
 Smaller limits found while reading the code, not covered by tests: an oversized request body would be answered 500 and an unknown `/api` path gets the framework's 404 page (System SDS §4). No team decision is recorded.
@@ -107,7 +110,7 @@ All passed at `dad286b`.
 
 No main workflow is left for the last two days. R-04's contract orders it after F-09 to F-13, because its screen checks and load test cover the final build.
 
-Not in the table: the Deliverable 2 release itself (release PR from `sprint-3-staging` to `main`, deployment, post-deployment journey and the `sprint-3-rc1` tag), planned for 29 Nov in Issue #59.
+Not in the table: the Deliverable 2 release itself (release PR from `sprint-3-staging` to `main`, deployment, post-deployment journey and the `sprint-3-rc1` tag), which has happened (`sprint-3-rc1`, `d85f1be`; Issue #59).
 
 ## 4. Setup summary
 
