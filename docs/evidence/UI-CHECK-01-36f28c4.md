@@ -8,7 +8,7 @@
 | Site | https://toktickit-723198115656.asia-southeast1.run.app |
 | Checked by | Napat Kasemweerasan (GitHub: napatsun) |
 | Date | 2026-12-10 |
-| Browser and version | Rows 1-23 and 27-28: Chrome 156 embedded in the desktop app. Rows 24 and 26: my own Chrome (version not recorded) |
+| Browser and version | Rows 1-23 and 27-28: Chrome 156 embedded in the desktop app. Rows 24 and 26: my own Chrome 158.0.8127.108 |
 | Overall result | PASS: 25 rows PASS, 3 not applicable (rows 9, 22, 25), 0 FAIL. Screenshots attached for rows 24 and 26; other rows recorded with notes |
 
 ## How to run
