@@ -1,0 +1,42 @@
+﻿CHECK-01 Persistence after restart and redeploy (TEST-89, AC-89, NFR-06)
+Date (UTC): 2026-12-10T15:17:16Z
+Commit SHA: 36f28c44451593e5ccc74bbbaab12d1b514ff149 (36f28c4)
+Service: toktickit, region asia-southeast1, project cpe334-1014-1052
+URL: https://toktickit-lchsspl3sa-as.a.run.app
+Account: customer1@campusbites.test (password from Secret Manager via env; not recorded)
+No passwords, cookies, or connection strings are recorded in this file.
+
+== Step 1: current revision and health ==
+Revision: toktickit-00015-725	toktickit-00015-725	100	asia-southeast1-docker.pkg.dev/cpe334-1014-1052/toktickit/toktickit@sha256:ce1aa0ab0542107b744d7592aa2f3e312b7be121aa95b8c528ce798fa409fcf8
+GET /api/health -> 200 {"status":"ok","version":"36f28c4"}
+GET /api/ready -> 200
+
+== Step 2: create synthetic order as customer1 ==
+POST /api/auth/login (customer1) -> HTTP 200
+POST /api/orders -> HTTP 201, order=CB-000023 (id=23)
+GET /api/menu before: [{"id":1,"stockQty":30},{"id":2,"stockQty":25},{"id":3,"stockQty":29},{"id":4,"stockQty":47},{"id":5,"stockQty":1},{"id":6,"stockQty":0},{"id":7,"stockQty":20},{"id":8,"stockQty":10},{"id":9,"stockQty":3}]
+GET /api/menu after: [{"id":1,"stockQty":30},{"id":2,"stockQty":25},{"id":3,"stockQty":28},{"id":4,"stockQty":45},{"id":5,"stockQty":1},{"id":6,"stockQty":0},{"id":7,"stockQty":20},{"id":8,"stockQty":10},{"id":9,"stockQty":3}]
+GET /api/orders/23: {"order":{"id":23,"orderNumber":"CB-000023","status":"PENDING","paymentStatus":"UNPAID","totalSatang":11500,"pickupNote":"CHECK-01 final QA 36f28c4","items":[{"menuItemId":3,"itemName":"Fried Rice with Egg","unitPriceSatang":5500,"quantity":1,"lineTotalSatang":5500},{"menuItemId":4,"itemName":"Thai Iced Tea","unitPriceSatang":3000,"quantity":2,"lineTotalSatang":6000}],"history":[{"fromStatus":null,"toStatus":"PENDING","actorRole":"CUSTOMER","createdAt":"2026-12-10T15:17:13.240Z","note":null}],"createdAt":"2026-12-10T15:17:13.240Z","updatedAt":"2026-12-10T15:17:13.240Z"}}
+
+== Step 3: force new revision (restart) ==
+gcloud run services update toktickit --region asia-southeast1 --update-labels=check01=20261210t151843z -> exit 0
+
+== Step 4: after restart ==
+Revision: toktickit-00017-wqq	toktickit-00017-wqq	100	asia-southeast1-docker.pkg.dev/cpe334-1014-1052/toktickit/toktickit@sha256:ce1aa0ab0542107b744d7592aa2f3e312b7be121aa95b8c528ce798fa409fcf8
+New revision != toktickit-00015-725 : True
+GET /api/health -> 200 {"status":"ok","version":"36f28c4"}
+POST /api/auth/login (customer1) -> HTTP 200
+Order CB-000023 (id=23) identical to step 2: True
+Menu stock identical to step 2: True
+
+== Step 5: redeploy via GitHub Actions Deploy demo ==
+gh workflow run "Deploy demo" -R krittaphato3/E-Commerce-GroupProject-1052-1014 --ref main -f rollback=false -> runId=48578824634 (headSha=36f28c44451593e5ccc74bbbaab12d1b514ff149)
+
+== Step 6: after redeploy ==
+Revision: toktickit-00018-ntq	toktickit-00018-ntq	100	asia-southeast1-docker.pkg.dev/cpe334-1014-1052/toktickit/toktickit@sha256:4eab0a82caba4ee6e8a7acf4088dd876db556b55ccc91ae0c873b52afb5d1a34
+New revision != toktickit-00017-wqq : True
+GET /api/health -> 200 {"status":"ok","version":"36f28c4"}
+POST /api/auth/login (customer1) -> HTTP 200
+Order CB-000023 (id=23) identical to step 2: True
+
+RESULT: PASS
