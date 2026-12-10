@@ -787,14 +787,15 @@ In addition to the Product Definition of Done:
 | Requirements | NFR-05, NFR-09 (includes enhancement FND-01, Issue #50) |
 | Sprint | 3 |
 | Depends on | F-09 to F-13 (runs against the final build) |
-| Contract version | 1.0 (2026-11-28) |
-| Status | planned |
-| Issue / branch | issue to be opened / `chore/R-04-performance-usability` |
+| Contract version | 1.1 (2026-12-10) |
+| Status | in progress |
+| Issue / branch | #91 / `chore/R-04-performance-usability` |
 
 ### Revision history
 | Version | Date | Change | Reason |
 |---|---|---|---|
 | 1.0 | 2026-11-28 | Initial contract, status planned | Before implementation |
+| 1.1 | 2026-12-10 | Status in progress; Issue and branch recorded. TEST-145 and TEST-147 pass (red `6058ef2`, green `9a4550b`). TEST-144 and TEST-146 are post-deployment and not run. No AC, STS or decision changed | Code part of R-04 implemented (Issue #91) |
 
 ### 1. Feature design
 
