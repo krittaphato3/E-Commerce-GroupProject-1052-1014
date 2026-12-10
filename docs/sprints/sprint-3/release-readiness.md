@@ -3,7 +3,7 @@
 | Item | Value |
 |---|---|
 | Document | `docs/sprints/sprint-3/release-readiness.md` |
-| Version | 1.3 |
+| Version | 1.4 |
 | Date | 2026-12-10 |
 | Evaluated commit | `dad286b` (head of `sprint-3-staging` after PR #72) |
 | Related | `docs/traceability.md`, `docs/change-register.md`, `docs/features.md`, `docs/sprints/sprint-3/features.md`, `docs/labs/lab-05/deployment.md` |
@@ -15,6 +15,7 @@
 | 1.1 | 2026-12-10 | Status text for F-10 to F-13 and the R-04 code part updated: implemented, tested and on `main` (`36f28c4`). Other content still describes the review at `dad286b` | Align with `docs/srs.md` 1.16 and `docs/system-sds.md` 1.15 |
 | 1.2 | 2026-12-10 | F-09 status updated to released on `main` (`36f28c4`, PR #103); §4.4 lists all three migrations | Align with `docs/srs.md` 1.16 and `docs/system-sds.md` 1.15 |
 | 1.3 | 2026-12-10 | §2 verdict dated and a current status line added; FND-01 marked closed; the Deliverable 2 release recorded as done | Align with the released state and `docs/change-register.md` 1.9 |
+| 1.4 | 2026-12-10 | §2 smaller limits: team decision to defer recorded | Record the Issue #101 decision |
 
 ## 1. Release candidate scope
 
@@ -62,7 +63,7 @@ CI: commit `cd823c6` (PR #72 head) has the same Git tree as `dad286b`; its `CI` 
 | FND-01 (#50) | An unbroken 200-character pickup note overflows on order detail | Cosmetic. The rejection reason added by F-09 already wraps | closed (#50), **resolved**: R-04 (PR #100, `9a4550b`) adds `text-break` to `pickupNote` and line-item names, deployed in `36f28c4` |
 | DEF-01 (#87) | Current Secret Manager values previously returned 401 for `operator1`, `customer1`, `customer2` (and `operator2` on 2026-12-08); original cause unconfirmed | Reconciled in Cloud SQL on 2026-12-09; all four accounts confirmed `HTTP 200` (`docs/evidence/DEF-01-73dd8fe.txt`) | resolved (2026-12-09) |
 
-Smaller limits found while reading the code, not covered by tests: an oversized request body would be answered 500 and an unknown `/api` path gets the framework's 404 page (System SDS §4). No team decision is recorded.
+Smaller limits found while reading the code, not covered by tests: an oversized request body would be answered 500 and an unknown `/api` path gets the framework's 404 page (System SDS §4). Team decision (2026-12-10, Issue #101): deferred, not fixed in Sprint 3; both behaviours are listed as Known Limitations in the final delivery document.
 
 **Skipped and failed tests:** 0 skipped and 0 failed in the runs listed in §1. F-10 to F-13 and the code part of R-04 had no tests at `dad286b`; they have since been implemented and tested. AC-144 and AC-146 are `NOT RUN`, not skipped.
 
