@@ -8,8 +8,8 @@
 | Site | https://toktickit-723198115656.asia-southeast1.run.app |
 | Checked by | Napat Kasemweerasan (GitHub: napatsun) |
 | Date | 2026-12-10 |
-| Browser and version | Rows 1-23 and 27-28: Chrome 156 embedded in the desktop app. Rows 24 and 26: my own Chrome 158.0.8127.108 |
-| Overall result | PASS: 25 rows PASS, 3 not applicable (rows 9, 22, 25), 0 FAIL. Screenshots attached for rows 24 and 26; other rows recorded with notes |
+| Browser and version | Results for rows 1-23, 25 and 27-28: Chrome 156 embedded in the desktop app. Results for rows 24 and 26: my own Chrome 158.0.8127.108. Screenshots for rows 1, 4, 24 and 26: Chrome 158.0.8127.108 |
+| Overall result | PASS: 25 rows PASS, 3 not applicable (rows 9, 22, 25), 0 FAIL. Screenshots attached for rows 1, 4, 24 and 26; other rows recorded with notes |
 
 ## How to run
 
@@ -79,7 +79,7 @@ AAAAAAAAAABBBBBBBBBBCCCCCCCCCCDDDDDDDDDDEEEEEEEEEEFFFFFFFFFFGGGGGGGGGGHHHHHHHHHH
 
 | Rows | Method used |
 |---|---|
-| 1–5, 7–8, 10–12, 14–18, 20 | State simulated by overriding `window.fetch` in the page, not with DevTools. |
+| 1–5, 7–8, 10–12, 14–18, 20 | State simulated by overriding `window.fetch` in the page, not with DevTools. Results established with the desktop app's built-in browser (Chrome 156). |
 | 6, 13, 19 | Real filter and date forms. |
 | 21 | Login request delayed by 4 s; it was a real, successful login. |
 | 23 | Login request blocked. |
@@ -90,6 +90,8 @@ AAAAAAAAAABBBBBBBBBBCCCCCCCCCCDDDDDDDDDDEEEEEEEEEEFFFFFFFFFFGGGGGGGGGGHHHHHHHHHH
 
 Row 20: after Retry the report shows "No orders in this period." because the default range is today. A real range (2026-11-01 to 2026-12-10) shows data.
 
-Row 24 was retaken because the earlier image showed the row 4 state (customer header visible, orders list loading) instead of the session check.
+Screenshots for rows 1, 4, 24 and 26 were taken in Chrome 158.0.8127.108 with real DevTools throttling (profile `slow5s`, 5000 ms latency: rows 1, 4 and 24) or request blocking (row 26). The screenshots for rows 1 and 4 were retaken this way after their results were first established.
+
+Row 24's first image showed the row 4 state (customer header visible, orders list loading) instead of the session check, and was replaced.
 
 No state was left unproduced.
