@@ -1,0 +1,48 @@
+# Omazon — Final Evidence Index (Sprint 2, Sprint 3, CR-01)
+
+| Item | Value |
+|---|---|
+| Document | `docs/evidence/final-index.md` |
+| Date | 2026-12-10 |
+| Scope | F-05 to F-13, R-04, CR-01. Sprint 1 evidence stays in `README.md` and `manifest.json` |
+| Related | `docs/traceability.md`, `docs/evidence/test-excerpts.md` |
+
+## 1. Environment of the new screenshots
+
+The screenshots marked **new** come from a **local build**: Playwright against the local `campusbites_test` database, app code at `15bc5ed` (`sprint-3-staging`), capture steps in commit `d9b4b99`. They are not screenshots of the deployed system.
+
+The app code equals the deployed `36f28c4`: `git diff --stat 36f28c4..origin/sprint-3-staging -- backend/src backend/prisma frontend/src` printed nothing (run 2026-12-10).
+
+Test run on the same branch, local, 2026-12-10, without capture: typecheck exit 0; backend 398 passed; frontend 142 passed; Playwright 25 passed (15 existing and 10 new journeys); 0 failed, 0 skipped.
+
+How two kinds of image were prepared:
+
+- **Dates.** For `F-10-*-status-date-filter.png` and `F-11-sales-report-with-orders.png`, the test creates orders through the API and then moves their `createdAt` to earlier days with a direct write to the `_test` database (`frontend/e2e/viewHelpers.ts`), because the API always stamps the current time.
+- **Side by side.** `F-11-sales-report-with-orders.png` shows two live app pages (sales report and order list, same date range) placed next to each other by the test. The app has no single screen with both.
+
+## 2. Evidence by feature
+
+All files are in `docs/evidence/`. "Commit" is the green commit of the feature. Screenshots without **new** were already in the repository.
+
+| Feature | ACs | Screenshots | Red / green / e2e / post-deploy logs | Commit | Environment |
+|---|---|---|---|---|---|
+| F-05 Catalog management | AC-47 to AC-57 | **new:** `F-05-catalog-list.png`, `F-05-item-created.png`, `F-05-edit-form-new-price.png`, `F-05-disabled-item-on-menu.png`, `F-05-field-validation-error.png`, `F-05-menu-new-price.png`, `F-05-old-order-keeps-price.png` | `F-05-red-retroactive-56fe6f6.txt` (retroactive), `F-05-green-0a339a1.txt` | `0a339a1` | Screenshots: local Playwright at `15bc5ed` |
+| F-06 Customer cancel | AC-58 to AC-67 | `F-06-cancel-confirm.png`, `F-06-order-cancelled.png`, `F-06-stock-before.png`, `F-06-stock-reserved.png`, `F-06-stock-after.png` | `F-06-red-ae84e79.txt`, `F-06-green-2998b71.txt`, `F-06-green-build-2998b71.txt`, `F-06-green-e2e-2998b71.txt`, `F-06-e2e-fail-3f1fedf.txt`, `F-06-api-403-non-owner-2998b71.txt` | `2998b71` | Local |
+| F-07 Simulated payment | AC-68 to AC-76 | `F-07-pay-confirm.png`, `F-07-order-paid.png`, `F-07-pay-rejected.png` | `F-07-red-a221cba.txt`, `F-07-green-c46b3bb.txt`, `F-07-green-build-c46b3bb.txt`, `F-07-green-e2e-c46b3bb.txt`, `F-07-api-403-non-owner-c46b3bb.txt`; post-deploy journey in `POSTDEPLOY-d85f1be.txt` | `c46b3bb` | Local; deployed `d85f1be` (log) |
+| F-08 Fulfilment | AC-77 to AC-87 | `F-08-operator-actions.png`, `F-08-operator-completed.png`, `F-08-customer-timeline.png` | `F-08-red-fc72fd4.txt`, `F-08-green-7571373.txt`, `F-08-green-build-7571373.txt`, `F-08-green-e2e-7571373.txt`, `F-08-api-unpaid-409-customer-403-7571373.txt`; post-deploy journey in `POSTDEPLOY-d85f1be.txt` | `7571373` | Local; deployed `d85f1be` (log) |
+| F-09 Rejection with reason | AC-93 to AC-104 | `F-09-reject-dialog-validation.png`, `F-09-operator-rejected.png`, `F-09-operator-rejected-row.png`, `F-09-customer-reason.png` | `F-09-red-70096cd.txt`, `F-09-green-15ea606.txt`, `F-09-green-build-15ea606.txt`, `F-09-green-e2e-15ea606.txt`, `F-09-api-customer-403-short-reason-400-15ea606.txt`; `POSTDEPLOY-d85f1be.txt` | `15ea606` | Local; deployed `d85f1be` (log) |
+| F-10 Search and filter | AC-105 to AC-115 | `F-10-customer-search.png`, `F-10-operator-search.png`; **new:** `F-10-operator-pagination.png`, `F-10-operator-status-date-filter.png`, `F-10-customer-status-date-filter.png` | `F-10-red-c3b43ed.txt`, `F-10-green-efe7767.txt` | `efe7767` | Screenshots: local (new ones at `15bc5ed`) |
+| F-11 Sales summary | AC-116 to AC-123 | `F-11-sales-report.png`; **new:** `F-11-sales-report-with-orders.png`, `F-11-empty-range.png` | `F-11-red-e7d8814.txt`, `F-11-green-f086136.txt` | `f086136` | Screenshots: local (new ones at `15bc5ed`) |
+| F-12 Operator cancel and refund | AC-124 to AC-135 | `F-12-cancel-confirm.png`, `F-12-operator-cancelled.png`, `F-12-operator-cancelled-row.png`, `F-12-operator-detail-refunded.png`, `F-12-customer-refunded.png`, `F-12-stock-before.png`, `F-12-stock-after.png`; **new:** `F-12-stock-reserved.png` | `F-12-red-e98d7fc.txt`, `F-12-green-f7c11f6.txt`, `F-12-postmerge-a9799c0.txt` | `f7c11f6` | Screenshots: local (new one at `15bc5ed`) |
+| F-13 Login throttling | AC-136 to AC-143 | `F-13-login-429.png` | `F-13-red-f7810e2.txt`, `F-13-green-e3edaf9.txt`, `F-13-postmerge-f651b7f.txt` | `e3edaf9` | Local |
+| R-04 Performance and usability | AC-144 to AC-147 (144 and 146 `NOT RUN`) | `R-04-wrap-375px.png` | `R-04-red-6058ef2.txt`, `R-04-green-9a4550b.txt` | `9a4550b` | Local |
+| CR-01 Stock-aware quantity cap | AC-148 to AC-160, revised AC-10 and AC-18 | **new:** `F-03-cr01-selector-at-maximum.png`, `F-03-cr01-limit-exceeded-alert.png`, `F-02-cr01-unavailable-items.png` | `CR-01-BASELINE-858ef85-d85f1be.txt`, `CR-01-BASELINE-STOCKAWARE-858ef85-d85f1be.txt`, `CR-01-RED-e3da047.txt`, `CR-01-GREEN-f88014f.txt`, `CR-01-REGRESSION-f88014f.txt`, `CR-01-TEST-154-mutation-f88014f.txt`, `CR-01-PRE-RELEASE-a5c4957.txt`, `POSTDEPLOY-CR-01-73dd8fe.txt` | `f88014f`; released `73dd8fe` | Screenshots: local at `15bc5ed`; post-deploy log: deployed `73dd8fe` |
+
+## 3. Known gaps
+
+- **UI-CHECK-01 (AC-146)** is recorded only on a local branch that has not been pushed. It is `NOT RUN` on staging.
+- **LOAD-02 (AC-144)** is `NOT RUN`.
+- **CR-01 instructor announcement image** is not in the repository yet; Napat will add it.
+- **Disabled items on the deployed system** have no screenshot. The new CR-01 image shows the disabled and sold-out states on a local build with seeded data.
+- **Logs to be redacted (Krittaphat, #92).** The CR-01 logs `CR-01-RED-e3da047.txt`, `CR-01-GREEN-f88014f.txt`, `CR-01-REGRESSION-f88014f.txt` and `CR-01-TEST-154-mutation-f88014f.txt` contain throwaway local database credentials. The green logs of F-10, F-11 and F-12 contain local machine paths.
+- **Local paths in other logs.** `F-05-red-retroactive-56fe6f6.txt`, `F-05-green-0a339a1.txt`, `F-10-red-c3b43ed.txt`, `F-12-red-e98d7fc.txt` and some Sprint 1 and release-regression logs also contain local machine paths.

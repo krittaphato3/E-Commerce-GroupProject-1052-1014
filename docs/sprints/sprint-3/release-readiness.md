@@ -3,8 +3,8 @@
 | Item | Value |
 |---|---|
 | Document | `docs/sprints/sprint-3/release-readiness.md` |
-| Version | 1.0 |
-| Date | 2026-11-28 |
+| Version | 1.3 |
+| Date | 2026-12-10 |
 | Evaluated commit | `dad286b` (head of `sprint-3-staging` after PR #72) |
 | Related | `docs/traceability.md`, `docs/change-register.md`, `docs/features.md`, `docs/sprints/sprint-3/features.md`, `docs/labs/lab-05/deployment.md` |
 
@@ -12,6 +12,9 @@
 | Version | Date | Change | Reason |
 |---|---|---|---|
 | 1.0 | 2026-11-28 | Initial readiness review, setup summary and remaining-work plan | Deliverable 2, Part E (Issue #60) |
+| 1.1 | 2026-12-10 | Status text for F-10 to F-13 and the R-04 code part updated: implemented, tested and on `main` (`36f28c4`). Other content still describes the review at `dad286b` | Align with `docs/srs.md` 1.16 and `docs/system-sds.md` 1.15 |
+| 1.2 | 2026-12-10 | F-09 status updated to released on `main` (`36f28c4`, PR #103); §4.4 lists all three migrations | Align with `docs/srs.md` 1.16 and `docs/system-sds.md` 1.15 |
+| 1.3 | 2026-12-10 | §2 verdict dated and a current status line added; FND-01 marked closed; the Deliverable 2 release recorded as done | Align with the released state and `docs/change-register.md` 1.9 |
 
 ## 1. Release candidate scope
 
@@ -19,16 +22,16 @@
 |---|---|---|
 | F-01 to F-04 (Sprint 1) | accepted (`sprint-1-v1.0`) | Re-run at `dad286b` |
 | F-05 to F-08, R-05 (Sprint 2) | accepted (`sprint-2-v2.0`, `2f6cc46`) | Re-run at `dad286b`; CHECK-01 on `2f6cc46` only |
-| F-09 Order rejection with reason | tested, on staging; **not released** | `15ea606`; re-run at `dad286b` |
-| F-10 Search and filter | planned, not implemented | NOT RUN |
-| F-11 Sales summary | planned, not implemented | NOT RUN |
-| F-12 Operator cancel and refund | planned, not implemented | NOT RUN |
-| F-13 Login throttling | planned, not implemented | NOT RUN |
-| R-04 Performance and final usability | planned | NOT RUN |
+| F-09 Order rejection with reason | tested; released on `main` (`36f28c4`, PR #103) | `15ea606`; re-run at `dad286b` |
+| F-10 Search and filter | implemented and tested; on `main` (`36f28c4`) | `efe7767` |
+| F-11 Sales summary | implemented and tested; on `main` (`36f28c4`) | `f086136` |
+| F-12 Operator cancel and refund | implemented and tested; on `main` (`36f28c4`) | `f7c11f6` |
+| F-13 Login throttling | implemented and tested; on `main` (`36f28c4`) | `e3edaf9` |
+| R-04 Performance and final usability | code part implemented and tested (AC-145, AC-147); AC-144 and AC-146 `NOT RUN` | `9a4550b` |
 
-So the candidate contains F-01 to F-09 and R-05. It does **not** contain F-10 to F-13 or R-04. The tag `sprint-3-rc1` does not exist yet, and the candidate has not been merged to `main` or deployed. The final candidate run on `main` (CI run URL and deployed version) will be added after the release merge.
+So the candidate evaluated at `dad286b` contained F-01 to F-09 and R-05. F-10 to F-13 and the code part of R-04 were implemented after this review and are on `main` (`36f28c4`). At the time of the review the tag `sprint-3-rc1` did not exist, and the candidate had not been merged to `main` or deployed.
 
-Acceptance criteria: 104 of 147 implemented, run and passed (AC-01 to AC-104); 43 not implemented and `NOT RUN` (AC-105 to AC-147). See `docs/traceability.md` §7.
+Acceptance criteria (status 2026-12-10): 158 implemented, run and passed; 2 post-deployment checks `NOT RUN` (AC-144, AC-146). See `docs/traceability.md` §7.
 
 ### Regression at `dad286b` (local, 2026-11-28)
 
@@ -48,18 +51,20 @@ CI: commit `cd823c6` (PR #72 head) has the same Git tree as `dad286b`; its `CI` 
 
 ## 2. Readiness review
 
-**Verdict.** F-09 on top of the accepted Sprint 2 release passes every automated check that was run. It is a candidate for the Deliverable 2 release, not a complete Sprint 3. It is not yet ready to be called released: the release PR, `test-and-docker` on it, deployment and the post-deployment journey are outstanding.
+**Verdict.** As of 2026-11-28: F-09 on top of the accepted Sprint 2 release passes every automated check that was run. It is a candidate for the Deliverable 2 release, not a complete Sprint 3. It is not yet ready to be called released: the release PR, `test-and-docker` on it, deployment and the post-deployment journey are outstanding.
+
+**Current status (2026-12-10).** F-09 to F-13, the R-04 code part and CR-01 are released on `main` at `36f28c4` (F-09: PR #103). Still open: LOAD-02 (TEST-144); UI-CHECK-01 on staging (the record is on a local branch); the final release PR and tag `sprint-3-v3.0`.
 
 ### Known defects and open items
 
 | ID | Summary | Effect | State |
 |---|---|---|---|
-| FND-01 (#50) | An unbroken 200-character pickup note overflows on order detail | Cosmetic. The rejection reason added by F-09 already wraps | open, planned with R-04 |
+| FND-01 (#50) | An unbroken 200-character pickup note overflows on order detail | Cosmetic. The rejection reason added by F-09 already wraps | closed (#50), **resolved**: R-04 (PR #100, `9a4550b`) adds `text-break` to `pickupNote` and line-item names, deployed in `36f28c4` |
 | DEF-01 (#87) | Current Secret Manager values previously returned 401 for `operator1`, `customer1`, `customer2` (and `operator2` on 2026-12-08); original cause unconfirmed | Reconciled in Cloud SQL on 2026-12-09; all four accounts confirmed `HTTP 200` (`docs/evidence/DEF-01-73dd8fe.txt`) | resolved (2026-12-09) |
 
 Smaller limits found while reading the code, not covered by tests: an oversized request body would be answered 500 and an unknown `/api` path gets the framework's 404 page (System SDS §4). No team decision is recorded.
 
-**Skipped and failed tests:** 0 skipped and 0 failed in the runs listed in §1. The 43 acceptance criteria of F-10 to F-13 and R-04 have no tests yet; they are `NOT RUN`, not skipped.
+**Skipped and failed tests:** 0 skipped and 0 failed in the runs listed in §1. F-10 to F-13 and the code part of R-04 had no tests at `dad286b`; they have since been implemented and tested. AC-144 and AC-146 are `NOT RUN`, not skipped.
 
 ### Risks
 
@@ -93,11 +98,11 @@ All passed at `dad286b`.
 
 | Feature / defect ID | Current status (achieved AC, tested commit) | Remaining action (missing AC, verification or fix) | Owner and target date (proposed, to be confirmed by the team) |
 |---|---|---|---|
-| F-12 Operator cancel and refund | planned; no AC achieved | AC-124 to AC-135 (TEST-124 to TEST-135); apply the §2.1 test updates | Napat, 2 Dec |
-| F-10 Search and filter | planned; no AC achieved | AC-105 to AC-115 (TEST-105 to TEST-115); pagination (CHG-06) | Krittaphat, 3 Dec |
-| F-13 Login throttling | planned; no AC achieved | AC-136 to AC-143 (TEST-136 to TEST-143); migration `0003_login_throttle` | Napat, 4 Dec |
-| F-11 Sales summary | planned; no AC achieved | AC-116 to AC-123 (TEST-116 to TEST-123) | Krittaphat, 5 Dec |
-| FND-01 pickup-note wrap and NFR-09 all-screens states (R-04) | planned; Sprint 1 screen states pass (TEST-13, 30, 31 at `dad286b`); rejection reason already wraps (`15ea606`) | AC-145 to AC-147 (TEST-145, TEST-146 UI-CHECK-01, TEST-147 red then green); close #50. UI-CHECK-01 needs the deployed final build, so it is repeated there | Napat, 6 Dec |
+| F-12 Operator cancel and refund | implemented and tested; AC-124 to AC-135 pass (`f7c11f6`) | Done: AC-124 to AC-135 (TEST-124 to TEST-135); apply the §2.1 test updates | Napat, 2 Dec |
+| F-10 Search and filter | implemented and tested; AC-105 to AC-115 pass (`efe7767`) | Done: AC-105 to AC-115 (TEST-105 to TEST-115); pagination (CHG-06) | Krittaphat, 3 Dec |
+| F-13 Login throttling | implemented and tested; AC-136 to AC-143 pass (`e3edaf9`) | Done: AC-136 to AC-143 (TEST-136 to TEST-143); migration `0003_login_throttle` | Napat, 4 Dec |
+| F-11 Sales summary | implemented and tested; AC-116 to AC-123 pass (`f086136`) | Done: AC-116 to AC-123 (TEST-116 to TEST-123) | Krittaphat, 5 Dec |
+| FND-01 pickup-note wrap and NFR-09 all-screens states (R-04) | code part implemented and tested: AC-145 and AC-147 pass (`9a4550b`); AC-146 `NOT RUN` | AC-145 to AC-147 (TEST-145, TEST-146 UI-CHECK-01, TEST-147 red then green); close #50. UI-CHECK-01 needs the deployed final build, so it is repeated there | Napat, 6 Dec |
 | DEF-01 password reconciliation, and `ci-docker.yml` for `sprint-3-staging` (DEC-57) | Reconciled in Cloud SQL and confirmed `HTTP 200` (`docs/evidence/DEF-01-73dd8fe.txt`); `sprint-3-staging` added to `ci-docker.yml` (Issue #87) | Done (2026-12-09) | Krittaphat, 6 Dec (done 9 Dec) |
 | NFR-05 deployed re-measurement (R-04) | `PASS (S1 baseline)` only (`5c3f984`) | Decide data handling first (OQ-08); AC-144 (TEST-144, LOAD-02) on the deployed build | Krittaphat, 8 Dec |
 | UAT re-tests | FND-02 re-tested by automated test only; no partner re-test recorded | Re-test FND-01, FND-02 and any other recorded finding on the deployed build; record tester, version and result | Both, 9–10 Dec |
@@ -105,7 +110,7 @@ All passed at `dad286b`.
 
 No main workflow is left for the last two days. R-04's contract orders it after F-09 to F-13, because its screen checks and load test cover the final build.
 
-Not in the table: the Deliverable 2 release itself (release PR from `sprint-3-staging` to `main`, deployment, post-deployment journey and the `sprint-3-rc1` tag), planned for 29 Nov in Issue #59.
+Not in the table: the Deliverable 2 release itself (release PR from `sprint-3-staging` to `main`, deployment, post-deployment journey and the `sprint-3-rc1` tag), which has happened (`sprint-3-rc1`, `d85f1be`; Issue #59).
 
 ## 4. Setup summary
 
@@ -174,7 +179,7 @@ Full stack in containers: `docker compose up --build -d`, then open `http://loca
 
 ### 4.4 Migration and seed
 
-- `npm run db:migrate` runs `prisma migrate deploy`. There are two migrations: `0001_init`, `0002_index_hygiene`.
+- `npm run db:migrate` runs `prisma migrate deploy`. There are three Prisma migrations: `0001_init`, `0002_index_hygiene`, `20261209120000_0003_login_throttle`.
 - `npm run db:seed` is **create-only**: it never changes an existing user (including the password) or menu item. Changing a seed password in `.env` and re-seeding does **not** change an account that already exists. For a local database only, `npm run db:reset` drops, migrates and seeds again.
 - In the cloud, the job `toktickit-migrate` runs migration and seed on every normal release.
 
