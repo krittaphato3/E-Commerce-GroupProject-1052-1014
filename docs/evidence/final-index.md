@@ -35,15 +35,16 @@ All files are in `docs/evidence/`. "Commit" is the green commit of the feature. 
 | F-11 Sales summary | AC-116 to AC-123 | `F-11-sales-report.png`; **new:** `F-11-sales-report-with-orders.png`, `F-11-empty-range.png` | `F-11-red-e7d8814.txt`, `F-11-green-f086136.txt` | `f086136` | Screenshots: local (new ones at `15bc5ed`) |
 | F-12 Operator cancel and refund | AC-124 to AC-135 | `F-12-cancel-confirm.png`, `F-12-operator-cancelled.png`, `F-12-operator-cancelled-row.png`, `F-12-operator-detail-refunded.png`, `F-12-customer-refunded.png`, `F-12-stock-before.png`, `F-12-stock-after.png`; **new:** `F-12-stock-reserved.png` | `F-12-red-e98d7fc.txt`, `F-12-green-f7c11f6.txt`, `F-12-postmerge-a9799c0.txt` | `f7c11f6` | Screenshots: local (new one at `15bc5ed`) |
 | F-13 Login throttling | AC-136 to AC-143 | `F-13-login-429.png` | `F-13-red-f7810e2.txt`, `F-13-green-e3edaf9.txt`, `F-13-postmerge-f651b7f.txt` | `e3edaf9` | Local |
-| R-04 Performance and usability | AC-144 to AC-147 (144 and 146 `NOT RUN`) | `R-04-wrap-375px.png` | `R-04-red-6058ef2.txt`, `R-04-green-9a4550b.txt` | `9a4550b` | Local |
+| R-04 Performance and usability | AC-144 to AC-147 (144 `FAIL`; 145 to 147 pass) | `R-04-wrap-375px.png`, `UI-CHECK-01-row-01.png`, `-04`, `-24`, `-26` | `R-04-red-6058ef2.txt`, `R-04-green-9a4550b.txt`, `UI-CHECK-01-36f28c4.md`, `nfr05-s3/README.md` | `9a4550b`; checks at `36f28c4` | Local; deployed `36f28c4` (UI-CHECK-01, LOAD-02) |
 | CR-01 Stock-aware quantity cap | AC-148 to AC-160, revised AC-10 and AC-18 | `CR-01-instructor-announcement-2026-11-24.png`; **new:** `F-03-cr01-selector-at-maximum.png`, `F-03-cr01-limit-exceeded-alert.png`, `F-02-cr01-unavailable-items.png` | `CR-01-BASELINE-858ef85-d85f1be.txt`, `CR-01-BASELINE-STOCKAWARE-858ef85-d85f1be.txt`, `CR-01-RED-e3da047.txt`, `CR-01-GREEN-f88014f.txt`, `CR-01-REGRESSION-f88014f.txt`, `CR-01-TEST-154-mutation-f88014f.txt`, `CR-01-PRE-RELEASE-a5c4957.txt`, `POSTDEPLOY-CR-01-73dd8fe.txt` | `f88014f`; released `73dd8fe` | Screenshots: local at `15bc5ed`; post-deploy log: deployed `73dd8fe` |
 
 `CR-01-instructor-announcement-2026-11-24.png` is the instructor announcement of 24 Nov, not a screenshot of the app. Converted from the original WebP screenshot to PNG without changing pixels.
 
 ## 3. Known gaps
 
-- **UI-CHECK-01 (AC-146)** is recorded only on a local branch that has not been pushed. It is `NOT RUN` on staging.
-- **LOAD-02 (AC-144)** is `NOT RUN`.
+- **LOAD-02 (AC-144)** is `FAIL`: `POST /api/orders` exceeds p95 500 ms on the deployed build (`nfr05-s3/README.md`).
+- Load-test data on the deployed system: all orders containing "Order Test Item (NFR-05)" are synthetic and are kept.
+- The synthetic load-test data is kept in the demo database (DEC-55, OQ-08 option A). The independent UAT re-test by team yark-non on 2026-12-11 (version 36f28c4) was recorded before this data existed (LOAD-02 wrote it on 2026-12-12 from 07:20 UTC); its record is in the final PDF, Part D.
 - **Disabled items on the deployed system** have no screenshot. The new CR-01 image shows the disabled and sold-out states on a local build with seeded data.
 - **Logs to be redacted (Krittaphat, #92).** The CR-01 logs `CR-01-RED-e3da047.txt`, `CR-01-GREEN-f88014f.txt`, `CR-01-REGRESSION-f88014f.txt` and `CR-01-TEST-154-mutation-f88014f.txt` contain throwaway local database credentials. The green logs of F-10, F-11 and F-12 contain local machine paths.
 - **Local paths in other logs.** `F-05-red-retroactive-56fe6f6.txt`, `F-05-green-0a339a1.txt`, `F-10-red-c3b43ed.txt`, `F-12-red-e98d7fc.txt` and some Sprint 1 and release-regression logs also contain local machine paths.

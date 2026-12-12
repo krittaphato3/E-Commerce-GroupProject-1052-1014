@@ -1,0 +1,60 @@
+{
+  "endpoint": "POST /api/orders",
+  "run": 4,
+  "durationSeconds": 30,
+  "connections": 20,
+  "summary": {
+    "endpoint": "POST /api/orders",
+    "run": 4,
+    "durationSeconds": 30,
+    "connections": 20,
+    "requests": {
+      "total": 1198,
+      "averagePerSecond": 39.9
+    },
+    "latencyMs": {
+      "p50": 505,
+      "p95": 866,
+      "p99": 981,
+      "mean": 495.9,
+      "max": 1135
+    },
+    "throughputBytesPerSecond": 32702.5,
+    "statusCodes": {
+      "201": 1198
+    },
+    "non2xx": 0,
+    "fiveHundreds": 0,
+    "errors": 0,
+    "timeouts": 0,
+    "mismatches": 0,
+    "resets": 0
+  },
+  "raw": {
+    "latencies": "HISTFAAAAXB4nDWSbcoUMRCEa5/U9NsbV1d5ERH0t4gH8kLewFN6C6mODgxJZrq6Pjpffv1+ldZT0k3SpfPczvLt/f/znxsXvGWBq2wEFKZAqC8j59eiu+d/td35rIdN066CKra23dVVLup0ES5UFqaLnW7iBTA8wlF42tTe1PmdWpF9GZUKq8JgQ9nKy2JNAWK1HRWWi3lkr5GQDxbhp8pyp0Pspu2ukCvtAjXZsYcrQhSs+2Si0ujWIWXSGFgWdVAjGELASBnH4Q5ATjSxyRhxoKcwJAkuQh1c3CfpaHDFnqJjMMnB7zo9Q/Z4oF6xkbqI6Zmmekgj1xXQzsZtb3WEp2Ro2Q8y1OVMb0bv9iNu0iNnrsGDaoy59pAPZ4LLCDJyR1dNeJtaNeDlfwlMNEejc/WuM8qYjvQVnxnbE65JZ82AzzByuKbfm1ECvOaqrpkw4j4XyOssgjsXi3uQi5ep+GA+mk8sniw+850fLL6y+MlfSsEN8A==",
+    "requests": "HISTFAAAAC14nJNpmSzMwMDAzcDAwMjAwMDMAAGMYJLfyQHGN2fiZWFi4BBiE2ABAFFQAmk=",
+    "throughput": "HISTFAAAADd4nJNpmSzMwMAgwsDAwMjAwMDMAAEgtrhH2QsGGH9rGNNGNpZkppOMbEyJQvpshgL6LAC7rAc5",
+    "totalCompletedRequests": 1198,
+    "totalRequests": 1218,
+    "totalBytes": 982384,
+    "samples": 30,
+    "errors": 0,
+    "timeouts": 0,
+    "mismatches": 0,
+    "non2xx": 0,
+    "statusCodeStats": {
+      "201": {
+        "count": 1198
+      }
+    },
+    "resets": 0,
+    "duration": 30.04,
+    "start": "2026-12-12T07:24:51.589Z",
+    "finish": "2026-12-12T07:25:21.625Z",
+    "1xx": 0,
+    "2xx": 1198,
+    "3xx": 0,
+    "4xx": 0,
+    "5xx": 0
+  }
+}
