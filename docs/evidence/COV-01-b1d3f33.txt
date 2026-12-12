@@ -1,4 +1,4 @@
-# COV-01 / TEST-88 passing coverage run — tested at commit b1d3f33
+﻿# COV-01 / TEST-88 passing coverage run — tested at commit b1d3f33
 # Run: 2026-11-28 14:42 +0700; real PostgreSQL test database
 
 ## npm run coverage --workspace=backend
@@ -22,7 +22,7 @@ Datasource "db": PostgreSQL database "campusbites_test", schema "public" at "loc
 
 No pending migrations to apply.
 
- RUN  v3.2.7 /Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/backend
+ RUN  v3.2.7 /Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/backend
       Coverage enabled with v8
 
  ✓ tests/orders.fulfilment.test.ts (7 tests) 567ms

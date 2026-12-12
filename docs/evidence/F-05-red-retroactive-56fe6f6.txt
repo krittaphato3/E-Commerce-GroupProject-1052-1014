@@ -18,7 +18,7 @@ exported from `backend/src/middleware/validate.ts`.
 
 --- raw output -------------------------------------------------------------
 
- RUN  v3.2.7 D:/Library/Uni/Y3T1/Software Eng/wt-f05-red/backend
+ RUN  v3.2.7 <repo>/backend
 
  ❯ tests/menuItems.test.ts (9 tests | 9 failed) 931ms
    × F-05 Catalog Management (AC-47 to AC-55) > TEST-47: POST /api/menu-items creates item with default isAvailable=true and appears in GET /api/menu 153ms

@@ -45,8 +45,7 @@ All files are in `docs/evidence/`. "Commit" is the green commit of the feature. 
 - **UI-CHECK-01 (AC-146)** is recorded only on a local branch that has not been pushed. It is `NOT RUN` on staging.
 - **LOAD-02 (AC-144)** is `NOT RUN`.
 - **Disabled items on the deployed system** have no screenshot. The new CR-01 image shows the disabled and sold-out states on a local build with seeded data.
-- **Logs to be redacted (Krittaphat, #92).** The CR-01 logs `CR-01-RED-e3da047.txt`, `CR-01-GREEN-f88014f.txt`, `CR-01-REGRESSION-f88014f.txt` and `CR-01-TEST-154-mutation-f88014f.txt` contain throwaway local database credentials. The green logs of F-10, F-11 and F-12 contain local machine paths.
-- **Local paths in other logs.** `F-05-red-retroactive-56fe6f6.txt`, `F-05-green-0a339a1.txt`, `F-10-red-c3b43ed.txt`, `F-12-red-e98d7fc.txt` and some Sprint 1 and release-regression logs also contain local machine paths.
+- **Logs redacted (Krittaphat, #92).** Throwaway local database credentials in `CR-01-RED-e3da047.txt`, `CR-01-GREEN-f88014f.txt`, `CR-01-REGRESSION-f88014f.txt`, `CR-01-TEST-154-mutation-f88014f.txt`, and `CR-01-PRE-RELEASE-a5c4957.txt`, as well as local machine paths across Sprint 1–3 evidence logs, were redacted to `<user>:<redacted>` / `<repo>`.
 - Final regression and CI at the commit to be tagged `sprint-3-v3.0` are not recorded yet (Krittaphat, #92). The regression files above are for `15bc5ed`.
 - Synthetic data on the deployed system: orders CB-000023 to CB-000027 were created by CHECK-01 and the post-deployment journey. CB-000023 is still PENDING and holds stock of items 3 and 4. The sales report for 2026-12-10 includes test orders.
 - ANSI colour codes remain in FINAL-REGRESSION-15bc5ed.txt and NFR-08-fresh-clone-15bc5ed.txt (terminal colours, no content effect).

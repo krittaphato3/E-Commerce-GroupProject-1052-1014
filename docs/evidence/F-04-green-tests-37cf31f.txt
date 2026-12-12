@@ -1,4 +1,4 @@
-CampusBites — F-04 (operator order list and acceptance) green run (TEST-40 10 iterations)
+﻿CampusBites — F-04 (operator order list and acceptance) green run (TEST-40 10 iterations)
 Tested commit: 37cf31f
 Date: 2026-11-07T09:27:00Z
 Commands: npm test --workspace=backend; npm test --workspace=frontend; npm run typecheck
@@ -25,7 +25,7 @@ No pending migrations to apply.
 > vitest run
 
 
- RUN  v3.2.7 /Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/backend
+ RUN  v3.2.7 /Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/backend
 
  ✓ tests/orders.operator.test.ts (9 tests) 343ms
    ✓ F-04 Operator Order Management (AC-32 to AC-40) > TEST-32: GET /api/orders as an operator returns all orders oldest first with customer displayName and no email 89ms
@@ -63,7 +63,7 @@ No pending migrations to apply.
 > vitest run
 
 
- RUN  v3.2.7 /Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend
+ RUN  v3.2.7 /Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend
 
  ✓ src/auth/roles.test.ts (2 tests) 1ms
  ✓ src/auth/AuthContext.test.ts (3 tests) 2ms

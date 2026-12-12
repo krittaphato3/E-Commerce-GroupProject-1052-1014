@@ -1,4 +1,4 @@
-Omazon — R-01 (AC-43 / TEST-43) TDD red run
+﻿Omazon — R-01 (AC-43 / TEST-43) TDD red run
 Commit: d7792c8
 Date: 2026-11-07
 Command: npx vitest run tests/routes.access.test.ts (in backend/)
@@ -7,7 +7,7 @@ Result: fails on Vitest assertions (registry stub returns empty lists), not on m
 Database: TEST_DATABASE_URL (campusbites_test) on localhost:5432
 
 
- RUN  v3.2.7 /Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/backend
+ RUN  v3.2.7 /Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/backend
 
  ❯ tests/routes.access.test.ts (2 tests | 2 failed) 144ms
    × R-01 route access control and registry completeness (AC-43) > TEST-43: every protected route answers 401 anonymously and 403 for each non-allowed role without private data 107ms
