@@ -1,0 +1,340 @@
+{
+  "requirement": "NFR-05 / LOAD-01",
+  "testedAt": "2026-12-12T07:25:54.428Z",
+  "baseUrl": "https://toktickit-lchsspl3sa-as.a.run.app",
+  "node": "v24.14.0",
+  "platform": "darwin arm64",
+  "autocannon": "9.0.0",
+  "configuration": {
+    "connections": 20,
+    "durationSeconds": 30,
+    "runsPerEndpoint": 5,
+    "warmupSeconds": 5,
+    "perfItem": {
+      "id": 10,
+      "name": "Order Test Item (NFR-05)",
+      "stockProvisionedPerRun": 5000000
+    }
+  },
+  "seededRowsBeforeRun": {
+    "users": 4,
+    "menuItems": 10,
+    "orders": 504,
+    "orderItems": 518
+  },
+  "rowsAfterRun": {
+    "users": 4,
+    "menuItems": 10,
+    "orders": 5884,
+    "orderItems": 5898
+  },
+  "perEndpoint": {
+    "GET /api/menu": {
+      "runs": 5,
+      "p95": {
+        "median": 160,
+        "p90": 200.6,
+        "worst": 219
+      },
+      "requestsPerSecond": {
+        "median": 208.8,
+        "p90": 231.5
+      },
+      "fiveHundreds": 0,
+      "statusCodes": {
+        "200": 31334
+      }
+    },
+    "POST /api/orders": {
+      "runs": 5,
+      "p95": {
+        "median": 843,
+        "p90": 2133.8,
+        "worst": 2979
+      },
+      "requestsPerSecond": {
+        "median": 39.3,
+        "p90": 40
+      },
+      "fiveHundreds": 6,
+      "statusCodes": {
+        "201": 5077,
+        "500": 6
+      }
+    }
+  },
+  "verdict": "FAIL",
+  "runs": [
+    {
+      "endpoint": "GET /api/menu",
+      "run": 1,
+      "durationSeconds": 30,
+      "connections": 20,
+      "requests": {
+        "total": 5588,
+        "averagePerSecond": 186.1
+      },
+      "latencyMs": {
+        "p50": 89,
+        "p95": 219,
+        "p99": 374,
+        "mean": 106.7,
+        "max": 1493
+      },
+      "throughputBytesPerSecond": 420542.5,
+      "statusCodes": {
+        "200": 5588
+      },
+      "non2xx": 0,
+      "fiveHundreds": 0,
+      "errors": 0,
+      "timeouts": 0,
+      "mismatches": 0,
+      "resets": 0
+    },
+    {
+      "endpoint": "GET /api/menu",
+      "run": 2,
+      "durationSeconds": 30,
+      "connections": 20,
+      "requests": {
+        "total": 7329,
+        "averagePerSecond": 244.1
+      },
+      "latencyMs": {
+        "p50": 71,
+        "p95": 133,
+        "p99": 205,
+        "mean": 81.3,
+        "max": 1441
+      },
+      "throughputBytesPerSecond": 551566.8,
+      "statusCodes": {
+        "200": 7329
+      },
+      "non2xx": 0,
+      "fiveHundreds": 0,
+      "errors": 0,
+      "timeouts": 0,
+      "mismatches": 0,
+      "resets": 0
+    },
+    {
+      "endpoint": "GET /api/menu",
+      "run": 3,
+      "durationSeconds": 30,
+      "connections": 20,
+      "requests": {
+        "total": 6271,
+        "averagePerSecond": 208.8
+      },
+      "latencyMs": {
+        "p50": 86,
+        "p95": 160,
+        "p99": 253,
+        "mean": 95.1,
+        "max": 545
+      },
+      "throughputBytesPerSecond": 471944.2,
+      "statusCodes": {
+        "200": 6271
+      },
+      "non2xx": 0,
+      "fiveHundreds": 0,
+      "errors": 0,
+      "timeouts": 0,
+      "mismatches": 0,
+      "resets": 0
+    },
+    {
+      "endpoint": "GET /api/menu",
+      "run": 4,
+      "durationSeconds": 30,
+      "connections": 20,
+      "requests": {
+        "total": 5763,
+        "averagePerSecond": 191.9
+      },
+      "latencyMs": {
+        "p50": 91,
+        "p95": 173,
+        "p99": 308,
+        "mean": 103.5,
+        "max": 1277
+      },
+      "throughputBytesPerSecond": 433713.1,
+      "statusCodes": {
+        "200": 5763
+      },
+      "non2xx": 0,
+      "fiveHundreds": 0,
+      "errors": 0,
+      "timeouts": 0,
+      "mismatches": 0,
+      "resets": 0
+    },
+    {
+      "endpoint": "GET /api/menu",
+      "run": 5,
+      "durationSeconds": 30,
+      "connections": 20,
+      "requests": {
+        "total": 6383,
+        "averagePerSecond": 212.6
+      },
+      "latencyMs": {
+        "p50": 87,
+        "p95": 140,
+        "p99": 204,
+        "mean": 93.4,
+        "max": 543
+      },
+      "throughputBytesPerSecond": 480373.1,
+      "statusCodes": {
+        "200": 6383
+      },
+      "non2xx": 0,
+      "fiveHundreds": 0,
+      "errors": 0,
+      "timeouts": 0,
+      "mismatches": 0,
+      "resets": 0
+    },
+    {
+      "endpoint": "POST /api/orders",
+      "run": 1,
+      "durationSeconds": 30,
+      "connections": 20,
+      "requests": {
+        "total": 1181,
+        "averagePerSecond": 39.3
+      },
+      "latencyMs": {
+        "p50": 529,
+        "p95": 820,
+        "p99": 926,
+        "mean": 503.8,
+        "max": 1043
+      },
+      "throughputBytesPerSecond": 32219.7,
+      "statusCodes": {
+        "201": 1181
+      },
+      "non2xx": 0,
+      "fiveHundreds": 0,
+      "errors": 0,
+      "timeouts": 0,
+      "mismatches": 0,
+      "resets": 0
+    },
+    {
+      "endpoint": "POST /api/orders",
+      "run": 2,
+      "durationSeconds": 30,
+      "connections": 20,
+      "requests": {
+        "total": 1170,
+        "averagePerSecond": 39
+      },
+      "latencyMs": {
+        "p50": 510,
+        "p95": 843,
+        "p99": 927,
+        "mean": 508.6,
+        "max": 1168
+      },
+      "throughputBytesPerSecond": 31948.9,
+      "statusCodes": {
+        "201": 1170
+      },
+      "non2xx": 0,
+      "fiveHundreds": 0,
+      "errors": 0,
+      "timeouts": 0,
+      "mismatches": 0,
+      "resets": 0
+    },
+    {
+      "endpoint": "POST /api/orders",
+      "run": 3,
+      "durationSeconds": 30,
+      "connections": 20,
+      "requests": {
+        "total": 1206,
+        "averagePerSecond": 40.1
+      },
+      "latencyMs": {
+        "p50": 503,
+        "p95": 773,
+        "p99": 896,
+        "mean": 493.4,
+        "max": 1181
+      },
+      "throughputBytesPerSecond": 32920.9,
+      "statusCodes": {
+        "201": 1206
+      },
+      "non2xx": 0,
+      "fiveHundreds": 0,
+      "errors": 0,
+      "timeouts": 0,
+      "mismatches": 0,
+      "resets": 0
+    },
+    {
+      "endpoint": "POST /api/orders",
+      "run": 4,
+      "durationSeconds": 30,
+      "connections": 20,
+      "requests": {
+        "total": 1198,
+        "averagePerSecond": 39.9
+      },
+      "latencyMs": {
+        "p50": 505,
+        "p95": 866,
+        "p99": 981,
+        "mean": 495.9,
+        "max": 1135
+      },
+      "throughputBytesPerSecond": 32702.5,
+      "statusCodes": {
+        "201": 1198
+      },
+      "non2xx": 0,
+      "fiveHundreds": 0,
+      "errors": 0,
+      "timeouts": 0,
+      "mismatches": 0,
+      "resets": 0
+    },
+    {
+      "endpoint": "POST /api/orders",
+      "run": 5,
+      "durationSeconds": 30,
+      "connections": 20,
+      "requests": {
+        "total": 328,
+        "averagePerSecond": 10.9
+      },
+      "latencyMs": {
+        "p50": 1704,
+        "p95": 2979,
+        "p99": 3937,
+        "mean": 1781.7,
+        "max": 5770
+      },
+      "throughputBytesPerSecond": 8873.2,
+      "statusCodes": {
+        "201": 322,
+        "500": 6
+      },
+      "non2xx": 6,
+      "fiveHundreds": 6,
+      "errors": 0,
+      "timeouts": 0,
+      "mismatches": 0,
+      "resets": 0
+    }
+  ]
+}

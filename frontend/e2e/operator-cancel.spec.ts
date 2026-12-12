@@ -63,6 +63,9 @@ test("TEST-135: an operator cancels a paid order, the customer sees Cancelled an
   const orderNumber = (await page.getByTestId("order-number").textContent())?.trim() ?? "";
   expect(orderNumber).toMatch(/^CB-\d{6}$/);
   expect(await menuStock(page)).toBe(stockBefore - 1);
+  await page.goto("/menu");
+  await expect(card.getByText("Sold out", { exact: true })).toBeVisible();
+  await captureEvidence(page, "F-12-stock-reserved.png");
   await logOut(page);
 
   // 2. Operator accepts it.

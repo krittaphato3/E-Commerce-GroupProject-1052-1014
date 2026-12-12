@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { captureEvidence } from "./evidence";
 
 const operatorEmail = process.env.E2E_OPERATOR_EMAIL ?? "operator1@campusbites.test";
 
@@ -23,6 +24,8 @@ test("TEST-57: operator creates an item, edits its price, and disables it; publi
 
   await page.getByRole("link", { name: "Menu management" }).click();
   await expect(page).toHaveURL(/\/operator\/menu$/);
+  await expect(page.locator("tr", { hasText: "Basil Pork Rice" })).toBeVisible();
+  await captureEvidence(page, "F-05-catalog-list.png");
 
   // Create item
   await page.getByRole("button", { name: "New item" }).click();
@@ -35,6 +38,7 @@ test("TEST-57: operator creates an item, edits its price, and disables it; publi
   const row = page.locator("tr", { hasText: uniqueName });
   await expect(row).toBeVisible();
   await expect(row).toContainText("฿45.50");
+  await captureEvidence(page, "F-05-item-created.png");
 
   // Public menu shows created item
   await page.goto("/menu");
@@ -46,6 +50,7 @@ test("TEST-57: operator creates an item, edits its price, and disables it; publi
   await page.goto("/operator/menu");
   await page.locator("tr", { hasText: uniqueName }).getByRole("button", { name: "Edit" }).click();
   await page.getByLabel("Price (THB)").fill("52.00");
+  await captureEvidence(page, "F-05-edit-form-new-price.png");
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.locator("tr", { hasText: uniqueName })).toContainText("฿52.00");
 
@@ -61,4 +66,5 @@ test("TEST-57: operator creates an item, edits its price, and disables it; publi
   const disabledCard = page.locator("article", { hasText: uniqueName });
   await expect(disabledCard).toContainText("Sold out");
   await expect(disabledCard.getByRole("button", { name: `Add ${uniqueName} to cart` })).toBeDisabled();
+  await captureEvidence(page, "F-05-disabled-item-on-menu.png");
 });

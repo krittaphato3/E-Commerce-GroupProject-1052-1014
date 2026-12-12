@@ -2,7 +2,7 @@
 
 Omazon is an online food ordering platform designed for a university canteen, supporting role-based authentication, a menu that shows live stock availability, atomic ordering with inventory guarantees, simulated payment, and an operator workflow from acceptance to completion.
 
-**Releases:** [`sprint-1-v1.0`](https://github.com/krittaphato3/E-Commerce-GroupProject-1052-1014/tree/sprint-1-v1.0) (login, menu, order, accept) and [`sprint-2-v2.0`](https://github.com/krittaphato3/E-Commerce-GroupProject-1052-1014/tree/sprint-2-v2.0) (catalog management, customer cancellation, simulated payment, fulfilment, quality gates). Sprint 3 order rejection (F-09) is on `sprint-3-staging` and not yet released. Current status: [`docs/features.md`](docs/features.md).
+**Releases:** [`sprint-1-v1.0`](https://github.com/krittaphato3/E-Commerce-GroupProject-1052-1014/tree/sprint-1-v1.0) (login, menu, order, accept) and [`sprint-2-v2.0`](https://github.com/krittaphato3/E-Commerce-GroupProject-1052-1014/tree/sprint-2-v2.0) (catalog management, customer cancellation, simulated payment, fulfilment, quality gates). Sprint 3 (F-09 to F-13, R-04) and CR-01 are released on `main` (`36f28c4`); the deployed NFR-05 target is not met (see Known Limitations). Current status: [`docs/features.md`](docs/features.md).
 
 > Order numbers keep the `CB-` prefix by design (along with technical identifiers such as `cb_session` and `@campusbites.test` seed addresses) — see DEC-25 in [`docs/srs.md`](docs/srs.md).
 
@@ -261,12 +261,8 @@ The deliverable document is assembled locally from these Markdown sources and su
 
 ## Known Limitations
 
-- **Not built yet (Sprint 3):** order search, filter and pagination (F-10), sales summary (F-11), operator cancellation and refund (F-12). There is currently no code path to `REFUNDED`, and order lists return at most 200 rows.
 - **Login throttling (F-13) limitations:** after 5 failed logins for one email within 15 minutes, that email gets `429` for 15 minutes, so anyone who knows an email can lock that account for 15 minutes (NFR-11, DEC-53). There is no per-IP limit. Rows for emails that are never tried again stay in the `LoginThrottle` table until it is cleared.
-- **R-04 not done:** NFR-05 has only the local Sprint 1 baseline, `PASS (S1 baseline)` ([`docs/evidence/nfr05/`](docs/evidence/nfr05/summary.json)), with no measurement of the deployed build; loading, empty and error states are not yet verified on all screens (NFR-09).
-- **FND-01 ([#50](https://github.com/krittaphato3/E-Commerce-GroupProject-1052-1014/issues/50)):** an unbroken 200-character pickup note overflows horizontally on order detail.
-- **DEF-01:** on the deployed system, the current Secret Manager password values do not log in to the demo accounts; see [`docs/change-register.md`](docs/change-register.md).
-- **CI:** pull requests into `sprint-3-staging` run `ci.yml` only, not `test-and-docker`.
+- **NFR-05 not met on the deployed build (DEF-02):** the local Sprint 1 baseline stays `PASS (S1 baseline)` ([`docs/evidence/nfr05/`](docs/evidence/nfr05/summary.json)); the deployed measurement of 2026-12-12 on `36f28c4` is `FAIL` (AC-144) for `POST /api/orders` ([`docs/evidence/nfr05-s3/README.md`](docs/evidence/nfr05-s3/README.md)).
 - **Seed:** renaming a seeded menu item makes the next seed run create the original again (DEC-32).
 
 ---

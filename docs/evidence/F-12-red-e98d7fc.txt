@@ -1,4 +1,4 @@
-# F-12 RED evidence — tested at commit e98d7fc (tests only, no implementation), detached HEAD
+﻿# F-12 RED evidence — tested at commit e98d7fc (tests only, no implementation), detached HEAD
 # Run: 2026-12-09 22:59 +0700; real PostgreSQL 16 test database (campusbites_test)
 # Baseline before any change (sprint-3-staging 74b7b89): backend 308 passed, frontend 99 passed, Playwright 11 passed
 # Red summary: backend 35 failed | 304 passed (339); frontend 12 failed | 100 passed (112); Playwright 2 failed (TEST-87, TEST-135) | 10 passed
@@ -30,7 +30,7 @@ No pending migrations to apply.
 > vitest run
 
 
- RUN  v3.2.7 /Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/backend
+ RUN  v3.2.7 /Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/backend
 
  ✓ tests/orders.quantityCap.test.ts (32 tests) 2122ms
    ✓ CR-01 stock-aware per-line quantity cap (AC-148 to AC-154, AC-156, AC-157, AC-160) > TEST-160: the real reservation agrees with maxLineQuantity for stock 0 to 30 and quantity 1 to 5  319ms
@@ -572,9 +572,9 @@ TypeError: (0 , canCustomerCancel) is not a function
 
 npm error Lifecycle script `test` failed with error:
 npm error code 1
-npm error path /Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/backend
+npm error path /Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/backend
 npm error workspace campusbites-backend@1.0.0
-npm error location /Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/backend
+npm error location /Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/backend
 npm error command failed
 npm error command sh -c vitest run
 
@@ -584,68 +584,68 @@ npm error command sh -c vitest run
 > vitest run
 
 
- RUN  v3.2.7 /Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend
+ RUN  v3.2.7 /Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend
 
  ✓ src/auth/roles.test.ts (2 tests) 2ms
  ✓ src/auth/AuthContext.test.ts (3 tests) 2ms
 stderr | src/components/ProtectedRoute.test.tsx > ProtectedRoute > renders loading indicator when auth is loading
 Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
-    at MemoryRouter (/Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:1097:7)
+    at MemoryRouter (/Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:1097:7)
 
 stderr | src/components/ProtectedRoute.test.tsx > ProtectedRoute > renders error alert instead of redirecting when auth check fails with error
 Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
-    at MemoryRouter (/Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:1097:7)
+    at MemoryRouter (/Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:1097:7)
 
 stderr | src/components/ProtectedRoute.test.tsx > ProtectedRoute > redirects to /login when unauthenticated without error
 Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
-    at MemoryRouter (/Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:1097:7)
+    at MemoryRouter (/Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:1097:7)
 Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
-    at Navigate (/Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:1144:7)
+    at Navigate (/Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:1144:7)
     at div
     at Inspector
-    at Router (/Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:1203:17)
-    at MemoryRouter (/Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:1097:7)
+    at Router (/Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:1203:17)
+    at MemoryRouter (/Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:1097:7)
 
 stderr | src/components/ProtectedRoute.test.tsx > ProtectedRoute > renders protected content when user has allowed role
 Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
-    at MemoryRouter (/Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:1097:7)
+    at MemoryRouter (/Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:1097:7)
 
 stderr | src/components/ProtectedRoute.test.tsx > ProtectedRoute > renders in-place 403 forbidden message and does not Navigate when user role is not allowed (current path != destination)
 Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
-    at MemoryRouter (/Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:1097:7)
+    at MemoryRouter (/Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:1097:7)
 
 stderr | src/components/ProtectedRoute.test.tsx > ProtectedRoute > renders in-place 403 forbidden message and does not Navigate when user role is not allowed (current path == destination)
 Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
-    at MemoryRouter (/Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:1097:7)
+    at MemoryRouter (/Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:1097:7)
 
  ✓ src/components/ProtectedRoute.test.tsx (6 tests) 39ms
 stderr | src/App.test.tsx > Frontend app shell > renders the Omazon header and the login form
 Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
-    at MemoryRouter (/Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:1097:7)
+    at MemoryRouter (/Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:1097:7)
 Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
-    at Header (/Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend/src/components/Header.tsx:61:61)
-    at AppShell (/Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend/src/App.tsx:23:67)
-    at AuthProvider (/Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend/src/auth/AuthContext.tsx:23:25)
-    at Router (/Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:1203:17)
-    at MemoryRouter (/Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:1097:7)
+    at Header (/Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend/src/components/Header.tsx:61:61)
+    at AppShell (/Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend/src/App.tsx:23:67)
+    at AuthProvider (/Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend/src/auth/AuthContext.tsx:23:25)
+    at Router (/Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:1203:17)
+    at MemoryRouter (/Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:1097:7)
 Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
-    at LinkWithRef (/Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router-dom/dist/umd/react-router-dom.development.js:807:9)
+    at LinkWithRef (/Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router-dom/dist/umd/react-router-dom.development.js:807:9)
     at div
     at header
-    at Header (/Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend/src/components/Header.tsx:61:61)
-    at AppShell (/Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend/src/App.tsx:23:67)
-    at AuthProvider (/Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend/src/auth/AuthContext.tsx:23:25)
-    at Router (/Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:1203:17)
-    at MemoryRouter (/Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:1097:7)
+    at Header (/Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend/src/components/Header.tsx:61:61)
+    at AppShell (/Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend/src/App.tsx:23:67)
+    at AuthProvider (/Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend/src/auth/AuthContext.tsx:23:25)
+    at Router (/Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:1203:17)
+    at MemoryRouter (/Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:1097:7)
 Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
-    at Login (/Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend/src/pages/Login.tsx:28:60)
-    at RenderedRoute (/Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:535:7)
-    at Routes (/Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:1269:7)
+    at Login (/Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend/src/pages/Login.tsx:28:60)
+    at RenderedRoute (/Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:535:7)
+    at Routes (/Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:1269:7)
     at main
-    at AppShell (/Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend/src/App.tsx:23:67)
-    at AuthProvider (/Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend/src/auth/AuthContext.tsx:23:25)
-    at Router (/Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:1203:17)
-    at MemoryRouter (/Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:1097:7)
+    at AppShell (/Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend/src/App.tsx:23:67)
+    at AuthProvider (/Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend/src/auth/AuthContext.tsx:23:25)
+    at Router (/Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:1203:17)
+    at MemoryRouter (/Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/node_modules/react-router/dist/umd/react-router.development.js:1097:7)
 
  ✓ src/App.test.tsx (2 tests) 24ms
 stderr | src/pages/MyOrders.test.tsx > My orders screen (AC-31) > TEST-31: shows a loading state while the request is pending
@@ -2931,9 +2931,9 @@ Ignored nodes: comments, script, style
 
 npm error Lifecycle script `test` failed with error:
 npm error code 1
-npm error path /Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend
+npm error path /Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend
 npm error workspace campusbites-frontend@1.0.0
-npm error location /Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend
+npm error location /Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend
 npm error command failed
 npm error command sh -c vitest run
 
@@ -3078,7 +3078,7 @@ No pending migrations to apply.
       105 |   await expect(action(unpaid.orderNumber, "Cancel order")).toBeVisible();
       106 |   await expect(row(target.orderNumber).getByText("Paid", { exact: true })).toBeVisible();
       107 |   await captureEvidence(page, "F-08-operator-actions.png");
-        at /Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend/e2e/fulfilment.spec.ts:104:61
+        at /Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend/e2e/fulfilment.spec.ts:104:61
 
     Error Context: test-results/fulfilment-TEST-87-an-oper-20fe3--customer-sees-it-Completed-chromium/error-context.md
 
@@ -3113,7 +3113,7 @@ No pending migrations to apply.
       77 |   await logOut(page);
       78 |
       79 |   // 3. Customer pays the simulated payment.
-        at /Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend/e2e/operator-cancel.spec.ts:76:80
+        at /Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend/e2e/operator-cancel.spec.ts:76:80
 
     Error Context: test-results/operator-cancel-TEST-135-a-0af94-ed-and-the-stock-comes-back-chromium/error-context.md
 
@@ -3133,8 +3133,8 @@ No pending migrations to apply.
   10 passed (27.6s)
 npm error Lifecycle script `e2e` failed with error:
 npm error code 1
-npm error path /Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend
+npm error path /Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend
 npm error workspace campusbites-frontend@1.0.0
-npm error location /Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend
+npm error location /Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend
 npm error command failed
 npm error command sh -c playwright test

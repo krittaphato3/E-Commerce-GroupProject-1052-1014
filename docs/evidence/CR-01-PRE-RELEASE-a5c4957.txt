@@ -1,10 +1,10 @@
-# CR-01 pre-release check (typecheck, lint, build, coverage, frontend tests, E2E) — a5c4957
+﻿# CR-01 pre-release check (typecheck, lint, build, coverage, frontend tests, E2E) — a5c4957
 Environment: local macOS, Node v24.14.0, npm 11.9.0, vitest 3.2.7, Playwright 1.65.0 (chromium), Docker 29.4.2; CI uses Node 22
 Database: PostgreSQL 16.16 (image postgres:16-alpine), default_transaction_isolation = read committed,
   test database campusbites_test in a disposable container on 127.0.0.1:5433, because localhost:5432
   on this machine also reaches a different PostgreSQL server:
     docker run -d --name cr01-pg16-prerelease -p 127.0.0.1:5433:5432 -e POSTGRES_USER=postgres \
-      -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=campusbites_test postgres:16-alpine
+      -e POSTGRES_PASSWORD=<redacted> -e POSTGRES_DB=campusbites_test postgres:16-alpine
   Shell only (clean checkout, no backend/.env): TEST_DATABASE_URL and DATABASE_URL for that database,
   BCRYPT_ROUNDS=4, and random throw-away SEED_CUSTOMER_PASSWORD / SEED_OPERATOR_PASSWORD (not printed).
   NO_COLOR=1. Synthetic seed data only.

@@ -1,0 +1,16 @@
+﻿Post-Deployment Functional Journey on main (36f28c4)
+Date (UTC): 2026-12-10T15:25:00Z
+URL: https://toktickit-lchsspl3sa-as.a.run.app
+Accounts: customer1@campusbites.test, customer2@campusbites.test, operator1@campusbites.test
+No passwords, cookies, or connection strings are recorded in this file.
+
+GET /api/health -> 200 {"status":"ok","version":"36f28c4"}
+POST /api/auth/login (operator1) -> HTTP 200
+POST /api/auth/login (customer2) -> HTTP 200
+F-10 GET /api/orders/mine?orderNumber=CB-000023 -> HTTP 200, total=1
+F-12 orderA (24): create=201, accept=200, operator-cancel=200 (status=CANCELLED, payment=UNPAID)
+F-09 orderB (25): create=201, reject=200 (status=REJECTED)
+F-07/F-08 orderC (26): create=201, accept=200, pay=200, start=200, ready=200, complete=200 (status=COMPLETED, payment=PAID)
+F-11 GET /api/reports/sales?from=2026-12-10&to=2026-12-10 -> HTTP 200, totalSalesSatang=6000, salesOrderCount=1
+F-13 throttle probe (qa-throttle-20261210t152458z@campusbites.test): attempt1=401, attempt2=401, attempt3=401, attempt4=401, attempt5=401, attempt6=429
+F-12 paid orderD (27): create=201, accept=200, pay=200, operator-cancel=200 (status=CANCELLED, payment=REFUNDED)
