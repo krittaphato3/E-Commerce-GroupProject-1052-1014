@@ -3,8 +3,8 @@
 | Item | Value |
 |---|---|
 | Document | `docs/sprints/sprint-3/release-readiness.md` |
-| Version | 1.4 |
-| Date | 2026-12-10 |
+| Version | 1.5 |
+| Date | 2026-12-12 |
 | Evaluated commit | `dad286b` (head of `sprint-3-staging` after PR #72) |
 | Related | `docs/traceability.md`, `docs/change-register.md`, `docs/features.md`, `docs/sprints/sprint-3/features.md`, `docs/labs/lab-05/deployment.md` |
 
@@ -17,6 +17,7 @@
 | 1.3 | 2026-12-12 | LOAD-02 recorded as `FAIL` and UI-CHECK-01 as `PASS`; OQ-08 answered. Other content still describes the review at `dad286b` | Post-deployment checks (Issue #91) |
 | 1.3 | 2026-12-10 | §2 verdict dated and a current status line added; FND-01 marked closed; the Deliverable 2 release recorded as done | Align with the released state and `docs/change-register.md` 1.9 |
 | 1.4 | 2026-12-10 | §2 smaller limits: team decision to defer recorded | Record the Issue #101 decision |
+| 1.5 | 2026-12-12 | Partner UAT of 2026-12-11 recorded; DEF-02 added to known defects with the load-test data limitation | Partner UAT record and LOAD-02 follow-up (Issues #91, #92) |
 
 ## 1. Release candidate scope
 
@@ -55,7 +56,7 @@ CI: commit `cd823c6` (PR #72 head) has the same Git tree as `dad286b`; its `CI` 
 
 **Verdict.** As of 2026-11-28: F-09 on top of the accepted Sprint 2 release passes every automated check that was run. It is a candidate for the Deliverable 2 release, not a complete Sprint 3. It is not yet ready to be called released: the release PR, `test-and-docker` on it, deployment and the post-deployment journey are outstanding.
 
-**Current status (2026-12-12).** F-09 to F-13, the R-04 code part and CR-01 are released on `main` at `36f28c4` (F-09: PR #103). UI-CHECK-01 (TEST-146) passed (`docs/evidence/UI-CHECK-01-36f28c4.md`). LOAD-02 (TEST-144) was run and is `FAIL` for `POST /api/orders` (`docs/evidence/nfr05-s3/README.md`). Still open: the deployed NFR-05 target; the final release PR and tag `sprint-3-v3.0`.
+**Current status (2026-12-12).** F-09 to F-13, the R-04 code part and CR-01 are released on `main` at `36f28c4` (F-09: PR #103). UI-CHECK-01 (TEST-146) passed (`docs/evidence/UI-CHECK-01-36f28c4.md`). LOAD-02 (TEST-144) was run and is `FAIL` for `POST /api/orders` (`docs/evidence/nfr05-s3/README.md`). Partner UAT on 2026-12-11 at `36f28c4` passed 8 of 8 cases ([`../../evidence/uat-s3/README.md`](../../evidence/uat-s3/README.md)). Still open: the deployed NFR-05 target (DEF-02, accepted into the release as a known defect); the final release PR and tag `sprint-3-v3.0`.
 
 ### Known defects and open items
 
@@ -63,6 +64,9 @@ CI: commit `cd823c6` (PR #72 head) has the same Git tree as `dad286b`; its `CI` 
 |---|---|---|---|
 | FND-01 (#50) | An unbroken 200-character pickup note overflows on order detail | Cosmetic. The rejection reason added by F-09 already wraps | closed (#50), **resolved**: R-04 (PR #100, `9a4550b`) adds `text-break` to `pickupNote` and line-item names, deployed in `36f28c4` |
 | DEF-01 (#87) | Current Secret Manager values previously returned 401 for `operator1`, `customer1`, `customer2` (and `operator2` on 2026-12-08); original cause unconfirmed | Reconciled in Cloud SQL on 2026-12-09; all four accounts confirmed `HTTP 200` (`docs/evidence/DEF-01-73dd8fe.txt`) | resolved (2026-12-09) |
+| DEF-02 (Issue not yet opened) | `POST /api/orders` p95 is above 500 ms on the deployed `36f28c4` in all 5 LOAD-02 runs, with six HTTP 500 in run 5 (cause not confirmed) | NFR-05 / AC-144 not met for order creation at 20 concurrent connections (`docs/evidence/nfr05-s3/README.md`) | Medium; remaining, accepted into the release as a known defect (`docs/change-register.md`) |
+
+**Demo data limitation.** The demo database still holds synthetic LOAD-02 data: 5,382 `PENDING` orders in total (5,380 added by the benchmark as `customer1`); 453 `ACCEPTED`/`PAID` orders (฿22,650) that count in sales totals; and the leftover menu item "CR01 PostDeploy Item B 083226", shown as Sold out.
 
 Smaller limits found while reading the code, not covered by tests: an oversized request body would be answered 500 and an unknown `/api` path gets the framework's 404 page (System SDS §4). Team decision (2026-12-10, Issue #101): deferred, not fixed in Sprint 3; both behaviours are listed as Known Limitations in the final delivery document.
 
@@ -107,7 +111,7 @@ All passed at `dad286b`.
 | FND-01 pickup-note wrap and NFR-09 all-screens states (R-04) | code part implemented and tested: AC-145 and AC-147 pass (`9a4550b`); AC-146 passes on the deployed `36f28c4` | AC-145 to AC-147 (TEST-145, TEST-146 UI-CHECK-01, TEST-147 red then green); close #50. UI-CHECK-01 needs the deployed final build, so it is repeated there | Napat, 6 Dec |
 | DEF-01 password reconciliation, and `ci-docker.yml` for `sprint-3-staging` (DEC-57) | Reconciled in Cloud SQL and confirmed `HTTP 200` (`docs/evidence/DEF-01-73dd8fe.txt`); `sprint-3-staging` added to `ci-docker.yml` (Issue #87) | Done (2026-12-09) | Krittaphat, 6 Dec (done 9 Dec) |
 | NFR-05 deployed re-measurement (R-04) | `PASS (S1 baseline)` (`5c3f984`); deployed `FAIL` (`36f28c4`, AC-144) | A fix needs a contract revision first, with this measurement as the reason, then a new recorded run | Krittaphat, 8 Dec |
-| UAT re-tests | FND-02 re-tested by automated test only; no partner re-test recorded | Re-test FND-01, FND-02 and any other recorded finding on the deployed build; record tester, version and result | Both, 9–10 Dec |
+| UAT re-tests | Recorded on 2026-12-11 at `36f28c4` by team yark-non: FND-01 and FND-02 `PASS`, 8 of 8 cases (`docs/evidence/uat-s3/README.md`) | Done | Both (done 11 Dec) |
 | Final regression, demo video, final release and PDF | Pre-release regression at `dad286b` only | Full suite and CI on the final commit; fresh-clone check; persistence check; deploy; post-deployment journey; tag `sprint-3-v3.0`; video; PDF | Both, 11–13 Dec |
 
 No main workflow is left for the last two days. R-04's contract orders it after F-09 to F-13, because its screen checks and load test cover the final build.

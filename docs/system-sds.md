@@ -3,8 +3,8 @@
 | Item | Value |
 |---|---|
 | Document | `docs/system-sds.md` |
-| Version | 1.15 |
-| Date | 2026-12-10 |
+| Version | 1.16 |
+| Date | 2026-12-12 |
 | Related | `docs/srs.md`, `docs/features.md`, `docs/sprints/sprint-1/features.md`, `docs/sprints/sprint-2/features.md`, `docs/sprints/sprint-3/features.md`, `docs/sprints/plan.md`, `docs/change-register.md` |
 
 ### Revision history
@@ -26,6 +26,7 @@
 | 1.13 | 2026-12-09 | `POST /api/orders/:id/operator-cancel`, the `ACCEPTED` → `CANCELLED` transition, the `PAID` → `REFUNDED` payment change and the BR-10 operator path are marked implemented | F-12 (Issue #86) |
 | 1.14 | 2026-12-09 | `LoginThrottle` added to the data model (migration `0003_login_throttle`); `POST /api/auth/login` 429 `TOO_MANY_ATTEMPTS` marked implemented; §6 login design notes the throttle | F-13 (Issue #89) |
 | 1.15 | 2026-12-10 | Update §1.4, §2.3, §2.4, §3.1, §3.2, §4, §5, §6, §7.2, §8 and §9 (CR-01) status text to match the merged and deployed Sprint 3 implementation (`36f28c4`) | Status refresh after Sprint 3 implementation (Issue #102) |
+| 1.16 | 2026-12-12 | §3.2: post-deployment results for `TEST-146` (`PASS`) and `TEST-144` (`FAIL`) on `36f28c4`. No design or contract wording changed | R-04 post-deployment checks (Issue #91) |
 
 ---
 
@@ -235,7 +236,7 @@ Header: shop name, links by role, display name and role badge, Logout button. Af
 | Status | Colored badge per status |
 | Route guards | Redirect to `/login` if not logged in; show an in-place 403 Forbidden alert from `ProtectedRoute` ("403 Forbidden: You have no access to this page.") and suppress role content on a wrong-role route. **This is navigation only, not authorization.** |
 
-NFR-09 automated component checks (`TEST-145`) and the 375 px wrapping check (`TEST-147`, FND-01) pass at `9a4550b` (both the pickup note and rejection reason wrap with `text-break`). Post-deployment verification (`TEST-146` / `UI-CHECK-01`) remains `NOT RUN`.
+NFR-09 automated component checks (`TEST-145`) and the 375 px wrapping check (`TEST-147`, FND-01) pass at `9a4550b` (both the pickup note and rejection reason wrap with `text-break`). Post-deployment verification on `36f28c4`: `TEST-146` / `UI-CHECK-01` (AC-146) is `PASS`; `TEST-144` / `LOAD-02` (AC-144, NFR-05) is `FAIL` for `POST /api/orders` (`docs/evidence/nfr05-s3/README.md`).
 
 ## 4. API conventions
 

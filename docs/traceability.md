@@ -3,8 +3,8 @@
 | Item | Value |
 |---|---|
 | Document | `docs/traceability.md` |
-| Version | 1.38 |
-| Date | 2026-12-10 |
+| Version | 1.40 |
+| Date | 2026-12-12 |
 | Related | `docs/srs.md`, `docs/features.md`, `docs/sprints/sprint-1/features.md`, `docs/sprints/sprint-2/features.md`, `docs/sprints/sprint-3/features.md`, `docs/change-register.md` |
 
 ### Revision history
@@ -50,6 +50,7 @@
 | 1.37 | 2026-12-10 | R-04 code part verified against contract 1.1: TEST-145 and TEST-147 `PASS` (AC-145, AC-147), closing FND-01; NFR-09 stays `INCOMPLETE` because TEST-146 (UI-CHECK-01) is `NOT RUN (post-deployment)`; TEST-144 (LOAD-02) is `NOT RUN (post-deployment)` and the NFR-05 Sprint 1 baseline is unchanged; §4.4, §5.1 and §7 updated; R-04 adds no route; red at `6058ef2`, green at `9a4550b` (backend 398, frontend 142, Playwright 15 passed; 0 failed, 0 skipped); 22 of the 26 TEST-145 cases have no red run (see §4.4) | R-04 Performance and final usability, code part (Issue #91) |
 | 1.38 | 2026-12-10 | Update §7 totals table (158 implemented, run and passed; 2 post-deployment checks `NOT RUN`: AC-144 and AC-146) to match the §7 rows | Status refresh after Sprint 3 implementation (Issue #102) |
 | 1.39 | 2026-12-12 | Post-deployment results recorded at `36f28c4`: TEST-146 (UI-CHECK-01) `PASS`, NFR-09 `PASS`; TEST-144 (LOAD-02) `FAIL` for `POST /api/orders`, NFR-05 records the deployed `FAIL` beside the Sprint 1 baseline; §4.4, §5 and §7 updated. No AC, test or requirement wording changed | R-04 post-deployment checks (Issue #91) |
+| 1.40 | 2026-12-12 | §5.2: partner UAT re-test of 2026-12-11 at `36f28c4` recorded (UAT row) and the FR-14 / F-09 row updated to released and deployed. No AC, test or requirement wording changed | Partner UAT record (Issues #91, #92) |
 
 ### How to use this file
 - Sprint 1 test IDs follow the rule **TEST-nn verifies AC-nn** (for example TEST-24 verifies AC-24).
@@ -364,7 +365,7 @@ Every baseline requirement has a feature or responsibility and at least one acce
 
 | Item | Limit | Plan |
 |---|---|---|
-| FR-14 / F-09 | Tested on staging only; not released to `main` or deployed | Release, then run the journey on the deployed candidate |
+| FR-14 / F-09 | Released on `main` and deployed (`36f28c4`). Partner UAT `PASS` on 2026-12-11 ([`evidence/uat-s3/README.md`](evidence/uat-s3/README.md)) | Done |
 | NFR-06 | CHECK-01 passed on release `2f6cc46`, before F-09 | Repeat the persistence check on the final release |
 | NFR-08 | Manual fresh-clone check last run at `0b2f7d5` (Sprint 1); only the automated TEST-45 was re-run | Repeat in final regression |
 | NFR-10 | Backend services only; frontend coverage is not measured or gated | Disclosed; no change planned |
@@ -372,7 +373,7 @@ Every baseline requirement has a feature or responsibility and at least one acce
 | TEST-09, TEST-92 | TEST-09's red run is retroactive (§4.1); TEST-92 has no red run (§4.3) | Disclosed |
 | CR-01 | Released in `sprint-3-rc2` and deployed (`toktickit-00014-vlm`); post-deployment API checks passed (§4.5.1). The deployed menu page was not checked in a browser, and concurrency was verified only locally (TEST-154 at `f88014f`). The no-migration conclusion (DEC-64) comes from reading the code: no test stores a quantity of 6 to 10 under the new rule, and deployed data was not queried for it. Several orders in a row are not limited (DEC-65) | Disclosed |
 | CI on `sprint-3-staging` | Resolved in Issue #87: `sprint-3-staging` added to `ci-docker.yml` (DEC-57) | Verified on PR #94 |
-| UAT | No partner UAT re-test of FND-01 or FND-02 is recorded | UAT re-tests in the remaining-work plan |
+| UAT | Re-test of FND-01 and FND-02 recorded on 2026-12-11 at `36f28c4` by team yark-non: `PASS` ([`evidence/uat-s3/README.md`](evidence/uat-s3/README.md)). It ran before LOAD-02 added synthetic data | Done (2026-12-11) |
 | API error handling | No test covers an oversized body or an unknown `/api` path (System SDS §4) | Team decision |
 
 ## 6. Approved changes log

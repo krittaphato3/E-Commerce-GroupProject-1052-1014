@@ -3,7 +3,7 @@
 | Item | Value |
 |---|---|
 | Document | `docs/evidence/final-index.md` |
-| Date | 2026-12-10 |
+| Date | 2026-12-12 |
 | Scope | F-05 to F-13, R-04, CR-01. Sprint 1 evidence stays in `README.md` and `manifest.json` |
 | Related | `docs/traceability.md`, `docs/evidence/test-excerpts.md` |
 
@@ -43,8 +43,10 @@ All files are in `docs/evidence/`. "Commit" is the green commit of the feature. 
 ## 3. Known gaps
 
 - **LOAD-02 (AC-144)** is `FAIL`: `POST /api/orders` exceeds p95 500 ms on the deployed build (`nfr05-s3/README.md`).
+- **DEF-02 (Medium, open, accepted as a known defect; Issue not yet opened):** `POST /api/orders` misses NFR-05 on the deployed `36f28c4` (see [`../change-register.md`](../change-register.md)).
+- **Demo data limitation:** the demo database still holds 5,382 `PENDING` orders (5,380 added by LOAD-02 as `customer1`), 453 `ACCEPTED`/`PAID` seeded orders (฿22,650 in sales totals) and the leftover menu item "CR01 PostDeploy Item B 083226" (Sold out).
 - Load-test data on the deployed system: all orders containing "Order Test Item (NFR-05)" are synthetic and are kept.
-- The synthetic load-test data is kept in the demo database (DEC-55, OQ-08 option A). The independent UAT re-test by team yark-non on 2026-12-11 (version 36f28c4) was recorded before this data existed (LOAD-02 wrote it on 2026-12-12 from 07:20 UTC); its record is in the final PDF, Part D.
+- The synthetic load-test data is kept in the demo database (DEC-55, OQ-08 option A). The independent UAT re-test by team yark-non on 2026-12-11 (version 36f28c4) was recorded before this data existed (LOAD-02 wrote it on 2026-12-12 from 07:20 UTC); its record is in [`uat-s3/README.md`](uat-s3/README.md) (8 of 8 cases PASS). It does not cover the data state after LOAD-02.
 - **Disabled items on the deployed system** have no screenshot. The new CR-01 image shows the disabled and sold-out states on a local build with seeded data.
 - **Logs redacted (Krittaphat, #92).** Throwaway local database credentials in `CR-01-RED-e3da047.txt`, `CR-01-GREEN-f88014f.txt`, `CR-01-REGRESSION-f88014f.txt`, `CR-01-TEST-154-mutation-f88014f.txt`, and `CR-01-PRE-RELEASE-a5c4957.txt`, as well as local machine paths across Sprint 1–3 evidence logs, were redacted to `<user>:<redacted>` / `<repo>`.
 - Final regression and CI at the commit to be tagged `sprint-3-v3.0` are not recorded yet (Krittaphat, #92). The regression files above are for `15bc5ed`.
