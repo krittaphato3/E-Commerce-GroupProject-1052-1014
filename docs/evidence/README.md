@@ -4,8 +4,8 @@
 |---|---|
 | Document | `docs/evidence/README.md` |
 | Sprint | 1 (Deliverable 1) |
-| Version | 1.6 |
-| Date | 2026-11-12 |
+| Version | 1.7 |
+| Date | 2026-12-12 |
 | Related | `docs/traceability.md`, `docs/sprints/sprint-1/features.md` §6. The assembled Word file is produced from these sources and submitted outside this repository. |
 
 ### Revision history
@@ -18,6 +18,7 @@
 | 1.4 | 2026-11-12 | Added the NFR-08 / TEST-45 manual fresh-clone check (`NFR-08-fresh-clone-0b2f7d5.txt` and `.png`) | The contract requires the manual quickstart part to be recorded, and no such file existed (PR #20 review) |
 | 1.5 | 2026-11-12 | §6 states that `git diff --stat 9d8e7cb..5c3f984 -- backend/src` is empty, so the demo set captured at `9d8e7cb` is still the code under test | The screenshots are a commit earlier than the tested revision and the pack did not say whether the application code had changed in between (PR #20 review) |
 | 1.6 | 2026-11-12 | §1 no longer claims a "seven flows" requirement and groups the rows by the Part F demos instead; the DOCX statement now matches the handout (a PDF is what gets submitted, the `.docx` is the working file); §4 and §6 state that `manifest.json` is a curated selection, not an inventory of every file | Review round 3: the handout defines three demo categories rather than seven flows, it requires PDF rather than DOCX, and the manifest's 15 entries were read as the full evidence set (PR #20 review) |
+| 1.7 | 2026-12-12 | §6 records the deployed NFR-05 result (`FAIL`, AC-144) beside the Sprint 1 baseline | LOAD-02 (Issue #91) |
 
 This directory holds the evidence that the Sprint 1 requirements were met by running the product, not by assertion. File names carry the feature or responsibility they support (`F-01` to `F-04`, `R-01`), and terminal logs carry the tested commit hash in their file name.
 
@@ -102,7 +103,7 @@ CAPTURE_EVIDENCE=1 npm run e2e
 
 These are disclosed rather than hidden; they belong to the team/Lab 5 and Sprint 2–3 work:
 
-- **NFR-05 load benchmark (autocannon) has a recorded Sprint 1 baseline.** LOAD-01 was re-measured at `5c3f984` on 2026-11-11 (5 runs × 30 s per endpoint at 20 connections, 500-order seed): `GET /api/menu` p95 1 ms and `POST /api/orders` p95 40 ms (run-level median), zero 5xx. Raw runs, the summary and the run transcript are in [`nfr05/`](nfr05/README.md); R-04 hardening and the deployed-build measurement stay in Sprint 3. The earlier 2026-11-10 baseline cited a commit hash that does not exist in the repository, which is why it was re-run rather than re-cited.
+- **NFR-05 load benchmark (autocannon) has a recorded Sprint 1 baseline.** LOAD-01 was re-measured at `5c3f984` on 2026-11-11 (5 runs × 30 s per endpoint at 20 connections, 500-order seed): `GET /api/menu` p95 1 ms and `POST /api/orders` p95 40 ms (run-level median), zero 5xx. Raw runs, the summary and the run transcript are in [`nfr05/`](nfr05/README.md); R-04 hardening and the deployed-build measurement were Sprint 3 work; the deployed measurement of 2026-12-12 is `FAIL` (AC-144, [`nfr05-s3/`](nfr05-s3/README.md)). The earlier 2026-11-10 baseline cited a commit hash that does not exist in the repository, which is why it was re-run rather than re-cited.
 - **The unit, integration and Playwright suites were re-run at `5c3f984`** from a clean working tree (backend 85 passed in 16 files, frontend 36 passed in 8 files, 6 Playwright journeys passed, build and typecheck exit 0, no failures and no skipped tests). The screenshots were captured at `9d8e7cb`, before the later documentation and benchmark-harness commits: `git diff --stat 9d8e7cb..5c3f984 -- backend/src` is empty, so no application code changed between the demo set and the tested revision. The only files that changed in that range are `docs/` (including the benchmark evidence), `README.md`, `.gitignore`, the `backend/benchmarks` harness and the `package.json`, `backend/package.json` and `package-lock.json` entries that add the benchmark script; no file under `backend/src`, `backend/prisma`, `backend/tests`, `frontend/src` or `frontend/e2e` changed.
 - **`manifest.json` is a curated selection.** It lists 15 screenshots and 15 logs in presentation order; the directory contains more files (superseded runs such as `*4a37e95.txt`, mutation checks, per-test red logs) that are kept for history rather than listed.
 - **No separate order-confirmation screen.** The application navigates straight to the order detail after a successful POST, so `F-03-order-detail.png` is the confirmation evidence.

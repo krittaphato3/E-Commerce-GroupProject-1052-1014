@@ -3,8 +3,8 @@
 | Item | Value |
 |---|---|
 | Document | `docs/srs.md` |
-| Version | 1.16 |
-| Date | 2026-12-10 |
+| Version | 1.17 |
+| Date | 2026-12-12 |
 | Course / Theme | CPE 334, Semester 1/2026 — Theme 4: E-Commerce or Ordering System |
 | Student 1 | Krittaphat Panyasomphan (67070501052) |
 | Student 2 | Napat Kasemweerasan (67070501014) |
@@ -30,6 +30,7 @@
 | 1.14 | 2026-11-28 | Both | CR-01 (CHG-07): BR-01 and BR-02 text revised for the stock-aware per-line cap, with old and new values in new §11.1; new §9.3 decisions DEC-58 to DEC-66; §1.1 status row. **Proposed: team approval and teammate review pending; not implemented.** No FR or NFR wording changed (FR-05 states no quantity limit) | Lab 7 change request: stop one customer from taking most of a low-stock item (Issues #76, #77) |
 | 1.15 | 2026-12-09 | Both | F-12 implemented: §1.1 status row, the `ACCEPTED` cancel transition and the `PAID` → `REFUNDED` note in §7, and CHG-03 now say implemented and tested | F-12 (Issue #86) |
 | 1.16 | 2026-12-10 | Both | Update stale status text in §1.1, §5, §7, §9.2, §9.3, §11 and §11.1 for F-09..F-13, R-04 (code part), OQ-08 and CR-01 | Status refresh after Sprint 3 implementation (Issue #102) |
+| 1.17 | 2026-12-12 | Both | Post-deployment results in §1.1, §6 and §9.2: AC-144 (`LOAD-02`) `FAIL` and AC-146 (`UI-CHECK-01`) `PASS` on `36f28c4`. No FR, BR or NFR wording changed | R-04 post-deployment checks (Issue #91) |
 
 ---
 
@@ -42,7 +43,7 @@
 
 **Solution.** A web application where customers log in, pre-order available dishes for pickup, and track the order. Shop operators see incoming orders, accept or reject them, move them through preparation to pickup, and review sales. Payment is **simulated** (no real payment gateway).
 
-## 1.1 Implementation status (2026-12-10)
+## 1.1 Implementation status (2026-12-12)
 
 This section reports status; it changes no requirement. Per-requirement and per-AC results are in `docs/traceability.md`.
 
@@ -54,7 +55,7 @@ This section reports status; it changes no requirement. Per-requirement and per-
 | Sprint 3, F-10, F-11 | FR-15, FR-16 | Implemented and tested (TEST-105 to TEST-123 pass) |
 | Sprint 3, F-12 | FR-17 | Implemented and tested (TEST-124 to TEST-135 pass) |
 | Sprint 3, F-13 | NFR-11 | Implemented and tested (TEST-136 to TEST-143 pass) |
-| Sprint 3, R-04 | NFR-05 (deployed re-measurement), NFR-09 (all screens) | Code part implemented and tested (AC-145, AC-147 pass at `9a4550b`); AC-144 (`LOAD-02`) and AC-146 (`UI-CHECK-01`) are post-deployment checks (`NOT RUN`) |
+| Sprint 3, R-04 | NFR-05 (deployed re-measurement), NFR-09 (all screens) | Code part implemented and tested (AC-145, AC-147 pass at `9a4550b`); on the deployed `36f28c4`, AC-146 (`UI-CHECK-01`) is `PASS` and AC-144 (`LOAD-02`) is `FAIL` (DEF-02) |
 | CR-01 (revision to BR-01 and BR-02) | BR-01, BR-02 | Approved (Issue #76, PR #80) and released in `sprint-3-rc2` (`73dd8fe`, PR #83; `POSTDEPLOY-CR-01-73dd8fe.txt` PASS) |
 
 ## 2. Actors
@@ -133,7 +134,7 @@ Real payment gateway or card data; delivery; multiple shops or branches; self-re
 | NFR-10 | Test quality | At least 85% line coverage on the service layer (business rules). | Vitest coverage report | 2 |
 | NFR-11 | Brute-force protection | After 5 consecutive failed logins for one email within 15 minutes, further attempts return 429 for 15 minutes. | API test with fake clock | 3 |
 
-**NFR-05 wording used everywhere.** The Sprint 1 measurement is recorded as **`PASS (S1 baseline)`** in `docs/traceability.md` §3 (with the footnote giving the environment) and must use that same wording in this document, the traceability matrix and the submitted PDF. It is a single-host local baseline — the API and the load generator on the same Apple M4 machine with PostgreSQL in Docker, not a deployed measurement; the deployed re-measurement is the Sprint 3 R-04 work.
+**NFR-05 wording used everywhere.** The Sprint 1 measurement is recorded as **`PASS (S1 baseline)`** in `docs/traceability.md` §3 (with the footnote giving the environment) and must use that same wording in this document, the traceability matrix and the submitted PDF. It is a single-host local baseline — the API and the load generator on the same Apple M4 machine with PostgreSQL in Docker, not a deployed measurement; the deployed re-measurement is the Sprint 3 R-04 work. That deployed measurement (LOAD-02, 2026-12-12, `36f28c4`) is **`FAIL` (AC-144)**; see `docs/evidence/nfr05-s3/README.md`.
 
 ## 7. Order lifecycle
 
@@ -234,7 +235,7 @@ These continue the §9 numbering. The decision text lives in the sprint contract
 | DEC-39 to DEC-42 | R-05 check names, coverage gate, route registry, persistence check | same | PR #61 |
 | DEC-43 to DEC-45 | F-09 reject endpoint, dialog, and changes to earlier tests | `docs/sprints/sprint-3/features.md` §13 | PR #71 (merged 2026-11-28) |
 | DEC-46 to DEC-53 | F-10 to F-13 designs (implemented and tested) | same | PR #71 |
-| DEC-54 to DEC-57 | R-04 load test, cloud data, FND-01 fix, CI for `sprint-3-staging` (code & CI done; LOAD-02 pending) | same | PR #71 |
+| DEC-54 to DEC-57 | R-04 load test, cloud data, FND-01 fix, CI for `sprint-3-staging` (code & CI done; LOAD-02 run on 2026-12-12: `FAIL`) | same | PR #71 |
 
 Open questions: OQ-01 to OQ-05 are in the Sprint 2 contract §12, each with the default the contract applies. For Sprint 3 (contract revision 1.2): OQ-06 yes; OQ-07 yes, recorded as a known limitation; OQ-08 resolved (Option A per DEC-55: keep generated orders in Cloud SQL and disable the order-test item afterwards); OQ-09 left to the release; OQ-10 (owners and dates) has a proposal in `docs/sprints/sprint-3/release-readiness.md` that the team still has to confirm.
 
