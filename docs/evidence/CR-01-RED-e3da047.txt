@@ -1,4 +1,4 @@
-# CR-01 RED evidence — tested at commit e3da047 (tests and one stub; no CR-01 behaviour)
+﻿# CR-01 RED evidence — tested at commit e3da047 (tests and one stub; no CR-01 behaviour)
 # Run started: 2026-11-29 13:41:04 +0700 (Asia/Bangkok); real PostgreSQL test database
 Tested commit: e3da0470f0af9da8db9c1136658c30f54ba602d8
 Branch: maint/CR-01-quantity-cap (from origin/sprint-3-staging ed33ac0)
@@ -8,9 +8,9 @@ Database: PostgreSQL 16.16 (image postgres:16-alpine, the tag used by docker-com
   default_transaction_isolation = read committed. A disposable container was used because
   localhost:5432 on this machine reaches a different server (Postgres.app 18.1):
     docker run -d --name cr01-pg16-test -p 127.0.0.1:5433:5432 -e POSTGRES_USER=postgres \
-      -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=campusbites_test postgres:16-alpine
+      -e POSTGRES_PASSWORD=<redacted> -e POSTGRES_DB=campusbites_test postgres:16-alpine
   Shell only (backend/.env unchanged, not committed):
-    export TEST_DATABASE_URL='postgresql://postgres:postgres@127.0.0.1:5433/campusbites_test?schema=public'
+    export TEST_DATABASE_URL='postgresql://<user>:<redacted>@127.0.0.1:5433/campusbites_test?schema=public'
     export DATABASE_URL="$TEST_DATABASE_URL"
   (throw-away local credentials, the same literals as ci.yml; synthetic seed data only)
 Dependencies: npm ci before the baseline run. Suites run one after another (DEC-26).

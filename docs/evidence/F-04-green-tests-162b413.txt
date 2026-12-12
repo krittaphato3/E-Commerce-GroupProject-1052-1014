@@ -1,4 +1,4 @@
-CampusBites — F-04 (operator order list and acceptance) green run (follow-up review fixes)
+﻿CampusBites — F-04 (operator order list and acceptance) green run (follow-up review fixes)
 Tested commit: 162b413
 Date: 2026-11-07T09:08:00Z
 Commands: npm test --workspace=backend; npm test --workspace=frontend; npm run typecheck
@@ -25,7 +25,7 @@ No pending migrations to apply.
 > vitest run
 
 
- RUN  v3.2.7 /Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/backend
+ RUN  v3.2.7 /Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/backend
 
  ✓ tests/orders.create.test.ts (12 tests) 355ms
  ✓ tests/orders.operator.test.ts (9 tests) 330ms
@@ -54,7 +54,7 @@ No pending migrations to apply.
 > vitest run
 
 
- RUN  v3.2.7 /Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend
+ RUN  v3.2.7 /Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/frontend
 
  ✓ src/auth/roles.test.ts (2 tests) 3ms
  ✓ src/auth/AuthContext.test.ts (3 tests) 3ms

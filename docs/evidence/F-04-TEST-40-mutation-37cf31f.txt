@@ -1,4 +1,4 @@
-CampusBites — F-04 TEST-40 mutation check
+﻿CampusBites — F-04 TEST-40 mutation check
 Commit: 37cf31f
 Mutation: removed `status: "PENDING"` from `orderService.accept` `updateMany` where-clause
 Expected result: TEST-40 fails because both concurrent requests receive 200 and duplicate history rows
@@ -31,7 +31,7 @@ No pending migrations to apply.
 > vitest run tests/orders.operator.test.ts
 
 
- RUN  v3.2.7 /Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/backend
+ RUN  v3.2.7 /Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/backend
 
  ✓ tests/orders.operator.test.ts (9 tests | 1 failed) 313ms
    ✓ F-04 Operator Order Management (AC-32 to AC-40) > TEST-32: GET /api/orders as an operator returns all orders oldest first with customer displayName and no email 88ms
@@ -77,8 +77,8 @@ AssertionError: attempt 1: expected [ 200, 200 ] to deeply equal [ 200, 409 ]
 
 npm error Lifecycle script `test` failed with error:
 npm error code 1
-npm error path /Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/backend
+npm error path /Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/backend
 npm error workspace campusbites-backend@1.0.0
-npm error location /Users/sun/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/backend
+npm error location /Users/<user>/Documents/kmutt/cpe334/Project/E-Commerce-GroupProject-1052-1014/backend
 npm error command failed
 npm error command sh -c vitest run tests/orders.operator.test.ts

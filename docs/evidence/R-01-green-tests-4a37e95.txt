@@ -1,4 +1,4 @@
-Omazon - R-01 Sprint 1 full unit and integration suite (green)
+﻿Omazon - R-01 Sprint 1 full unit and integration suite (green)
 Tested commit: 4a37e95
 Date: 2026-11-07
 Command: npm test (root workspace)
@@ -29,7 +29,7 @@ No pending migrations to apply.
 > campusbites-backend@1.0.0 test
 > vitest run
 
- RUN  v3.2.7 D:/Library/Uni/Y3T1/Software Eng/Group Project/backend
+ RUN  v3.2.7 <repo>/backend
 
  ✓ tests/orders.create.test.ts (12 tests) 1063ms
  ✓ tests/orders.operator.test.ts (9 tests) 947ms
@@ -56,68 +56,68 @@ No pending migrations to apply.
 > campusbites-frontend@1.0.0 test
 > vitest run
 
- RUN  v3.2.7 D:/Library/Uni/Y3T1/Software Eng/Group Project/frontend
+ RUN  v3.2.7 <repo>/frontend
 
  ✓ src/auth/roles.test.ts (2 tests) 2ms
  ✓ src/auth/AuthContext.test.ts (3 tests) 2ms
 stderr | src/components/ProtectedRoute.test.tsx > ProtectedRoute > renders loading indicator when auth is loading
 Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
-    at MemoryRouter (D:\Library\Uni\Y3T1\Software Eng\Group Project\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+    at MemoryRouter (<repo>\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
 
 stderr | src/components/ProtectedRoute.test.tsx > ProtectedRoute > renders error alert instead of redirecting when auth check fails with error
 Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
-    at MemoryRouter (D:\Library\Uni\Y3T1\Software Eng\Group Project\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+    at MemoryRouter (<repo>\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
 
 stderr | src/components/ProtectedRoute.test.tsx > ProtectedRoute > redirects to /login when unauthenticated without error
 Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
-    at MemoryRouter (D:\Library\Uni\Y3T1\Software Eng\Group Project\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+    at MemoryRouter (<repo>\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
 Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
-    at Navigate (D:\Library\Uni\Y3T1\Software Eng\Group Project\node_modules\react-router\dist\umd\react-router.development.js:1144:7)
+    at Navigate (<repo>\node_modules\react-router\dist\umd\react-router.development.js:1144:7)
     at div
     at Inspector
-    at Router (D:\Library\Uni\Y3T1\Software Eng\Group Project\node_modules\react-router\dist\umd\react-router.development.js:1203:17)
-    at MemoryRouter (D:\Library\Uni\Y3T1\Software Eng\Group Project\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+    at Router (<repo>\node_modules\react-router\dist\umd\react-router.development.js:1203:17)
+    at MemoryRouter (<repo>\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
 
 stderr | src/components/ProtectedRoute.test.tsx > ProtectedRoute > renders protected content when user has allowed role
 Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
-    at MemoryRouter (D:\Library\Uni\Y3T1\Software Eng\Group Project\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+    at MemoryRouter (<repo>\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
 
 stderr | src/components/ProtectedRoute.test.tsx > ProtectedRoute > renders in-place 403 forbidden message and does not Navigate when user role is not allowed (current path != destination)
 Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
-    at MemoryRouter (D:\Library\Uni\Y3T1\Software Eng\Group Project\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+    at MemoryRouter (<repo>\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
 
 stderr | src/components/ProtectedRoute.test.tsx > ProtectedRoute > renders in-place 403 forbidden message and does not Navigate when user role is not allowed (current path == destination)
 Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
-    at MemoryRouter (D:\Library\Uni\Y3T1\Software Eng\Group Project\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+    at MemoryRouter (<repo>\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
 
  ✓ src/components/ProtectedRoute.test.tsx (6 tests) 18ms
 stderr | src/App.test.tsx > Frontend app shell > renders the Omazon header and the login form
 Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
-    at MemoryRouter (D:\Library\Uni\Y3T1\Software Eng\Group Project\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+    at MemoryRouter (<repo>\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
 Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
-    at Header (D:\Library\Uni\Y3T1\Software Eng\Group Project\frontend\src\components\Header.tsx:50:61)
+    at Header (<repo>\frontend\src\components\Header.tsx:50:61)
     at AppShell
-    at AuthProvider (D:\Library\Uni\Y3T1\Software Eng\Group Project\frontend\src\auth\AuthContext.tsx:23:25)
-    at Router (D:\Library\Uni\Y3T1\Software Eng\Group Project\node_modules\react-router\dist\umd\react-router.development.js:1203:17)
-    at MemoryRouter (D:\Library\Uni\Y3T1\Software Eng\Group Project\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+    at AuthProvider (<repo>\frontend\src\auth\AuthContext.tsx:23:25)
+    at Router (<repo>\node_modules\react-router\dist\umd\react-router.development.js:1203:17)
+    at MemoryRouter (<repo>\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
 Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
-    at LinkWithRef (D:\Library\Uni\Y3T1\Software Eng\Group Project\node_modules\react-router-dom\dist\umd\react-router-dom.development.js:807:9)
+    at LinkWithRef (<repo>\node_modules\react-router-dom\dist\umd\react-router-dom.development.js:807:9)
     at div
     at header
-    at Header (D:\Library\Uni\Y3T1\Software Eng\Group Project\frontend\src\components\Header.tsx:50:61)
+    at Header (<repo>\frontend\src\components\Header.tsx:50:61)
     at AppShell
-    at AuthProvider (D:\Library\Uni\Y3T1\Software Eng\Group Project\frontend\src\auth\AuthContext.tsx:23:25)
-    at Router (D:\Library\Uni\Y3T1\Software Eng\Group Project\node_modules\react-router\dist\umd\react-router.development.js:1203:17)
-    at MemoryRouter (D:\Library\Uni\Y3T1\Software Eng\Group Project\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+    at AuthProvider (<repo>\frontend\src\auth\AuthContext.tsx:23:25)
+    at Router (<repo>\node_modules\react-router\dist\umd\react-router.development.js:1203:17)
+    at MemoryRouter (<repo>\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
 Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
-    at Login (D:\Library\Uni\Y3T1\Software Eng\Group Project\frontend\src\pages\Login.tsx:28:60)
-    at RenderedRoute (D:\Library\Uni\Y3T1\Software Eng\Group Project\node_modules\react-router\dist\umd\react-router.development.js:535:7)
-    at Routes (D:\Library\Uni\Y3T1\Software Eng\Group Project\node_modules\react-router\dist\umd\react-router.development.js:1269:7)
+    at Login (<repo>\frontend\src\pages\Login.tsx:28:60)
+    at RenderedRoute (<repo>\node_modules\react-router\dist\umd\react-router.development.js:535:7)
+    at Routes (<repo>\node_modules\react-router\dist\umd\react-router.development.js:1269:7)
     at main
     at AppShell
-    at AuthProvider (D:\Library\Uni\Y3T1\Software Eng\Group Project\frontend\src\auth\AuthContext.tsx:23:25)
-    at Router (D:\Library\Uni\Y3T1\Software Eng\Group Project\node_modules\react-router\dist\umd\react-router.development.js:1203:17)
-    at MemoryRouter (D:\Library\Uni\Y3T1\Software Eng\Group Project\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+    at AuthProvider (<repo>\frontend\src\auth\AuthContext.tsx:23:25)
+    at Router (<repo>\node_modules\react-router\dist\umd\react-router.development.js:1203:17)
+    at MemoryRouter (<repo>\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
 
  ✓ src/App.test.tsx (1 test) 13ms
 stderr | src/pages/MyOrders.test.tsx > My orders screen (AC-31) > TEST-31: shows a loading state while the request is pending
