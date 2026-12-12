@@ -44,6 +44,7 @@ All files are in `docs/evidence/`. "Commit" is the green commit of the feature. 
 
 - **LOAD-02 (AC-144)** is `FAIL`: `POST /api/orders` exceeds p95 500 ms on the deployed build (`nfr05-s3/README.md`).
 - Load-test data on the deployed system: all orders containing "Order Test Item (NFR-05)" are synthetic and are kept.
+- The synthetic load-test data is kept in the demo database (DEC-55, OQ-08 option A). The independent UAT re-test by team yark-non on 2026-12-11 (version 36f28c4) was recorded before this data existed (LOAD-02 wrote it on 2026-12-12 from 07:20 UTC); its record is in the final PDF, Part D.
 - **Disabled items on the deployed system** have no screenshot. The new CR-01 image shows the disabled and sold-out states on a local build with seeded data.
 - **Logs to be redacted (Krittaphat, #92).** The CR-01 logs `CR-01-RED-e3da047.txt`, `CR-01-GREEN-f88014f.txt`, `CR-01-REGRESSION-f88014f.txt` and `CR-01-TEST-154-mutation-f88014f.txt` contain throwaway local database credentials. The green logs of F-10, F-11 and F-12 contain local machine paths.
 - **Local paths in other logs.** `F-05-red-retroactive-56fe6f6.txt`, `F-05-green-0a339a1.txt`, `F-10-red-c3b43ed.txt`, `F-12-red-e98d7fc.txt` and some Sprint 1 and release-regression logs also contain local machine paths.

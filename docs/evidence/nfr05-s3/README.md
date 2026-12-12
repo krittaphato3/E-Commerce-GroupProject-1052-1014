@@ -128,7 +128,9 @@ this measurement as the reason.
   status totals.
 - The operator list shows the oldest `PENDING` orders first and there are now 5,382, so a new order
   is on the last page. To find it: Orders, then All, then enter its order number and Search.
-- The test ran on the deployed commit `36f28c4`; the application code is unchanged in the release.
+- The test ran on the deployed commit `36f28c4`. On sprint-3-staging at the time of writing,
+  `backend/src`, `backend/prisma` and `frontend/src` are identical to `36f28c4` (empty diff); this is
+  confirmed again in the release evidence.
 
 ## 8. Files
 
