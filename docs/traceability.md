@@ -49,6 +49,7 @@
 | 1.36 | 2026-12-09 | F-13 implemented and verified (TEST-136 to TEST-143) against contract 1.1: NFR-11 `PASS`; §4.4, §5.1 and §7 record AC-136 to AC-143; the F-13 route count is unchanged (F-13 adds no route); red at `f7810e2`, implementation and full green run at `e3edaf9` (backend 390, frontend 115, Playwright 13 passed; 0 failed, 0 skipped); TEST-139 and TEST-143 have no red run (see §4.4) | F-13 Login throttling (Issue #89) |
 | 1.37 | 2026-12-10 | R-04 code part verified against contract 1.1: TEST-145 and TEST-147 `PASS` (AC-145, AC-147), closing FND-01; NFR-09 stays `INCOMPLETE` because TEST-146 (UI-CHECK-01) is `NOT RUN (post-deployment)`; TEST-144 (LOAD-02) is `NOT RUN (post-deployment)` and the NFR-05 Sprint 1 baseline is unchanged; §4.4, §5.1 and §7 updated; R-04 adds no route; red at `6058ef2`, green at `9a4550b` (backend 398, frontend 142, Playwright 15 passed; 0 failed, 0 skipped); 22 of the 26 TEST-145 cases have no red run (see §4.4) | R-04 Performance and final usability, code part (Issue #91) |
 | 1.38 | 2026-12-10 | Update §7 totals table (158 implemented, run and passed; 2 post-deployment checks `NOT RUN`: AC-144 and AC-146) to match the §7 rows | Status refresh after Sprint 3 implementation (Issue #102) |
+| 1.39 | 2026-12-12 | Post-deployment results recorded at `36f28c4`: TEST-146 (UI-CHECK-01) `PASS`, NFR-09 `PASS`; TEST-144 (LOAD-02) `FAIL` for `POST /api/orders`, NFR-05 records the deployed `FAIL` beside the Sprint 1 baseline; §4.4, §5 and §7 updated. No AC, test or requirement wording changed | R-04 post-deployment checks (Issue #91) |
 
 ### How to use this file
 - Sprint 1 test IDs follow the rule **TEST-nn verifies AC-nn** (for example TEST-24 verifies AC-24).
@@ -110,17 +111,17 @@
 | NFR-02 | R-01 | 1, extended 2 and 3 | 403 for wrong role or non-owner on every protected route (AC-43, AC-27, AC-37, AC-38; Sprint 2: AC-90 to AC-92) | TEST-43, 27, 37, 38, 90, 91, 92 | backend/tests/orders.access.test.ts::TEST-27; backend/tests/orders.operator.test.ts::TEST-37, ::TEST-38; backend/tests/routes.access.test.ts::TEST-43, ::TEST-92; backend/tests/routes.registry.test.ts::TEST-90, ::TEST-91; F-09: TEST-43 and TEST-92 sweep 14 protected routes, including reject; F-12: they sweep 15, including operator-cancel (F-11 is not merged) | PASS | 140c030, c04ca45, d7792c8 (red); 0f3c649, 6d1d2f7, 8f42cbd (green); 6d6f86e (R-05 red: TEST-90, TEST-91), 156eb4d (green), c15965e (full run); 70096cd (F-09 red), 15ea606 (F-09 green); e98d7fc (F-12 red), f7c11f6 (F-12 green) |
 | NFR-03 | F-01 | 1 | bcrypt hash stored; hash never returned (AC-08) | TEST-08 | backend/tests/auth.test.ts::TEST-08; backend/src/services/password.test.ts::TEST-08 | PASS | 8398fe2 (red), f222daa (green), 2022899 (explicit `/me` field projection) |
 | NFR-04 | F-01 | 1 | 8-hour expiry (AC-07); logout invalidates at once (AC-06) | TEST-06, 07 | backend/tests/auth.test.ts::TEST-06, ::TEST-07 | PASS | 8398fe2 (red; TEST-06 reworked in 05a4f08), f222daa (green), 6e68bee (expired session deletion on lookup & startup) |
-| NFR-05 | R-04 | 3 | p95 ≤ 500 ms and zero 5xx responses for `GET /api/menu` and `POST /api/orders`, measured at 20 concurrent connections for 30 s per endpoint, database seeded with 500 orders plus an order-test item with enough stock for the whole run (NFR-05). Sprint 3: deployed re-measurement (AC-144) | LOAD-01: autocannon script, raw output and tested commit saved (Sprint 3 baseline recorded in Sprint 1); S3: TEST-144 (LOAD-02), AC-144: NOT RUN (post-deployment) | LOAD-01: `backend/benchmarks/nfr05-load.js` — 5 runs × 30 s per endpoint at 20 connections; `docs/evidence/nfr05/summary.json`, `raw/` and `run-log-5c3f984.txt`. `GET /api/menu` p50 1 ms / p95 1 ms / p99 3-4 ms at 16,640.3 req/s; `POST /api/orders` p50 10-13 ms / p95 40 ms (run range 37–47 ms) / p99 56-72 ms at 1,255.1 req/s; zero 5xx in both | PASS (S1 baseline)[^nfr05] | 5c3f984 (measured 2026-11-11) |
+| NFR-05 | R-04 | 3 | p95 ≤ 500 ms and zero 5xx responses for `GET /api/menu` and `POST /api/orders`, measured at 20 concurrent connections for 30 s per endpoint, database seeded with 500 orders plus an order-test item with enough stock for the whole run (NFR-05). Sprint 3: deployed re-measurement (AC-144) | LOAD-01: autocannon script, raw output and tested commit saved (Sprint 3 baseline recorded in Sprint 1); S3: TEST-144 (LOAD-02), AC-144: FAIL on the deployed build `36f28c4` (2026-12-12): `GET /api/menu` p95 133–219 ms, `POST /api/orders` p95 773–2979 ms, six 500s in run 5; `docs/evidence/nfr05-s3/README.md` | LOAD-01: `backend/benchmarks/nfr05-load.js` — 5 runs × 30 s per endpoint at 20 connections; `docs/evidence/nfr05/summary.json`, `raw/` and `run-log-5c3f984.txt`. `GET /api/menu` p50 1 ms / p95 1 ms / p99 3-4 ms at 16,640.3 req/s; `POST /api/orders` p50 10-13 ms / p95 40 ms (run range 37–47 ms) / p99 56-72 ms at 1,255.1 req/s; zero 5xx in both | PASS (S1 baseline); FAIL (deployed, AC-144)[^nfr05] | 5c3f984 (measured 2026-11-11); 36f28c4 (deployed, 2026-12-12) |
 | NFR-06 | R-05 | 2 | Order survives restart and redeploy (AC-89) | TEST-89 (CHECK-01) | CHECK-01: `docs/evidence/CHECK-01-2f6cc46.txt` (post-deployment check on release `2f6cc46`) | PASS | 2f6cc46 (release) |
 | NFR-07 | R-02 | 1 | Standard error shape; no stack trace (AC-04, AC-44) | TEST-04, 44 | backend/tests/auth.test.ts::TEST-04; backend/tests/error.test.ts::TEST-44 | PASS | f222daa, 83f0337 (TEST-04); 9de7923 (TEST-44) |
 | NFR-08 | R-03 | 1 | Fresh clone in 8 commands or fewer; seed repeatable (AC-45) | TEST-45 | backend/tests/seed.test.ts::TEST-45; manual fresh-clone check at `0b2f7d5` (`docs/evidence/NFR-08-fresh-clone-0b2f7d5.txt` and `.png`) | PASS | c215549 (seed test); 0b2f7d5 (manual fresh-clone check, 2026-11-12) |
-| NFR-09 | F-02, F-03, R-04 | 1 partial, 3 complete | Loading, empty and error states (AC-13, AC-30, AC-31 in S1; AC-145, AC-146, AC-147 in S3) | TEST-13, 30, 31; S3: TEST-145, TEST-147; TEST-146 (UI-CHECK-01): NOT RUN (post-deployment) | frontend/src/pages/Menu.test.tsx::TEST-13, ::TEST-30; frontend/src/pages/MyOrders.test.tsx::TEST-31 PASS; frontend/src/pages/screenStates.test.tsx::TEST-145 PASS (AC-145); frontend/e2e/usability.spec.ts::TEST-147 PASS (AC-147); AC-146 / TEST-146: NOT RUN (post-deployment) | INCOMPLETE[^nfr09] | 140c030 (red), 0f3c649 (green); S3: 6058ef2 (red), 9a4550b (green); `R-04-red-6058ef2.txt`, `R-04-green-9a4550b.txt` |
+| NFR-09 | F-02, F-03, R-04 | 1 partial, 3 complete | Loading, empty and error states (AC-13, AC-30, AC-31 in S1; AC-145, AC-146, AC-147 in S3) | TEST-13, 30, 31; S3: TEST-145, TEST-147; TEST-146 (UI-CHECK-01): PASS | frontend/src/pages/Menu.test.tsx::TEST-13, ::TEST-30; frontend/src/pages/MyOrders.test.tsx::TEST-31 PASS; frontend/src/pages/screenStates.test.tsx::TEST-145 PASS (AC-145); frontend/e2e/usability.spec.ts::TEST-147 PASS (AC-147); AC-146 / TEST-146: PASS on the deployed build `36f28c4` (2026-12-10), `docs/evidence/UI-CHECK-01-36f28c4.md` | PASS[^nfr09] | 140c030 (red), 0f3c649 (green); S3: 6058ef2 (red), 9a4550b (green); `R-04-red-6058ef2.txt`, `R-04-green-9a4550b.txt`; 36f28c4 (UI-CHECK-01) |
 | NFR-10 | R-05 | 2 | At least 85% service-layer line coverage, enforced in CI (AC-88) | TEST-88 (COV-01) | COV-01: `npm run coverage --workspace=backend` in `.github/workflows/ci.yml` and `ci-docker.yml` (`test-and-docker`). Release commit `2f6cc46`: 97.9% lines, gate passed in `test-and-docker` of run 46130862230 (`docs/evidence/COV-01-release-2f6cc46.txt`). Staging head `dad286b`, local: 97.79% (`RC-pre-release-dad286b.txt`). Earlier pre-release measurement 97.9% (560/572) at `b1d3f33` over all 8 files; gate proof with threshold 99 exits 1 (`COV-01-b1d3f33.txt`, `COV-01-gate-proof-b1d3f33.txt`) | PASS | b1d3f33 (gate and gate proof), 2f6cc46 (release), dad286b (local re-run) |
 | NFR-11 | F-13 | 3 | 429 after 5 failed logins in 15 minutes (AC-136 to AC-143) | TEST-136 to TEST-143 | backend/tests/auth.throttle.test.ts::TEST-136, ::TEST-137, ::TEST-138, ::TEST-139, ::TEST-140, ::TEST-141, ::TEST-142; backend/src/services/loginThrottleRules.test.ts::TEST-138; frontend/src/pages/Login.test.tsx::TEST-143 | PASS | f7810e2 (red); e3edaf9 (green). TEST-139 and TEST-143 have no red run |
 
-[^nfr05]: The result is a Sprint 1 local baseline, not a deployed measurement: one host, with the API and the load generator on the same machine (Apple M4, macOS) and PostgreSQL 16 in a local Docker container. `docs/evidence/nfr05/README.md` §2 and §5 record the environment and state the single-host limitation. Re-measurement on the deployed build is the Sprint 3 R-04 work.
+[^nfr05]: The result is a Sprint 1 local baseline, not a deployed measurement: one host, with the API and the load generator on the same machine (Apple M4, macOS) and PostgreSQL 16 in a local Docker container. `docs/evidence/nfr05/README.md` §2 and §5 record the environment and state the single-host limitation. The deployed re-measurement (LOAD-02, 2026-12-12) is `FAIL` for `POST /api/orders`; see `docs/evidence/nfr05-s3/README.md`. The Sprint 1 baseline does not satisfy AC-144.
 
-[^nfr09]: The three Sprint 1 screens (menu, cart/409, my orders) have their loading, empty and error states verified by TEST-13, TEST-30 and TEST-31. R-04 verifies the states of all screens in its contract table with mocked API calls (TEST-145) and long-text wrapping in a browser (TEST-147). The row stays `INCOMPLETE` because the hand check on the deployed release, TEST-146 (UI-CHECK-01), has not been run.
+[^nfr09]: The three Sprint 1 screens (menu, cart/409, my orders) have their loading, empty and error states verified by TEST-13, TEST-30 and TEST-31. R-04 verifies the states of all screens in its contract table with mocked API calls (TEST-145) and long-text wrapping in a browser (TEST-147). The hand check on the deployed release, TEST-146 (UI-CHECK-01), passed on 2026-12-10: 25 rows `PASS`, 3 not applicable, 0 `FAIL`.
 
 ## 4. Sprint 1 reverse view: AC to test to feature
 
@@ -237,7 +238,7 @@ Defined in `docs/sprints/sprint-3/features.md`. TEST-nn verifies AC-nn.
 | 116–123 | F-11 | FR-16 | PASS |
 | 124–135 | F-12 | FR-17, BR-06, BR-10 | PASS |
 | 136–143 | F-13 | NFR-11 | PASS |
-| 144–147 (TEST-144 is LOAD-02, TEST-146 is UI-CHECK-01) | R-04 | NFR-05, NFR-09 | 145, 147 PASS; 144, 146 NOT RUN (post-deployment) |
+| 144–147 (TEST-144 is LOAD-02, TEST-146 is UI-CHECK-01) | R-04 | NFR-05, NFR-09 | 145, 146, 147 PASS; 144 FAIL (deployed, `36f28c4`) |
 
 Total Sprint 3 AC and test IDs: 55 each.
 
@@ -300,9 +301,9 @@ Red is the tests-only commit `6058ef2`. Green is the implementation commit `9a45
 
 | AC | Actual test | Result | Red | Green |
 |---|---|---|---|---|
-| AC-144 | TEST-144 (LOAD-02) | NOT RUN (post-deployment) | — | — |
+| AC-144 | TEST-144 (LOAD-02) | FAIL (deployed, 2026-12-12) | — | — |
 | AC-145 | `frontend/src/pages/screenStates.test.tsx::TEST-145` | PASS | `6058ef2` (4 cases failed; the other 22 already passed, so they have no red run) | `9a4550b` |
-| AC-146 | TEST-146 (UI-CHECK-01) | NOT RUN (post-deployment) | — | — |
+| AC-146 | TEST-146 (UI-CHECK-01) | PASS (deployed, 2026-12-10) | — | `36f28c4` |
 | AC-147 | `frontend/e2e/usability.spec.ts::TEST-147` | PASS | `6058ef2` | `9a4550b` |
 
 ### 4.5 CR-01 reverse view (implemented and released in `sprint-3-rc2`)
@@ -350,15 +351,14 @@ Every baseline requirement has a feature or responsibility and at least one acce
 
 ### 5.1 Requirements not covered by a passing test
 
-| Requirement | What is not verified | Planned test (all NOT RUN) |
+| Requirement | What is not verified | Planned test (NOT RUN unless a result is given) |
 |---|---|---|
 | FR-15 | All of it: search, filter, pagination (F-10) | TEST-105 to TEST-115, AC-105 to AC-115 |
 | FR-16 | All of it: sales summary (F-11) | TEST-116 to TEST-123, AC-116 to AC-123 |
 | BR-07 | Ownership under search filters | TEST-110 (F-10) |
 | BR-08 | Operator-only report | TEST-121 (F-11) |
 | NFR-01, NFR-02 | The route F-11 will add. With F-12 applied, TEST-43 and TEST-92 count 15 protected and 20 mounted routes; F-11 will take them to 16 and 21 | TEST-43 and TEST-92 count updates (Sprint 3 contract §2.1) |
-| NFR-05 | **Deployed re-measurement.** Only the local Sprint 1 baseline exists: `PASS (S1 baseline)`, `GET /api/menu` p95 1 ms and `POST /api/orders` p95 40 ms (run range 37–47 ms), zero 5xx, 20 connections for 30 s per endpoint (`5c3f984`) | TEST-144 (LOAD-02), AC-144: NOT RUN (post-deployment); data handling (OQ-08) to be decided first |
-| NFR-09 | **Hand check on the deployed release.** Screen states (TEST-145) and long-text wrapping (TEST-147, closes FND-01) pass locally at `9a4550b`; no screen has been checked on a deployed system | TEST-146 (UI-CHECK-01), AC-146: NOT RUN (post-deployment) |
+| NFR-05 | **Deployed target not met.** The deployed measurement at `36f28c4` fails for `POST /api/orders` (`GET /api/menu` p95 133–219 ms, `POST /api/orders` p95 773–2979 ms, six 500s in run 5). `GET /api/menu` meets the target. The Sprint 1 local baseline stays `PASS (S1 baseline)` (`5c3f984`) | TEST-144 (LOAD-02), AC-144: FAIL (2026-12-12); `docs/evidence/nfr05-s3/README.md` |
 
 ### 5.2 Limits of existing verification
 
@@ -390,7 +390,7 @@ Rationale, release and re-test status for each change are in `docs/change-regist
 
 ## 7. AC status
 
-Status of AC-01 to AC-160 on 2026-12-10. **Implemented** = the behaviour exists in the code. **Run** = the verification has been executed. **Passed** = its latest recorded execution passed. **Commit** = the commit where the pass was established, then the latest re-run. "re-run `dad286b`" means the named tests passed again on the staging head (every case whose title carries the TEST ID). AC-01 to AC-143, AC-145, AC-147 and AC-148 to AC-160 pass on `sprint-3-staging` (deployed on `main` at `36f28c4`); AC-144 (`LOAD-02`) and AC-146 (`UI-CHECK-01`) are post-deployment checks (`NOT RUN`).
+Status of AC-01 to AC-160 on 2026-12-12. **Implemented** = the behaviour exists in the code. **Run** = the verification has been executed. **Passed** = its latest recorded execution passed. **Commit** = the commit where the pass was established, then the latest re-run. "re-run `dad286b`" means the named tests passed again on the staging head (every case whose title carries the TEST ID). AC-01 to AC-143, AC-145, AC-147 and AC-148 to AC-160 pass on `sprint-3-staging` (deployed on `main` at `36f28c4`); AC-146 (`UI-CHECK-01`) passed on the deployed release; AC-144 (`LOAD-02`) was run there and is `FAIL`.
 
 | AC | Feature | Implemented | Verification run | Passed | Actual test or record | Commit |
 |---|---|---|---|---|---|---|
@@ -538,9 +538,9 @@ Status of AC-01 to AC-160 on 2026-12-10. **Implemented** = the behaviour exists 
 | AC-141 | F-13 | yes | yes | yes | `backend/tests/auth.throttle.test.ts::TEST-141` | `e3edaf9` |
 | AC-142 | F-13 | yes | yes | yes | `backend/tests/auth.throttle.test.ts::TEST-142` | `e3edaf9` |
 | AC-143 | F-13 | yes | no | yes | `frontend/src/pages/Login.test.tsx::TEST-143` | `e3edaf9` |
-| AC-144 | R-04 | no | no | — | TEST-144 (LOAD-02): NOT RUN (post-deployment) | — |
+| AC-144 | R-04 | no | yes | no | TEST-144 (LOAD-02): FAIL on the deployed release (2026-12-12), `docs/evidence/nfr05-s3/README.md` | — |
 | AC-145 | R-04 | yes | yes | yes | `frontend/src/pages/screenStates.test.tsx::TEST-145` | `9a4550b` |
-| AC-146 | R-04 | no | no | — | TEST-146 (UI-CHECK-01): NOT RUN (post-deployment) | — |
+| AC-146 | R-04 | yes | yes | yes | TEST-146 (UI-CHECK-01): PASS on the deployed release (2026-12-10), `docs/evidence/UI-CHECK-01-36f28c4.md` | `36f28c4` |
 | AC-147 | R-04 | yes | yes | yes | `frontend/e2e/usability.spec.ts::TEST-147` | `9a4550b` |
 | AC-148 | F-03 (CR-01) | yes | yes | yes | `backend/tests/orders.quantityCap.test.ts::TEST-148` | `f88014f` |
 | AC-149 | F-03 (CR-01) | yes | yes | yes | `backend/tests/orders.quantityCap.test.ts::TEST-149`; `backend/src/services/orderRules.test.ts::TEST-149` | `f88014f` |
@@ -559,7 +559,7 @@ Status of AC-01 to AC-160 on 2026-12-10. **Implemented** = the behaviour exists 
 | Total | Count |
 |---|---|
 | Acceptance criteria | 160 |
-| Implemented, run and passed | 158 (AC-01 to AC-143, AC-145, AC-147, AC-148 to AC-160) |
-| Post-deployment checks, `NOT RUN` | 2 (AC-144, AC-146) |
+| Implemented, run and passed | 159 (AC-01 to AC-143, AC-145 to AC-160) |
+| Run, `FAIL` | 1 (AC-144) |
 
-R-04 note: AC-145 and AC-147 pass at `9a4550b`. AC-144 and AC-146 are post-deployment checks and are NOT RUN; the Sprint 1 NFR-05 baseline does not satisfy AC-144.
+R-04 note: AC-145 and AC-147 pass at `9a4550b`. AC-146 passed on the deployed release. AC-144 is `FAIL`: the deployed target was not met; the Sprint 1 NFR-05 baseline does not satisfy AC-144.

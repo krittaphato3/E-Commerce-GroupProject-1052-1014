@@ -1,0 +1,21 @@
+LOAD-02 server-side latency, from Cloud Run request logs (revision toktickit-00018-ntq)
+Window per run = start/finish recorded in raw/<method>-run<n>.json. Latency is the Cloud Run request latency in ms.
+Aggregates only. The full log export is not committed.
+
+endpoint          run  window (UTC)         requests  p50   p95   max   5xx
+GET /api/menu     1    07:20:45-07:21:15    5613      13    41    264   0
+GET /api/menu     2    07:21:15-07:21:45    7334      9     26    105   0
+GET /api/menu     3    07:21:45-07:22:15    6298      9     33    465   0
+GET /api/menu     4    07:22:15-07:22:45    5777      9     29    238   0
+GET /api/menu     5    07:22:45-07:23:15    6403      10    26    115   0
+POST /api/orders  1    07:23:20-07:23:50    1195      463   747   973   0
+POST /api/orders  2    07:23:51-07:24:21    1184      433   769   1099  0
+POST /api/orders  3    07:24:21-07:24:51    1220      430   705   1111  0
+POST /api/orders  4    07:24:51-07:25:21    1213      434   783   1064  0
+POST /api/orders  5    07:25:21-07:25:51    346       1638  2904  5711  6
+
+Application errors logged during the run:
+6 x [Internal Error] PrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+Error code of each: P2028
+
+Instance scale-out events: 07:21:44 UTC (autoscaling)
